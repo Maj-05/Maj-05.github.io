@@ -18,3 +18,22 @@ themeToggle.onclick = () => {
 
 
 function fileUrl(i) { return 'project.html?id=' + projects[i].slug }
+
+function savedSlugs() {
+  try {const ids=JSON.parse(localStorage.getItem('maj05-saved'));return Array.isArray(ids)?ids:[]} catch{return []}
+}
+function toggleSaved(slug) {
+  const ids=savedSlugs()
+  localStorage.setItem('maj05-saved',JSON.stringify(ids.includes(slug)?ids.filter(id=>id!==slug):[...ids,slug]))
+}
+document.documentElement.dataset.motion=localStorage.getItem('maj05-motion')||'auto'
+let audioContext
+document.addEventListener('click',e=>{
+  if(localStorage.getItem('maj05-sound')!=='on'||!e.target.closest('button,input,select'))return
+  if(!window.AudioContext)return
+  audioContext ||= new AudioContext()
+  const osc=audioContext.createOscillator(),gain=audioContext.createGain(),t=audioContext.currentTime
+  osc.frequency.setValueAtTime(540,t);osc.frequency.exponentialRampToValueAtTime(310,t+.065)
+  gain.gain.setValueAtTime(.045,t);gain.gain.exponentialRampToValueAtTime(.001,t+.075)
+  osc.connect(gain).connect(audioContext.destination);osc.start(t);osc.stop(t+.08)
+})

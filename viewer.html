@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#e8e5e1">
+  <meta name="description" content="Maj-05 的项目分析终端 · 游戏模组、机器人插件与独立工具档案库。">
+  <title>信号模块观察台 · MAJ–05</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="MAJ–05 / PROJECT ANALYSIS OS">
+  <meta property="og:description" content="游戏模组、机器人插件与独立工具档案库 —— 游戏加点玩法，把资料装进聊天框。">
+  <meta property="og:url" content="https://maj-05.github.io/">
+  <meta name="twitter:card" content="summary">
+  <link rel="stylesheet" href="style.css">
+  <script src="projects.js" defer></script>
+  <script src="shared.js" defer></script>
+<script type="module" src="viewer.js"></script></head>
+<body id="top">
+  <div class="grain" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <a class="brand" href="index.html" aria-label="回到顶部">
+      <svg class="mark" viewBox="0 0 32 32" aria-hidden="true">
+        <path d="M16 2 29 9v14L16 30 3 23V9z" fill="none" stroke="currentColor" stroke-width="1.4"/>
+        <path d="M16 8 23 12v8l-7 4-7-4v-8z" fill="none" stroke="currentColor" stroke-width="1.4"/>
+        <circle cx="16" cy="16" r="2.4" fill="currentColor"/>
+      </svg>
+      <span class="brand-text">RHINE LAB <i>/</i> <b>MAJ–05</b></span>
+    </a>
+
+    <div class="system-status" aria-hidden="true">
+      <span class="status-light"></span>
+      <span>SYSTEM ONLINE</span>
+      <span class="status-sep">/</span>
+      <span id="status-count">-- FILES</span>
+    </div>
+
+    <nav aria-label="主导航">
+      <a href="index.html">档案阵列</a>
+      <a href="catalog.html">项目目录</a>
+      <a href="viewer.html">观察台</a><a href="saved.html">收藏</a><a href="settings.html">设置</a><a href="about.html">操作者</a>
+      <a class="nav-external" href="https://github.com/Maj-05" target="_blank" rel="noopener">GitHub ↗</a>
+      <button id="theme-toggle" class="icon-btn" type="button" aria-label="切换明暗主题" title="切换明暗主题">◐</button>
+    </nav>
+  </header>
+
+<main class="station"><p class="section-kicker">OBJECT STUDY</p><h1>信号模块观察台</h1><div class="bench"><div id="viewport" tabindex="0" aria-label="三维信号模块，拖动或按方向键旋转"></div><aside><h2>组件清单</h2><div id="parts"></div><p id="part-note">选择组件以拆开模块并查看说明。</p></aside></div><div class="viewer-controls"><button id="split" aria-pressed="false">拆解模块</button><button id="frost" aria-pressed="false">磨砂盖板</button><label>缩放 <input type="range" id="scale" min=".65" max="1.4" step=".05" value="1"></label><button id="reset">复位视角</button></div><p>拖动或使用方向键旋转模型。</p></main>  <footer class="footer">
+    <span>© 2026 MAJ–05</span>
+    <span class="footer-center">PROJECT ANALYSIS OS · 界面参考 RHINE LAB ANALYSIS OS</span>
+    <a href="https://github.com/Maj-05" target="_blank" rel="noopener">GITHUB ↗</a>
+  </footer>
+
+</body>
+</html>

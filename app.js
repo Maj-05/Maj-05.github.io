@@ -1,7 +1,7 @@
 /* ---------- Archive array canvas（抽出式 · 固定书架） ---------- */
 const scene = document.querySelector('#archive-scene')
 const pen = scene.getContext('2d')
-const reduced = matchMedia('(prefers-reduced-motion: reduce)')
+const reduced = localStorage.getItem('maj05-motion') === 'off' ? {matches:true} : matchMedia('(prefers-reduced-motion: reduce)')
 const stage = document.querySelector('#array-stage')
 const N = projects.length
 
@@ -32,7 +32,7 @@ function slot(i) {
 function geometry() {
   const w = scene.clientWidth, h = scene.clientHeight
   if (!w || !h) return null
-  const density = Math.min(devicePixelRatio || 1, 2)
+  const density = Math.min(devicePixelRatio || 1, localStorage.getItem("maj05-quality")==="low"?1:2)
   if (scene.width !== Math.round(w * density) || scene.height !== Math.round(h * density)) {
     scene.width = Math.round(w * density)
     scene.height = Math.round(h * density)

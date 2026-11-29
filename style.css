@@ -260,3 +260,27 @@ html[data-theme="dark"] .scanline { background: repeating-linear-gradient(0deg, 
 .pager a[aria-current]{background:var(--ink);color:var(--paper)}
 body{min-height:100vh;display:flex;flex-direction:column}
 main{flex:1}
+
+/* Field equipment panels and painted signal bands. */
+:root{--signal-band:linear-gradient(90deg,#dc6840 0 25%,#dca74f 25% 50%,#93bdb5 50% 75%,#536b91 75%);--accent:#926132}
+.topbar:after{content:"";position:absolute;bottom:-2px;left:0;width:104px;height:4px;background:var(--signal-band)}
+.station{width:min(1180px,92%);margin:0 auto;padding:clamp(30px,5vw,70px) 0}
+.station h1{font-size:clamp(2rem,4vw,3.8rem);margin:8px 0 26px;letter-spacing:-.05em}
+.station h2{font-size:1.2rem;margin:0 0 16px}
+.station p{line-height:1.8}
+.bench{display:grid;grid-template-columns:minmax(0,1fr) minmax(190px,24%);border:1px solid var(--line)}
+#viewport{height:clamp(320px,49vw,540px);position:relative;touch-action:none;cursor:grab;background:radial-gradient(ellipse at 44% 45%,#626c64,#303e3d 55%,#172626);overflow:hidden}
+#viewport:active{cursor:grabbing}
+#viewport canvas{display:block;width:100%;height:100%}
+.bench aside{padding:22px;background:var(--panel)}
+#parts{display:grid;gap:6px}
+.station button,.station select{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);padding:9px 14px;cursor:pointer}
+.station button[aria-pressed=true]{box-shadow:inset 4px 0 #c87243;background:var(--field)}
+#part-note{margin-top:22px}
+.viewer-controls,.settings-list label,#saved-list>div{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:16px 0;border-bottom:1px solid var(--line)}
+.settings-list label,#saved-list>div{justify-content:space-between}
+.settings-list{max-width:680px;border-top:4px solid #bf744d;background:var(--panel);padding:0 22px}
+#saved-list{margin:22px 0}
+html[data-motion=off] *,html[data-motion=off] *::before,html[data-motion=off] *::after{animation-duration:.001ms!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
+@media(max-width:980px){.topbar{flex-wrap:wrap}.system-status{display:none}.topbar nav{gap:12px;flex-wrap:wrap}.topbar nav a:not(.nav-external){display:inline-block}}
+@media(max-width:650px){.topbar{position:relative;padding-block:10px}.topbar nav{width:100%}.bench{grid-template-columns:1fr}#parts{grid-template-columns:repeat(2,minmax(0,1fr))}.station button{font-size:.9rem}}

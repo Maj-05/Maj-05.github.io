@@ -17,3 +17,10 @@ if (i < 0) {
   document.querySelector('#detail-prev').href=fileUrl((i+projects.length-1)%projects.length)
   document.querySelector('#detail-next').href=fileUrl((i+1)%projects.length)
 }
+
+if(i>=0){
+  const save=document.querySelector('#save-file')
+  function refreshSaved(){const on=savedSlugs().includes(projects[i].slug);save.textContent=on?'取消收藏':'收藏档案';save.setAttribute('aria-pressed',String(on))}
+  save.onclick=()=>{toggleSaved(projects[i].slug);refreshSaved()}
+  refreshSaved()
+}
