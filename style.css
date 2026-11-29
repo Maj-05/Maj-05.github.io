@@ -233,3 +233,23 @@ html[data-theme="dark"] .scanline { background: repeating-linear-gradient(0deg, 
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
   .boot { display: none; }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  .boot-inner::before {
+    content:""; display:block; width:44px; height:44px; margin-bottom:22px;
+    border:1px solid var(--line); border-top:3px solid var(--accent);
+    border-radius:50%; box-shadow:inset 0 0 0 8px var(--paper),inset 0 0 0 9px var(--line);
+    animation:calibrate 1.4s cubic-bezier(.2,.7,.2,1) both;
+  }
+  @keyframes calibrate {from{transform:rotate(-260deg) scale(.65);opacity:0}to{transform:none;opacity:1}}
+  .detail.decoding[open] {animation:glass-in .42s cubic-bezier(.16,.8,.25,1) both}
+  @keyframes glass-in {from{opacity:.25;transform:perspective(900px) rotateX(7deg) translateY(14px)}to{opacity:1;transform:none}}
+  .decoding :is(#detail-title,.detail-meta,#detail-desc){position:relative;isolation:isolate}
+  .decoding :is(#detail-title,.detail-meta,#detail-desc)::after {
+    content:"";position:absolute;inset:0;background:var(--ink);pointer-events:none;
+    transform-origin:right;animation:release-ink .42s cubic-bezier(.7,0,.2,1) both;
+  }
+  .decoding .detail-meta::after{animation-delay:.08s}
+  .decoding #detail-desc::after{animation-delay:.16s}
+  @keyframes release-ink{from{clip-path:polygon(0 0,100% 0,100% 100%,0 100%)}to{clip-path:polygon(110% 0,110% 0,100% 100%,100% 100%)}}
+}

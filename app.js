@@ -52,6 +52,13 @@ let prevLift = 0      // 上一本放回进度 1→0
 let frame = 0
 let wave = null
 let breathe = 0
+let accessStart = null
+let accessProgress = 0
+let lastFrame = 0
+function ease(value) {
+  const t = Math.min(1, Math.max(0, value))
+  return t*t*(3-2*t)
+}
 
 const PER_ROW = 10    // 每排 10 本，放满继续下一排
 const ROW0 = 1        // 焦点区起始排（与原版构图一致）
@@ -104,6 +111,11 @@ function paint(now = performance.now()) {
   const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()
 
   const cur = slot(selected)
+  const zoom = 1 + .24 * ease((accessProgress-.24)/.76)
+  const focusX = cur.col*46-cur.row*52+72
+  const focusY = cur.row*106+cur.col*12-90
+  pen.translate(focusX*(1-zoom),focusY*(1-zoom))
+  pen.scale(zoom,zoom)
   const old = prev >= 0 ? slot(prev) : null
 
   // 远的排先画、近的排后画覆盖（与原版顺序一致）
@@ -112,7 +124,7 @@ function paint(now = performance.now()) {
       const isCur = row === cur.row && col === cur.col
       const isOld = old && row === old.row && col === old.col
       // 抽出：当前本升起，上一本放回；其余完全不动
-      const raise = isCur ? 36 * lift : isOld ? 36 * prevLift : 0
+      const raise = isCur ? 36 * ease(lift) + 16*ease(accessProgress/.35) + 67*ease((accessProgress-.35)/.65) : isOld ? 36 * prevLift : 0
       const chosen = isCur || isOld
       const wh = waveHeight(row, col, now)
       const breath = isCur ? breathe * 6 : 0
@@ -141,13 +153,21 @@ function paint(now = performance.now()) {
 }
 
 function loop(now) {
+  const delta = Math.min(50, Math.max(0, now-lastFrame))
+  lastFrame = now
+  if (accessStart !== null) accessProgress = Math.min(1,(now-accessStart)/650)
   let moving = false
-  if (lift < 1) { lift = Math.min(1, lift + 0.07); moving = true }
-  if (prevLift > 0) { prevLift = Math.max(0, prevLift - 0.07); moving = true }
-  if (!wave && breathe > 0) breathe = Math.max(0, breathe - 0.006)
+  if (lift < 1) { lift = Math.min(1, lift + delta/350); moving = true }
+  if (prevLift > 0) { prevLift = Math.max(0, prevLift - delta/350); moving = true }
+  if (!wave && breathe > 0) breathe = Math.max(0, breathe - delta/700)
   if (prevLift === 0 && prev >= 0) prev = -1
   paint(now)
-  if (moving || wave || breathe > 0) frame = requestAnimationFrame(loop)
+  if (accessStart !== null && accessProgress >= 1) {
+    accessStart = null
+    showDetail(selected)
+    return
+  }
+  if (accessStart !== null || moving || wave || breathe > 0) frame = requestAnimationFrame(loop)
 }
 
 function sync(emitWave = true) {
@@ -160,11 +180,16 @@ function sync(emitWave = true) {
   document.querySelector('#readout-index').textContent = String(selected + 1).padStart(2, '0') + ' / ' + N
   const open = document.querySelector('#record-open')
   open.textContent = p.url ? 'ACCESS FILE →' : 'READ CONCEPT →'
-  open.onclick = () => showDetail(selected)
+  open.onclick = requestAccess
   if (emitWave && !reduced.matches) {
     const s = slot(selected)
     wave = { row: s.row, col: s.col, start: performance.now() }
   }
+  if (reduced.matches) {
+    lift=1; prev=-1; prevLift=0; wave=null; breathe=0
+    cancelAnimationFrame(frame); paint(); return
+  }
+  lastFrame = performance.now()
   breathe = 1
   cancelAnimationFrame(frame)
   frame = requestAnimationFrame(loop)
@@ -174,6 +199,7 @@ function sync(emitWave = true) {
 function pick(index) {
   const target = ((index % N) + N) % N
   if (target === selected) return
+  accessStart=null; accessProgress=0
   prev = selected
   prevLift = lift
   selected = target
@@ -188,16 +214,28 @@ document.querySelector('#next').onclick = () => step(1)
 new ResizeObserver(() => paint()).observe(stage)
 
 addEventListener('keydown', e => {
-  if (document.querySelector('#detail').open) return
+  if (!booted || document.querySelector('#detail').open || e.target.closest?.('button,a,input,textarea')) return
   if (/input|textarea/i.test(document.activeElement?.tagName || '')) return
   if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { step(1); e.preventDefault() }
   else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { step(-1); e.preventDefault() }
-  else if (e.key === 'Enter') { showDetail(selected); e.preventDefault() }
+  else if (e.key === 'Enter') { requestAccess(); e.preventDefault() }
 })
 
 /* ---------- Detail dialog ---------- */
 const detail = document.querySelector('#detail')
+function requestAccess() {
+  if (accessStart !== null || detail.open) return
+  if (reduced.matches) { showDetail(selected); return }
+  accessStart=performance.now()
+  cancelAnimationFrame(frame)
+  frame=requestAnimationFrame(loop)
+}
+
 function showDetail(i) {
+  accessStart=null
+  detail.classList.remove('decoding')
+  void detail.offsetWidth
+  detail.classList.add('decoding')
   const p = projects[i]
   document.querySelector('#detail-code').textContent = code(i)
   document.querySelector('#detail-kicker').textContent = 'PROJECT ARCHIVE / ' + labels[p.type]
@@ -210,13 +248,18 @@ function showDetail(i) {
   if (p.url) { link.href = p.url; link.style.display = '' }
   else { link.href = '#'; link.style.display = 'none' }
   document.querySelector('#array-mode').textContent = 'ACCESS'
-  detail.showModal()
+  if (!detail.open) detail.showModal()
 }
-function closeDetail() { detail.close(); document.querySelector('#array-mode').textContent = 'PREVIEW' }
+function closeDetail() { detail.close() }
+detail.addEventListener('close', () => {
+  accessProgress=0
+  document.querySelector('#array-mode').textContent='PREVIEW'
+  paint()
+})
 document.querySelector('#detail-close').onclick = closeDetail
 detail.addEventListener('click', e => { if (e.target === detail) closeDetail() })
-document.querySelector('#detail-prev').onclick = () => { closeDetail(); step(-1); showDetail(selected) }
-document.querySelector('#detail-next').onclick = () => { closeDetail(); step(1); showDetail(selected) }
+document.querySelector('#detail-prev').onclick = () => { step(-1); showDetail(selected) }
+document.querySelector('#detail-next').onclick = () => { step(1); showDetail(selected) }
 
 /* 点击目录卡片打开对应档案 */
 grid.addEventListener('click', e => {
@@ -239,7 +282,7 @@ themeToggle.onclick = () => {
 /* ---------- Boot ---------- */
 const boot = document.querySelector('#boot')
 let booted = false
-function finishBoot() { if (booted) return; booted = true; boot.classList.add('done'); sync(false) }
+function finishBoot() { if (booted) return; booted = true; boot.classList.add('done'); sync(true) }
 setTimeout(finishBoot, 2100)
 addEventListener('keydown', finishBoot, { once: true })
 boot.addEventListener('click', finishBoot, { once: true })
