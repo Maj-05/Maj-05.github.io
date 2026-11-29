@@ -268,19 +268,26 @@ main{flex:1}
 .station h1{font-size:clamp(2rem,4vw,3.8rem);margin:8px 0 26px;letter-spacing:-.05em}
 .station h2{font-size:1.2rem;margin:0 0 16px}
 .station p{line-height:1.8}
-.bench{display:grid;grid-template-columns:minmax(0,1fr) minmax(190px,24%);border:1px solid var(--line)}
-#viewport{height:clamp(320px,49vw,540px);position:relative;touch-action:none;cursor:grab;background:radial-gradient(ellipse at 44% 45%,#626c64,#303e3d 55%,#172626);overflow:hidden}
-#viewport:active{cursor:grabbing}
-#viewport canvas{display:block;width:100%;height:100%}
-.bench aside{padding:22px;background:var(--panel)}
-#parts{display:grid;gap:6px}
 .station button,.station select{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);padding:9px 14px;cursor:pointer}
 .station button[aria-pressed=true]{box-shadow:inset 4px 0 #c87243;background:var(--field)}
-#part-note{margin-top:22px}
-.viewer-controls,.settings-list label,#saved-list>div{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:16px 0;border-bottom:1px solid var(--line)}
+.settings-list label,#saved-list>div{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:16px 0;border-bottom:1px solid var(--line)}
 .settings-list label,#saved-list>div{justify-content:space-between}
 .settings-list{max-width:680px;border-top:4px solid #bf744d;background:var(--panel);padding:0 22px}
 #saved-list{margin:22px 0}
 html[data-motion=off] *,html[data-motion=off] *::before,html[data-motion=off] *::after{animation-duration:.001ms!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
 @media(max-width:980px){.topbar{flex-wrap:wrap}.system-status{display:none}.topbar nav{gap:12px;flex-wrap:wrap}.topbar nav a:not(.nav-external){display:inline-block}}
-@media(max-width:650px){.topbar{position:relative;padding-block:10px}.topbar nav{width:100%}.bench{grid-template-columns:1fr}#parts{grid-template-columns:repeat(2,minmax(0,1fr))}.station button{font-size:.9rem}}
+@media(max-width:650px){.topbar{position:relative;padding-block:10px}.topbar nav{width:100%}.station button{font-size:.9rem}}
+
+/* Four segments interrupt a fine archive rule, echoing printed equipment labels. */
+:root{--signal-band:linear-gradient(90deg,#e96941 0 25%,#dfa847 25% 50%,#92bbb4 50% 75%,#566d96 75%);}
+.topbar:after{width:clamp(72px,9vw,130px)}
+.section-head,.file-page .detail-rule{position:relative}
+.section-head{padding-bottom:19px;border-bottom:1px solid var(--line)}
+.section-head:after,.file-page .detail-rule:before{
+  content:"";position:absolute;left:0;bottom:-2px;width:clamp(72px,10vw,130px);height:4px;background:var(--signal-band)
+}
+.file-page .detail-rule{background:var(--line)}
+.topbar nav a[aria-current],.filters button[aria-pressed=true],.card:hover,.card:focus-visible{
+  background-image:var(--signal-band);background-size:44px 3px;background-position:left bottom;background-repeat:no-repeat
+}
+.topbar nav a[aria-current]{color:var(--ink);font-weight:650}
