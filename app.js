@@ -1,43 +1,3 @@
-/* MAJ–05 / PROJECT ANALYSIS OS — 交互层
-   档案阵列：固定书架；切换时把选中的一本「抽出」（升起+高亮），其余不动。
-   20 份档案铺到多排：一排放 5 本，放满继续下一排。 */
-
-/* 用档案数量填充所有硬编码占位 */
-const totalFiles = String(projects.length).padStart(2, '0') + ' FILES'
-document.querySelectorAll('[data-total-files]').forEach(el => { el.textContent = totalFiles })
-document.querySelector('#status-count').textContent = totalFiles
-
-const grid = document.querySelector('#project-grid')
-const buttons = [...document.querySelectorAll('.filters button')]
-const labels = { mods: '游戏模组', plugins: '机器人插件', tools: '工具与方案' }
-const searchInput = document.querySelector('#search')
-const resultCount = document.querySelector('#result-count')
-let activeFilter = 'all'
-let query = ''
-
-function code(i) { return 'FILE–' + String(i + 1).padStart(2, '0') }
-
-function render() {
-  const visible = projects
-    .map((p, i) => ({ p, i }))
-    .filter(({ p }) => (activeFilter === 'all' || p.type === activeFilter) &&
-      (!query || (p.name + p.desc + p.tech + labels[p.type]).toLowerCase().includes(query)))
-  grid.innerHTML = visible.length
-    ? visible.map(({ p, i }) => `
-      <article class="card" data-type="${p.type}" data-index="${i}">
-        <div class="card-meta"><span class="card-icon" aria-hidden="true">${p.icon}</span><span>${code(i)} / ${labels[p.type]}</span></div>
-        <h3>${p.name}</h3>
-        <p>${p.desc}</p>
-        <div class="card-bottom"><span>${p.tech}</span><span class="code">${p.url ? 'ACCESS ↗' : 'CONCEPT'}</span></div>
-      </article>`).join('')
-    : '<p class="empty">未找到匹配的档案 / NO MATCHING FILES</p>'
-  buttons.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.filter === activeFilter)))
-  resultCount.textContent = '共 ' + visible.length + ' 份档案'
-}
-buttons.forEach(b => b.addEventListener('click', () => { activeFilter = b.dataset.filter; render() }))
-searchInput.addEventListener('input', () => { query = searchInput.value.trim().toLowerCase(); render() })
-render()
-
 /* ---------- Archive array canvas（抽出式 · 固定书架） ---------- */
 const scene = document.querySelector('#archive-scene')
 const pen = scene.getContext('2d')
@@ -214,7 +174,7 @@ document.querySelector('#next').onclick = () => step(1)
 new ResizeObserver(() => paint()).observe(stage)
 
 addEventListener('keydown', e => {
-  if (!booted || document.querySelector('#detail').open || e.target.closest?.('button,a,input,textarea')) return
+  if (!booted || e.target.closest?.('button,a,input,textarea')) return
   if (/input|textarea/i.test(document.activeElement?.tagName || '')) return
   if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { step(1); e.preventDefault() }
   else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { step(-1); e.preventDefault() }
@@ -222,63 +182,17 @@ addEventListener('keydown', e => {
 })
 
 /* ---------- Detail dialog ---------- */
-const detail = document.querySelector('#detail')
+
 function requestAccess() {
-  if (accessStart !== null || detail.open) return
+  if (accessStart !== null) return
   if (reduced.matches) { showDetail(selected); return }
   accessStart=performance.now()
   cancelAnimationFrame(frame)
   frame=requestAnimationFrame(loop)
 }
 
-function showDetail(i) {
-  accessStart=null
-  detail.classList.remove('decoding')
-  void detail.offsetWidth
-  detail.classList.add('decoding')
-  const p = projects[i]
-  document.querySelector('#detail-code').textContent = code(i)
-  document.querySelector('#detail-kicker').textContent = 'PROJECT ARCHIVE / ' + labels[p.type]
-  document.querySelector('#detail-title').textContent = p.name
-  document.querySelector('#detail-type').textContent = labels[p.type]
-  document.querySelector('#detail-tech').textContent = p.tech
-  document.querySelector('#detail-status').textContent = p.url ? '公开档案 / 已归档' : '概念记录 / 不公开文件'
-  document.querySelector('#detail-desc').textContent = p.desc
-  const link = document.querySelector('#detail-link')
-  if (p.url) { link.href = p.url; link.style.display = '' }
-  else { link.href = '#'; link.style.display = 'none' }
-  document.querySelector('#array-mode').textContent = 'ACCESS'
-  if (!detail.open) detail.showModal()
-}
-function closeDetail() { detail.close() }
-detail.addEventListener('close', () => {
-  accessProgress=0
-  document.querySelector('#array-mode').textContent='PREVIEW'
-  paint()
-})
-document.querySelector('#detail-close').onclick = closeDetail
-detail.addEventListener('click', e => { if (e.target === detail) closeDetail() })
-document.querySelector('#detail-prev').onclick = () => { step(-1); showDetail(selected) }
-document.querySelector('#detail-next').onclick = () => { step(1); showDetail(selected) }
-
-/* 点击目录卡片打开对应档案 */
-grid.addEventListener('click', e => {
-  const card = e.target.closest('.card')
-  if (card) { pick(Number(card.dataset.index)); showDetail(selected) }
-})
-
-/* ---------- Theme ---------- */
-const themeToggle = document.querySelector('#theme-toggle')
-const saved = localStorage.getItem('maj05-theme')
-if (saved) document.documentElement.dataset.theme = saved
-themeToggle.onclick = () => {
-  const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'
-  document.documentElement.dataset.theme = next
-  localStorage.setItem('maj05-theme', next)
-  document.querySelector('meta[name="theme-color"]').content = next === 'dark' ? '#1b1d1b' : '#e8e5e1'
-  paint()
-}
-
+function showDetail(i) { location.assign(fileUrl(i)) }
+addEventListener('themechange', () => paint())
 /* ---------- Boot ---------- */
 const boot = document.querySelector('#boot')
 let booted = false
@@ -287,3 +201,5 @@ setTimeout(finishBoot, 2100)
 addEventListener('keydown', finishBoot, { once: true })
 boot.addEventListener('click', finishBoot, { once: true })
 if (reduced.matches) { boot.style.display = 'none'; lift = 1; sync(false) }
+
+if (location.hash === '#catalog' || location.hash === '#about') location.replace(location.hash.slice(1)+'.html')

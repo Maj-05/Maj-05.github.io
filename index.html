@@ -14,6 +14,7 @@
   <meta name="twitter:card" content="summary">
   <link rel="stylesheet" href="style.css">
   <script src="projects.js" defer></script>
+  <script src="shared.js" defer></script>
   <script src="app.js" defer></script>
 </head>
 <body id="top">
@@ -29,7 +30,7 @@
   <div class="grain" aria-hidden="true"></div>
 
   <header class="topbar">
-    <a class="brand" href="#top" aria-label="回到顶部">
+    <a class="brand" href="index.html" aria-label="回到顶部">
       <svg class="mark" viewBox="0 0 32 32" aria-hidden="true">
         <path d="M16 2 29 9v14L16 30 3 23V9z" fill="none" stroke="currentColor" stroke-width="1.4"/>
         <path d="M16 8 23 12v8l-7 4-7-4v-8z" fill="none" stroke="currentColor" stroke-width="1.4"/>
@@ -46,9 +47,9 @@
     </div>
 
     <nav aria-label="主导航">
-      <a href="#archive">档案阵列</a>
-      <a href="#catalog">项目目录</a>
-      <a href="#about">操作者</a>
+      <a href="index.html">档案阵列</a>
+      <a href="catalog.html">项目目录</a>
+      <a href="about.html">操作者</a>
       <a class="nav-external" href="https://github.com/Maj-05" target="_blank" rel="noopener">GitHub ↗</a>
       <button id="theme-toggle" class="icon-btn" type="button" aria-label="切换明暗主题" title="切换明暗主题">◐</button>
     </nav>
@@ -61,7 +62,7 @@
         <h1>项目<span>分析终端</span></h1>
         <p class="lead">给游戏加点玩法，把资料装进聊天框。<br>这里收录了我的游戏模组、机器人插件与独立工具。</p>
         <div class="hero-actions">
-          <a class="solid-button" href="#catalog">进入档案库 <span>→</span></a>
+          <a class="solid-button" href="catalog.html">进入档案库 <span>→</span></a>
           <a class="ghost-button" href="https://github.com/Maj-05" target="_blank" rel="noopener">GITHUB PROFILE ↗</a>
         </div>
         <dl class="hero-readout">
@@ -92,80 +93,16 @@
             <button id="next" type="button" aria-label="下一个档案">＋</button>
           </div>
         </div>
-        <div class="array-foot"><span>←→ 抽选档案 01–20</span><span>放满一排续下一排</span><span>ENTER 读取</span></div>
+        <div class="array-foot"><span>←→ 抽选档案 </span><span></span><span>ENTER 读取</span></div>
       </div>
     </section>
 
-    <section class="catalog" id="catalog">
-      <div class="section-head">
-        <div>
-          <p class="section-kicker">02 / ARCHIVE INDEX</p>
-          <h2>项目目录</h2>
-        </div>
-        <p class="section-note">按分类筛选，或直接检索编号 / 标题 / 关键词。</p>
-      </div>
-
-      <div class="toolbar">
-        <div class="filters" role="group" aria-label="项目分类">
-          <button type="button" data-filter="all" aria-pressed="true">全部 <span>ALL</span></button>
-          <button type="button" data-filter="mods" aria-pressed="false">游戏模组 <span>MODS</span></button>
-          <button type="button" data-filter="plugins" aria-pressed="false">机器人插件 <span>PLUGINS</span></button>
-          <button type="button" data-filter="tools" aria-pressed="false">工具与方案 <span>TOOLS</span></button>
-        </div>
-        <label class="search">
-          <span aria-hidden="true">⌕</span>
-          <input id="search" type="search" placeholder="检索档案…" autocomplete="off" aria-label="检索项目">
-        </label>
-      </div>
-
-      <p class="sr" id="result-count" role="status"></p>
-      <div class="grid" id="project-grid"></div>
-    </section>
-
-    <section class="about" id="about">
-      <div class="about-head">
-        <p class="section-kicker">03 / OPERATOR PROFILE</p>
-      </div>
-      <div class="about-body">
-        <p>我喜欢围绕游戏和聊天机器人做实用的小工具，从玩法调整、资料查询，到群聊自动化与 AI 扩展。所有档案仅记录公开的功能与方法，私密项目不提供仓库文件。</p>
-        <div class="tags" aria-label="技术栈">
-          <span>C#</span><span>JavaScript</span><span>Node.js</span><span>Yunzai</span><span>SQLite</span><span>Python</span><span>Html</span>
-        </div>
-        <div class="about-links">
-          <a href="https://github.com/Maj-05" target="_blank" rel="noopener">GITHUB / MAJ-05 ↗</a>
-          <a href="#top">返回顶部 ↑</a>
-        </div>
-      </div>
-    </section>
   </main>
-
   <footer class="footer">
     <span>© 2026 MAJ–05</span>
     <span class="footer-center">PROJECT ANALYSIS OS · 界面参考 RHINE LAB ANALYSIS OS</span>
     <a href="https://github.com/Maj-05" target="_blank" rel="noopener">GITHUB ↗</a>
   </footer>
 
-  <dialog class="detail" id="detail" aria-labelledby="detail-title">
-    <div class="detail-inner">
-      <div class="detail-top">
-        <span id="detail-code">FILE–01</span>
-        <button id="detail-close" class="icon-btn" type="button" aria-label="关闭档案">✕</button>
-      </div>
-      <p class="detail-kicker" id="detail-kicker">PROJECT ARCHIVE / 游戏模组</p>
-      <h2 id="detail-title">Delta Force · 机密/绝密难度</h2>
-      <div class="detail-rule"></div>
-      <dl class="detail-meta">
-        <div><dt>分类</dt><dd id="detail-type">游戏模组</dd></div>
-        <div><dt>技术</dt><dd id="detail-tech">C# · Escape from Duckov</dd></div>
-        <div><dt>状态</dt><dd id="detail-status">已归档</dd></div>
-      </dl>
-      <p class="detail-desc" id="detail-desc"></p>
-      <div class="detail-actions">
-        <a id="detail-link" class="solid-button" href="#" target="_blank" rel="noopener">打开项目仓库 →</a>
-        <button id="detail-prev" class="ghost-button" type="button">← 上一份</button>
-        <button id="detail-next" class="ghost-button" type="button">下一份 →</button>
-      </div>
-    </div>
-  </dialog>
 </body>
 </html>
