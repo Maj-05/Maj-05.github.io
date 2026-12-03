@@ -29,4 +29,5 @@ const projects = [
   { slug: 'bili-audio', name: 'Bilibili 音频提取', type: 'tools', label: 'STANDALONE TOOL', icon: '♫', desc: '从 B 站视频提取最高码率的纯音频流并保存为无损 M4A。用 yt-dlp 解析签名播放地址，轮换 CDN 节点、分段下载绕过 567 错误与代理断连，无需转码。支持 URL / BV 号 / av 号、代理与画质选择。', tech: 'Python · yt-dlp · CLI', url: 'https://github.com/Maj-05/bili-audio-dl' },
   { slug: 'dsh-insights', name: 'DSH Insights', type: 'plugins', label: 'DSH PLUGIN', icon: '◷', desc: 'DeepSeek Harness 跨会话知识库与会话时间线：从会话事件流提取决策、待办与问题，提供检索工具和可视化查看器。遵循 log 为唯一真相源。', tech: 'JavaScript · DSH Plugin', url: 'https://github.com/Maj-05/dsh-insights' },
   { slug: 'bili-watch', name: 'Bilibili 自动刷片', type: 'plugins', label: 'YUNZAI PLUGIN · LLM AGENT', icon: '▶', desc: '给 Yunzai（云崽）用的插件：让 LLM 自己刷 B 站，按关键词搜片挑片、点赞投币、看视频后写评论、回 @、私聊推送刷到的片，并把看过的记成自己的记忆。内置静默时段、每日额度、412 风控规避与内容边界。', tech: 'Yunzai · Node.js · LLM · Bilibili API', url: 'https://github.com/Maj-05/bili-watch' },
+  { slug: 'luce-desktop', name: 'Luce Desktop 桌宠助手', type: 'tools', label: 'WINDOWS DESKTOP APP', icon: '✦', desc: '能眨眼、挥手和跟随鼠标的 Windows 桌宠。点开聊天，可接入自己选择的模型、设置人设，并发送截图或文本附件。内置离线演示。', tech: 'Windows · Electron · JavaScript', status: '项目展示 · 仓库暂未公开' },
 ];

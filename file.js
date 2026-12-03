@@ -8,7 +8,7 @@ if (i < 0) {
   document.querySelector('#detail-title').textContent = p.name
   document.querySelector('#detail-type').textContent = labels[p.type]
   document.querySelector('#detail-tech').textContent = p.tech
-  document.querySelector('#detail-status').textContent = p.url ? '公开档案 / 已归档' : '概念记录 / 不公开文件'
+  document.querySelector('#detail-status').textContent = p.status || (p.url ? '公开档案 / 已归档' : '概念记录 / 不公开文件')
   document.querySelector('#detail-desc').textContent = p.desc
   const link = document.querySelector('#detail-link')
   if (p.url) { link.href = p.url; link.style.display = '' }

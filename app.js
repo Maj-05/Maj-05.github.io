@@ -139,7 +139,7 @@ function sync(emitWave = true) {
   document.querySelector('#readout-type').textContent = labels[p.type]
   document.querySelector('#readout-index').textContent = String(selected + 1).padStart(2, '0') + ' / ' + N
   const open = document.querySelector('#record-open')
-  open.textContent = p.url ? 'ACCESS FILE →' : 'READ CONCEPT →'
+  open.textContent = p.url || p.status ? 'ACCESS FILE →' : 'READ CONCEPT →'
   open.onclick = requestAccess
   if (emitWave && !reduced.matches) {
     const s = slot(selected)
