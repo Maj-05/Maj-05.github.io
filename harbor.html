@@ -26,7 +26,7 @@ header>div,footer>div{text-shadow:0 1px 6px #d4f8f0}
 .close h1{font-size:28px;margin:4px 0}
 #hint{position:absolute;top:47%;left:10%;right:10%;text-align:center}
 @media(max-width:760px){header{top:3%}footer{bottom:3%;flex-direction:column}footer p{font-size:12px}button,a{padding:9px}small{font-size:10px}header p{max-width:58vw;font-size:12px}}
-@font-face{font-family:Harbor;src:url('vendor/harbor.woff') format('woff')}
+
 body,body :is(button,a,select,small){font-family:"Microsoft YaHei",Harbor,sans-serif}
 h1{font-family:"STSong",Harbor,serif}
 #walk{background:#153e46;color:#fff3d9;border:1px solid #ffe3b5}
@@ -55,6 +55,15 @@ h1{font-family:"STSong",Harbor,serif}
 <g id="buildings" fill="#ab6418"></g>
 <circle cx="6.35" cy="-1.35" r="1.45" fill="#e59760"/>
 <path id="arrow" fill="#db3930" stroke="white" stroke-width=".2" d="M0-1.45L.93 1.05 0 .65-.93 1.05Z"/>
-</svg></div></section><div id="stick" aria-label="移动摇杆"><div id="dot"></div></div></main><script type="module" src="harbor.js?v=2bc21aa2"></script>
+</svg></div></section><div id="stick" aria-label="移动摇杆"><div id="dot"></div></div></main><script type="module">
+try {
+  const response = await fetch('./vendor/harbor.woff')
+  if (response.ok) {
+    const font = new FontFace('Harbor', await response.arrayBuffer())
+    document.fonts.add(await font.load())
+  }
+} catch { /* Fall back to system fonts. */ }
+await import('./harbor.js?v=2bc21aa2')
+</script>
 <script>setTimeout(()=>{const msg=document.querySelector('#hint');if(!msg.hidden)msg.textContent='三维场景未能加载，请检查 WebGL 支持或刷新页面。'},12000)</script>
 </body></html>
