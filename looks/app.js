@@ -44,4 +44,4 @@ for(const type of new Set(['全部',...models.map(m=>m.type)])){
 }
 function view(saved){onlySaved=saved;search.value='';category='全部';render()}
 $('#all').onclick=()=>view(false);$('#saved').onclick=()=>view(true);search.oninput=render;render();
-if(location.hash==="#Y01"){const item=models.find(m=>m.id==="Y01");if(item)show(item)}
+const requestedItem=models.find(m=>"#"+m.id===location.hash);if(requestedItem)show(requestedItem);
