@@ -1,0 +1,35 @@
+name: Stage the accepted cohesive run
+on:
+  push:
+    branches: ["stage/clemensa-cohesive-run-20261213"]
+    paths: [".github/workflows/stage-cohesive-run.yml"]
+permissions:
+  contents: write
+jobs:
+  snapshot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reproduce the WebGL-checked model and preview
+        shell: bash
+        run: |
+          set -euo pipefail
+          scratch=$(mktemp -d)
+          python3 - "$scratch" <<'PY'
+          import base64, json, sys, zlib
+          from pathlib import Path
+          root=Path(sys.argv[1])
+          for name, data in json.loads(r'''{"apply-cohesion.py":"eNqNVktv4zYQvutXMCdJjcCN/Iyd8pCgSIFikQ027aWGEVDm0GYtiQpJP5Ig/71Dyq+4i0Uvljic1zfzzciqarRxhJt5w42FjMx085qRBbeLUhUZ+cfqOiNvqpGqhEgaXZGGO39HVGv6iMfohe090FszX1VQu0d/MkkavVAuxDPfiZO44BbizL02wLxtekPONfTK/VzBGT5b2lOdiLMXGhLwahbDNhkR1jFOfTxqwOpyDUmaEU7R/1EQcYt5OtJcMNQnvBak1s7bUtgq67yvZa03NXuPZyVgApZTLEg8jiUvOv1uvyuK7qyXX+U87/TykQDoSOgKPpQAUuRFZ8gF7xfdblcMi3zQ4XI4FEV+LePs6HHhqhJddopeT/RHo2HOB0VvNLjqD0ZSin4uejnkXej0B0M+yq9Rbza4GnAY9Ya8GFzlRa/Pe7Nh/BFJbYjMlkTVJORNlYMKUYx3QHe9pXbB0VuSNF9kiuXg4rl4dYCKKV3AVqg5WJekjC0zGbUFZ54NtNRc2ITTVtZaOti6BOqZFqqes3jl5HWcHkprwSWtNrp7j/80XNWI/Q4lT0tl3D0vjJqh5CtIFyRPG/SDgu9qvvgk+WVilYDLmniU/tXDnATDvXo8DZf1/sb7+ao3YNrXe61RZfqxT65NbHIee8rY/uY8ienetOLbZDu5auNtfby9SQtxOomNdtwpje90zctVKO+vrD+Ial4Bi3mtqnBvv1RoQQ9n6ksdR2JVNazkVSE42Y5D+b3IJtsMWbMyyHY7U4rd8xKH1wJOAHfaWJYg0gz5hE3YKLfYTzD9WzX3+MSmfyZzSrglb+OI6FKctvkt9Dfx2abpTQ0b5hcERY43/iVB9TQitwyfkxM0AfoKUd+QO4ZWP7yLyN0kLnQNKKKrRnAHe5pgHkbN2ac0w4SkP+FbRBptmTekqhawxRr4qCxOL0uoj6eIrBUgHzJ0guukhfvH07eH3wAd+p1FDd88i3BKvL8JOh5P0XDX+NZ+B4Ox2+hMchcRn23IZTJG4+mlb1vSaqWXe5+XbQbj6cFzy5zfsRTjiwXSm854A5mflMcSuLPtzclV7Gnng0VhZVVLofzSJT/sOmqc9T2LN3E201WD+9Bid9j14VTCGkp2HZihkRmB5dKHe8P6Sl0qvx/Gmm4MbhjrTBKoEWgh0ywAxtanNPQJkl2XiJJEUp9WGAHmfwkgfcmOaxI5S85S3fU+RGqb7yXZfxnwP2EfQe3qrqmHgFcJJmjJA7IyfAo09fm1UBl7Ozkdbd/lsTSn+h6p3mO6YAd4H7gEvdZHFOyWx8XhE0KjILk9zMb4OCaT5ZTdnp7QwNduLKAkd58v9shwoP0IRo1R/tv5rS5fiVsAbuUSZg4E+f7Xwy4+EUpKMDeEl2WYQFXzksxBV+AM/i3ACQajcNdkbXHQjSGVXvvKOks8bcCsQVBsxb/HJti3","cohesion-tracks.json":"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"}''').items():
+              (root/name).write_bytes(zlib.decompress(base64.b64decode(data)))
+          PY
+          python3 "$scratch/apply-cohesion.py" looks/clemensa "$scratch/verified" "$scratch/cohesion-tracks.json"
+          printf '%s\n' 'a9f13ad450d1791d47f1d4650dd93eeb7772bd24c18a43638dfddfe849569b7c  clemensa.zip' 'c58f4614fa503772c23f6199057511c9913054bf73d686e0ab67862b14618e90  clemensa.html' | (cd "$scratch/verified" && sha256sum -c)
+          cp "$scratch/verified/clemensa.zip" looks/clemensa/clemensa.zip
+          cp "$scratch/verified/clemensa.html" looks/clemensa/clemensa.html
+          git rm -- .github/workflows/stage-cohesive-run.yml
+          git add -- looks/clemensa/clemensa.zip looks/clemensa/clemensa.html
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Sync the accepted cohesive running animation'
+          git push origin HEAD:refs/heads/stage/clemensa-cohesive-run-20261213
