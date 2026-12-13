@@ -132,5 +132,19 @@ const models = [
     "pack": "clemensa/clemensa-fx-test.zip",
     "packName": "克莱门莎-潮汐特效测试.zip",
     "source": "clemensa/clemensa.bbmodel"
+  },
+  {
+    "id": "Y02",
+    "name": "莫菲丝（测试）",
+    "type": "YSM 模型",
+    "code": "YSM · TEST BUILD",
+    "bg": "#344a4b",
+    "description": "莫菲丝的初版测试模型，提供 3D 预览、YSM 测试包和 Blockbench 源文件。已通过静态校验，尚未进入 Minecraft 实测。",
+    "cover": "morphis/front.webp",
+    "back": "morphis/back.webp",
+    "preview": "morphis/morphis.html",
+    "pack": "morphis/morphis.zip",
+    "packName": "莫菲丝-测试.zip",
+    "source": "morphis/morphis.bbmodel"
   }
 ]
