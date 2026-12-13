@@ -125,11 +125,12 @@ const models = [
     "type": "YSM 模型",
     "code": "明日方舟 · ARKNIGHTS",
     "bg": "#33455f",
-    "description": "明日方舟同人模型。可在线旋转查看，也可下载 YSM 安装包和可编辑的 Blockbench 源文件。",
+    "description": "明日方舟同人模型。主下载为 YSM 潮汐特效测试包：加入跑步水花、蝠鲼星屑和潮汐粒子，尚未进 Minecraft 实测。",
     "cover": "clemensa/front.webp",
     "back": "clemensa/back.webp",
     "preview": "clemensa/clemensa.html",
-    "pack": "clemensa/clemensa.zip",
+    "pack": "clemensa/clemensa-fx-test.zip",
+    "packName": "克莱门莎-潮汐特效测试.zip",
     "source": "clemensa/clemensa.bbmodel"
   }
 ]
