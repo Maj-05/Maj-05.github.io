@@ -801,23 +801,55 @@ room(-11.786,.898,13.592,3.81,2.896,0xffe4b7,'薄荷花房','flora')
 // Cloud-sail island: a second walkable neighbourhood linked to the old harbor.
 // Its street grid, shops, homes and lookout extend the original playable map.
 const island={x0:11.4,x1:31.8,z0:-7.1,z1:21.35,ground:.38}
-box(21.6,.035,7.1,20.8,.69,28.9,0xb99b76)
-box(21.6,.385,7.1,20.62,.065,28.72,0xe5cda6)
-// Layered shore rocks and planted terraces frame the island edge.
-for(let i=0;i<116;i++){
-  const side=i%4,u=rand(),x=side===0?11.05+u*.8:side===1?31.45+u*.8:11.2+u*20.7
-  const z=side===2?-7.5+u*.65:side===3?20.95+u*.75:-7.3+u*28.1
-  rock(x,.04,z,.42+rand()*.58,.42+rand()*.67,.48+rand()*.62,[0x8d8d80,0xa59b85,0xb9a47f][i%3])
+// A tapered natural headland replaces the rectangular display plinth.
+const shoreShape=[
+  [12.0,-6.4],[15.1,-6.9],[18.0,-6.1],[20.4,-6.6],[23.1,-5.8],[25.5,-6.1],[28.7,-4.7],[31.2,-2.5],
+  [31.8,.2],[31.1,3.0],[31.5,6.4],[30.8,9.8],[31.1,12.4],[29.8,15.7],[28.6,18.7],[26.6,20.4],
+  [23.4,21.1],[20.4,20.3],[17.3,20.9],[14.5,19.2],[12.7,16.8],[11.5,13.8],[12.2,10.4],[11.5,7.2],[12.1,3.8],[11.6,.8],[12.4,-2.7]
+]
+const shoreCenter=shoreShape.reduce((a,p)=>[a[0]+p[0]/shoreShape.length,a[1]+p[1]/shoreShape.length],[0,0])
+const baseIsland=group(shoreCenter[0],0,shoreCenter[1],0,land)
+const shoreShapeLocal=shoreShape.map(([x,z])=>[x-shoreCenter[0],-(z-shoreCenter[1])])
+const contour=new T.Shape()
+contour.moveTo(...shoreShapeLocal[0])
+for(const [x,z] of shoreShapeLocal.slice(1))contour.lineTo(x,z)
+contour.closePath()
+const shoreGeo=new T.ExtrudeGeometry(contour,{depth:.69,bevelEnabled:false,curveSegments:2})
+shoreGeo.rotateX(-pi/2);shoreGeo.translate(0,-.31,0)
+add(shoreGeo,0xb99b76,0,0,0,baseIsland)
+const topGeo=new T.ShapeGeometry(contour,2);topGeo.rotateX(-pi/2);topGeo.translate(0,.385,0)
+add(topGeo,0xe5cda6,0,0,0,baseIsland)
+// Closely spaced stone courses follow the full cove contour.
+for(let i=0;i<shoreShape.length;i++){
+  const [x,z]=shoreShape[i],[X,Z]=shoreShape[(i+1)%shoreShape.length]
+  const len=Math.hypot(X-x,Z-z),steps=Math.ceil(len/.82),angle=Math.atan2(X-x,Z-z)
+  for(let j=0;j<steps;j++){
+    const t=(j+.5)/steps,px=x+(X-x)*t,pz=z+(Z-z)*t
+    rock(px,.045,pz,.54,.43,.48,[0x938d7e,0xa49b88,0xb4a187][(i+j)%3]).rotation.y=angle
+    box(px,.298,pz,.68,.12,.22,(i+j)%3?0xd5bd98:0xc3a984).rotation.y=angle
+  }
+}
+// A low seawall and evenly spaced, restrained brass mooring bollards.
+for(let i=0;i<shoreShape.length;i++){
+ const [x,z]=shoreShape[i],[X,Z]=shoreShape[(i+1)%shoreShape.length],len=Math.hypot(X-x,Z-z),steps=Math.ceil(len/2.2),angle=Math.atan2(X-x,Z-z)
+ for(let j=0;j<steps;j++){
+  const t=(j+.5)/steps,px=x+(X-x)*t,pz=z+(Z-z)*t
+  box(px,.53,pz,Math.min(2.08,len/steps-.05),.13,.17,0x927653).rotation.y=angle
+  if(i%3===0&&j%2===0&&!(i>=7&&i<=15)){cyl(px,.69,pz,.052,.066,.3,wood,8);cyl(px,.847,pz,.074,.074,.035,brass,8)}
+ }
 }
 // Paved lanes, raised garden borders, curbs and warm inset wayfinding stones.
 for(const [x,z,w,d] of [[21.6,6.8,18.1,2.05],[21.6,12.1,18.1,1.68],[16.2,5.7,1.45,17.4],[22.3,5.7,1.45,17.4],[28.15,5.7,1.45,17.4],[20.2,17.2,7.7,1.4]]){
   box(x,.432,z,w,.09,d,0xc8ad87)
   for(const s of [-1,1])box(x,.49,z+s*(d/2-.07),w,.055,.055,linen)
 }
-for(let i=0;i<70;i++){
-  const x=12.5+rand()*17.8,z=1.2+rand()*17.2
-  if(Math.abs(z-6.8)<1.4||Math.abs(z-12.1)<1.2||Math.abs(x-16.2)<1.1||Math.abs(x-22.3)<1.1||Math.abs(x-28.15)<1.1)continue
-  if(i%2===0)bush(x,.43,z);else grass(x,.43,z,.25+rand()*.24)
+// Quiet, intentional planting pockets: green never competes with the street axis.
+for(const [cx,cz,n] of [[14,4.6,6],[19.3,4.8,5],[26,4.7,6],[14.1,11,5],[25.8,10.5,5],[15.2,18.5,5],[26.9,18.5,5]]){
+  for(let i=0;i<n;i++){
+    const x=cx+(rand()-.5)*1.35,z=cz+(rand()-.5)*.9
+    if(rooms.some(r=>Math.abs(x-r.x)<r.a+.1&&Math.abs(z-r.z)<r.f+.1))continue
+    if(i%2===0)bush(x,.43,z);else grass(x,.43,z,.22+rand()*.17)
+  }
 }
 // Three new walk-in businesses with detailed stock, seating and lit signs.
 room(14.03,.414,9.25,3.55,2.76,0xffd298,'云帆茶室','tea')
@@ -850,6 +882,74 @@ for(const [x,z,s] of [[12.45,2.8,1.05],[17.1,3.8,.91],[23,3.7,1.1],[30.2,4.2,1.1
     box(x+1.82*Math.cos(a),.47,z+1.82*Math.sin(a),.26,.13,.42,0xc59b68).rotation.y=-a
   }
   plaque(x,.93,z+1.15,'海玻璃亭',1.5)
+}
+// A calm northern headland park: one lookout, a walkable loop, and deliberate planting.
+{
+ const cx=21.55,cz=-3.38
+ for(const [x,z] of [[cx,cz-1.5],[cx-1.35,cz],[cx+1.35,cz],[cx,cz+1.45]]){
+  const m=box(x,.45,z,3.1,.07,.13,0xc5a985);m.rotation.y=x===cx?pi/2:0
+ }
+ for(const [x,z] of [[cx-2.5,cz-.7],[cx+2.4,cz+.85],[cx-1.4,cz+1.8],[cx+1.5,cz-1.7]]){
+  orchard(x,.43,z,.63,false)
+  flowers(land,x,.46,z+.46,.56)
+ }
+ for(const [x,z] of [[cx-1.3,cz-.85],[cx+1.3,cz+.83]]){
+  box(x,.64,z,.92,.18,.33,oak)
+  for(const s of [-1,1])box(x+s*.35,.82,z,.065,.34,.065,wood)
+ }
+ const lookout=group(cx,.43,cz,0)
+ cyl(0,.15,0,1.02,1.14,.3,0xd2bd9b,12,lookout)
+ cyl(0,.34,0,.77,.86,.12,linen,12,lookout)
+ cyl(0,.48,0,.27,.31,.24,brass,10,lookout)
+ for(let i=0;i<8;i++){
+  const a=i*pi/4
+  rod(lookout,[0,.49,0],[.73*Math.cos(a),.37,.73*Math.sin(a)],.025,0x79a9a0)
+ }
+ plaque(cx,.72,cz+.72,'潮岬望台',1.3)
+ // A slender beacon tower crowns the headland and balances the old harbor lighthouse.
+ const tx=cx+2.85,tz=cz-1.25
+ cyl(tx,.78,tz,.53,.69,.72,0xbca37c,10)
+ cyl(tx,1.22,tz,.43,.49,.18,linen,10)
+ cyl(tx,1.78,tz,.3,.38,.95,white,10)
+ for(let k=0;k<4;k++){
+  const a=k*pi/2,px=tx+.29*Math.cos(a),pz=tz+.29*Math.sin(a)
+  box(px,1.82,pz,.09,.39,.045,0x78aeb1).rotation.y=-a
+ }
+ cyl(tx,2.32,tz,.47,.47,.13,brass,10)
+ cyl(tx,2.6,tz,.34,.34,.46,teal,10)
+ cyl(tx,2.87,tz,.4,.4,.1,brass,10)
+ const cap=cyl(tx,3.18,tz,0,.51,.56,0xb95139,10);cap.rotation.y=pi/10
+ sphere(land,tx,3.5,tz,.095,brass)
+ plaque(tx,1.36,tz+.39,'潮岬灯台',.84)
+ for(let i=0;i<3;i++){
+  const x=13.3+i*1.35,z=-4.3+i*.3
+  orchard(x,.43,z,.52+i*.04,false)
+ }
+ // Short warm-stone promenade and low coastal seating make the park feel inhabited.
+ for(let i=0;i<9;i++){
+  const x=15.4+i*.78,z=-1.1+Math.sin(i*.47)*.48
+  box(x,.435,z,.64,.06,.53,i%3?0xcbb28c:0xd5bf9c).rotation.y=-.12
+  if(i%3===0){
+   box(x,.62,z+.48,.86,.15,.29,oak)
+   for(const s of [-1,1])box(x+s*.33,.79,z+.51,.06,.32,.06,wood)
+  }
+ }
+ // Pale stone path visibly joins the main avenue to the headland lookout.
+ for(let i=0;i<=12;i++){
+  const t=i/12,x=22.45+1.5*t,z=-2.05-1.55*t
+  const paver=box(x,.441,z,.88,.035,.42,i%3?0xd6c19e:0xe1cfad)
+  paver.rotation.y=-.32
+  if(i%3===0){
+   for(const side of [-1,1]){
+    const xx=x+side*.62
+    if(xx<29.3&&xx>12.7){cyl(xx,.72,z,.033,.045,.54,wood,8);cyl(xx,1.0,z,.061,.061,.04,brass,8)}
+   }
+  }
+ }
+ for(let i=0;i<6;i++){
+  const x=26.2+i*.55,z=-4.8+Math.sin(i*.8)*.22
+  grass(x,.43,z,.16+rand()*.09)
+ }
 }
 // A sculpted tidal garden with stepping stones, benches, flower beds and a fountain.
 for(let j=0;j<9;j++){
@@ -891,6 +991,26 @@ for(let j=0;j<8;j++){
   }
 }
 for(const x of [12.35,30.95])for(const z of [5.1,8.5,14.1,18.8])quayLamp(x,z)
+// Monumental but slender gate, aligned to the bridge and the main street.
+{
+ const x=21.6,z=6.65
+ for(const s of [-1,1]){
+  box(x+s*1.57,1.82,z,.56,2.75,.7,0xb39a78)
+  box(x+s*1.57,3.16,z,.79,.18,.9,0xd8c4a1)
+  box(x+s*1.57,3.52,z,.92,.49,1.03,0xe6d3b2)
+  for(const t of [-1,1])box(x+s*1.57,3.87,z+t*.32,.96,.12,.13,brass)
+  cyl(x+s*1.57,4.07,z,.06,.095,.3,brass,8)
+ }
+ const arch=add(new T.TorusGeometry(1.56,.105,8,32,pi),0xe4d0ad,x,1.65,z)
+ arch.rotation.z=pi
+ box(x,3.19,z,3.25,.19,.74,0xd8c4a1)
+ box(x,3.34,z,1.68,.08,.52,0x526f6c)
+ plaque(x,3.45,z-.39,'雲帆門',1.2)
+ for(const s of [-1,1]){
+  box(x+s*.96,.88,z,.11,.75,.11,0xc7af89)
+  box(x+s*.96,1.28,z,.24,.12,.24,linen)
+ }
+}
 for(const [u,v] of [[-21.76,10.83],[-15.39,10.83],[-13.62,10.83],[-9.39,10.83],[-5.81,10.83],[-1.99,10.83],[-.21,10.83],[5.46,10.83],[-21.76,17.98],[-9.42,17.97],[-5.82,17.99],[5.44,17.98]])quayLamp(u,v)
 for(const u of [-15.39,-13.62,-1.99,-.21]){
   const end=u< -9?5.57:6.52
@@ -1388,6 +1508,11 @@ const sea=new T.Mesh(new T.PlaneGeometry(1280,1280),new T.ShaderMaterial({
  void main(){p=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
  fragmentShader:`varying vec2 p;uniform float t,night;
  float hash(vec2 q){return fract(sin(dot(q,vec2(41.3,173.91)))*5831.55);}
+ float sdIsland(vec2 p){
+  vec2 q=p-vec2(21.6,7.1);float a=atan(q.y,q.x),r=length(q);
+  float edge=10.1+1.06*sin(3.*a+.42)+.52*cos(5.*a-.7)+.27*sin(9.*a);
+  return r-edge;
+ }
  void main(){
  vec2 v=p-vec2(-1.5,1.);float d=min(length(v*vec2(.75,1.))-4.83,length(p-vec2(6.35,1.35))-2.1);
  vec2 m=vec2(p.x,-p.y);
@@ -1395,7 +1520,7 @@ const sea=new T.Mesh(new T.PlaneGeometry(1280,1280),new T.ShaderMaterial({
  vec2 quayA=abs(m-vec2(-15.55,14.55))-vec2(6.55,4.05);
  vec2 quayB=abs(m-vec2(-.18,14.55))-vec2(6.12,4.05);
  float tide=22.04+.63*cos((m.x+1.)*.51)+.26*sin(m.x*1.51);
- float surf=max(max(abs(m.x+8.)-14.,m.y-tide),18.58-m.y);
+ float surf=max(max(abs(m.x+8.)-14.,m.y-tide),18.58-m.y);d=min(d,sdIsland(m));
  d=min(d,min(min(max(old.x,old.y),surf),min(max(quayA.x,quayA.y),max(quayB.x,quayB.y))));
  float noise=.05*sin(m.x*7.+m.y*4.+t)+.038*sin(m.x*13.-m.y*7.-1.7*t);
  d+=noise;
@@ -1427,7 +1552,7 @@ const beacon=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(halo),bl
 beacon.scale.setScalar(3.2);beacon.position.copy(glow.position);beacon.visible=false;scene.add(beacon)
 let dark=false,paused=matchMedia('(prefers-reduced-motion: reduce)').matches
 try{paused ||= localStorage.getItem('maj05-motion')==='off'}catch{}
-let yaw=.268,pitch=.694,zoom=.469,center=new T.Vector3(-8.55,1.056,6.18),time=0,dirty=true
+let yaw=.268,pitch=.694,zoom=.38,center=new T.Vector3(4.0,1.08,7.7),time=0,dirty=true
 function aim(){
   const w=canvas.clientWidth,h=canvas.clientHeight,a=w/h
   const b=Math.max(8.2,(zoom<=.6?10.75:12.8)/a)/zoom
@@ -1447,7 +1572,7 @@ function view(x,y,z,angle,elev,magnify,caption,entry='pier'){
   document.body.classList.toggle("close",magnify>.63);center.set(x,y,z);yaw=angle;pitch=elev;zoom=magnify
   $('caption').textContent=caption;aim()
 }
-$('home').onclick=()=>view(-8.55,1.056,6.18,.268,.694,.469,'潮水漫过石滩，白帆驶入港湾。')
+$('home').onclick=()=>view(4.0,1.08,7.7,.268,.694,.38,'海岬、老港与云帆新街，沿着湾岸连成一座小镇。')
 $('bay').onclick=()=>view(-6.92,1.13,15.94,-.13,.57,.824,'星盘在东，花市在西，两道桥下潮水相通。','bay')
 $('port').onclick=()=>view(-.8,1.4,3.27,-.36,.34,1.87,'沿着木栈桥，走到红白遮阳篷下。')
 $('tower').onclick=()=>view(6,3,-1,1.02,.29,1.88,'过了木桥，便是岬角的守灯人。')
@@ -1539,8 +1664,15 @@ for(const r of rooms){
 function ground(u,v){
   if(walls.some(w=>u>w[0]&&u<w[1]&&v>w[2]&&v<w[3]))return null
   for(const r of rooms)if(Math.abs(u-r.x)<r.a-.09&&v>=r.z-r.f+.09&&v<=r.z+r.f+.23)return r.y+.022
-  // New island streets, public garden and illuminated causeway.
-  if(u>=island.x0&&u<=island.x1&&v>=island.z0&&v<=island.z1)return island.ground
+  // Walk only on the actual headland footprint, including the rocky coves.
+  let inside=false
+  for(let i=0,j=shoreShape.length-1;i<shoreShape.length;j=i++){
+    const [xi,yi]=shoreShape[i],[xj,yj]=shoreShape[j]
+    if((yi>v)!==(yj>v)&&u<(xj-xi)*(v-yi)/(yj-yi)+xi)inside=!inside
+  }
+  if(inside)return island.ground
+  // Illuminated causeway landing between the two island paths.
+  if(u>=5.9&&u<=12.15&&Math.abs(v-13.55)<.72)return .49
   if(u>=-26.531&&u<-21.87&&Math.abs(v-16.21)<(u<-24.991?1.18:.543))return .92
   for(const [bx,start,end,rise] of bridges){
     if(Math.abs(u-bx)<.571&&v>=start&&v<=end)return arcHeight((v-start)/(end-start),rise)
