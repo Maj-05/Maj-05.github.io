@@ -917,7 +917,7 @@ const midnight=0x143851, mint=0x50b4ac, sunDisk=new T.MeshBasicMaterial({color:0
 const ring=(p,x,y,z,r,t,c,n=48)=>{
   const m=add(new T.TorusGeometry(r,t,6,n),c,x,y,z,p);m.rotation.x=pi/2;return m
 }
-const sphere=(p,x,y,z,r,c)=>add(new T.SphereGeometry(r,18,12),c,x,y,z,p)
+function sphere(p,x,y,z,r,c){return add(new T.SphereGeometry(r,18,12),c,x,y,z,p)}
 cyl(0,.017,0,2,2,.035,white,48,rotunda)
 cyl(0,.036,0,1.736,1.74,.018,midnight,48,rotunda)
 for(const r of [.67,1.395,1.463,1.698])ring(rotunda,0,.049,0,r,.009,brass)
@@ -1527,7 +1527,7 @@ chart.onkeydown=e=>{
 }
 const keys=new Set(),stick=$('stick'),dot=$('dot')
 let walk=false,x,z,angle,tilt,joyX=0,joyY=0,stickID=null,pace=0
-const destinations={pier:[-1.1,5.921,0],street:[-7.2,3.52,pi/2],stairs:[-14.5,3.59,0],bay:[-1.1,9.73,pi],stars:[ox,17.288,0],canal:[-7.66,16.21,0],market:[-5.67,13.84,-pi/2],fish:[-23.35,16.21,pi/2],beach:[-.82,21.041,1.741],island:[21.6,6.8,pi],garden:[21.6,17.2,0],pavilion:[21.6,3.2,0]}
+const destinations={pier:[-1.1,5.921,0],street:[-7.2,3.52,pi/2],stairs:[-14.5,3.59,0],bay:[-1.1,9.73,pi],stars:[ox,17.288,0],canal:[-7.66,16.21,0],market:[-5.67,13.84,-pi/2],fish:[-23.35,16.21,pi/2],beach:[-.82,21.041,1.741],island:[17,6.8,-1.32],garden:[21.6,17.2,0],pavilion:[21.6,6.25,0]}
 for(const r of rooms){
   destinations[r.kind]=[r.door,r.z+r.f+1.26,0]
   const opt=document.createElement('option')
