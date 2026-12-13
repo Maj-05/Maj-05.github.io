@@ -580,6 +580,40 @@ function room(x,y,z,w,d,color,name,kind){
     barrier(x+.829,z+f-.245,1.33,.392)
     lamp(1.192,.402,f-.253);mug(.575,.415,f-.236,linen)
     pot(.877,.405,f-.25,.099,bluePot)
+  }else if(kind==='tea'||kind==='glass'||kind==='diner'){
+    const tea=kind==='tea',glass=kind==='glass'
+    // A service counter, individual tableware and wall-mounted shop displays.
+    solid(.58,.25,.015,1.15,.47,.52,tea?teal:glass?0x287a80:terracotta)
+    B(.58,.51,.018,1.24,.07,.58,oak)
+    for(let i=0;i<5;i++){
+      const xx=-a+.31+i*(w-.62)/4
+      solid(xx,.78,rear+.14,.47,.76,.32,walnut)
+      B(xx,.84,rear+.321,.4,.61,.025,i%2?linen:0xe6c99b)
+      if(tea){
+        C(xx,.59,rear+.364,.102,.083,.17,[0xc58b56,0x6d99a1,0xd29568][i%3],10)
+        C(xx,.688,rear+.364,.084,.084,.013,linen,12)
+        for(let k=0;k<3;k++)B(xx-.11+k*.11,.28,rear+.34,.067,.32,.14,[jade,brass,red][(i+k)%3])
+      }else if(glass){
+        C(xx,.59,rear+.364,.1,.1,.18,[0x63a7ad,0xa4d3c7,0x4d8190,0xd5a46d][i%4],8)
+        C(xx,.69,rear+.364,.09,.09,.018,linen,12)
+        for(let k=0;k<3;k++)box(xx-.105+k*.105,.27,rear+.35,.071,.25,.11,[0x59adb2,0x8dd3c0,0x7c91bf][(i+k)%3],p)
+      }else{
+        for(let k=0;k<4;k++){
+          const food=rock(xx-.105+(k%2)*.21,.48+Math.floor(k/2)*.13,rear+.37,.065,.045,.06,[0xefa247,0xc95839,0x789846,0xffd383][(i+k)%4],p)
+        }
+        C(xx,.74,rear+.365,.036,.036,.12,brass,8)
+      }
+    }
+    for(const [xx,zz] of [[-.53,-.2],[.43,-.28]]){
+      seat(xx,zz)
+      B(xx,.52,zz-.29,.76,.08,.58,oak)
+      C(xx,.575,zz-.29,.19,.19,.045,linen,12)
+      for(let k=0;k<3;k++)rock(xx-.13+k*.13,.62,zz-.29,.046,.032,.045,[jade,red,brass][k],p)
+    }
+    for(let i=0;i<7;i++){
+      const xx=-a+.3+i*(w-.6)/6
+      lamp(xx,.78,-f+.19)
+    }
   }else{
     const pottery=kind==='pots'
     for(let k=0;k<3;k++){
@@ -763,6 +797,100 @@ for(const [left,right] of quays){
 }
 room(-18.41,.898,13.592,3.84,2.896,0xffcd91,'风帆邮局','post')
 room(-11.786,.898,13.592,3.81,2.896,0xffe4b7,'薄荷花房','flora')
+
+// Cloud-sail island: a second walkable neighbourhood linked to the old harbor.
+// Its street grid, shops, homes and lookout extend the original playable map.
+const island={x0:11.4,x1:31.8,z0:-7.1,z1:21.35,ground:.38}
+box(21.6,.035,7.1,20.8,.69,28.9,0xb99b76)
+box(21.6,.385,7.1,20.62,.065,28.72,0xe5cda6)
+// Layered shore rocks and planted terraces frame the island edge.
+for(let i=0;i<116;i++){
+  const side=i%4,u=rand(),x=side===0?11.05+u*.8:side===1?31.45+u*.8:11.2+u*20.7
+  const z=side===2?-7.5+u*.65:side===3?20.95+u*.75:-7.3+u*28.1
+  rock(x,.04,z,.42+rand()*.58,.42+rand()*.67,.48+rand()*.62,[0x8d8d80,0xa59b85,0xb9a47f][i%3])
+}
+// Paved lanes, raised garden borders, curbs and warm inset wayfinding stones.
+for(const [x,z,w,d] of [[21.6,6.8,18.1,2.05],[21.6,12.1,18.1,1.68],[16.2,5.7,1.45,17.4],[22.3,5.7,1.45,17.4],[28.15,5.7,1.45,17.4],[20.2,17.2,7.7,1.4]]){
+  box(x,.432,z,w,.09,d,0xc8ad87)
+  for(const s of [-1,1])box(x,.49,z+s*(d/2-.07),w,.055,.055,linen)
+}
+for(let i=0;i<70;i++){
+  const x=12.5+rand()*17.8,z=1.2+rand()*17.2
+  if(Math.abs(z-6.8)<1.4||Math.abs(z-12.1)<1.2||Math.abs(x-16.2)<1.1||Math.abs(x-22.3)<1.1||Math.abs(x-28.15)<1.1)continue
+  if(i%2===0)bush(x,.43,z);else grass(x,.43,z,.25+rand()*.24)
+}
+// Three new walk-in businesses with detailed stock, seating and lit signs.
+room(14.03,.414,9.25,3.55,2.76,0xffd298,'云帆茶室','tea')
+room(20.15,.414,9.25,3.72,2.82,0xffe1ad,'海玻璃工坊','glass')
+room(26.18,.414,9.25,3.66,2.82,0xffc989,'星砂食堂','diner')
+// A row of individually proportioned homes, balconies, shutters and roof tiles.
+for(const [x,z,w,h,c,a] of [[13.65,1.9,2.55,1.88,white,-.04],[18.9,1.9,2.76,2.12,0xffd8a6,.03],[24.3,1.9,2.48,1.72,0xf4b88a,-.06],[29.25,1.9,2.42,2.04,white,.04],[13.7,15.2,2.6,2.08,0xffe4bb,.03],[18.85,15.2,2.8,2.23,white,-.04],[24.5,15.2,2.5,1.83,0xffcea0,.05],[29.15,15.2,2.6,2.05,white,-.03]])house(x,.414,z,w,h,2.15,c,a,true)
+for(const [x,z,s] of [[12.45,2.8,1.05],[17.1,3.8,.91],[23,3.7,1.1],[30.2,4.2,1.12],[12.4,16.4,.9],[17.4,17.1,1.08],[23.1,16.9,.96],[30.4,16.5,1.14],[19.4,10.9,.68],[27.1,10.8,.73]]){
+  orchard(x,.43,z,s,z<5&&x%2>0)
+  flowers(land,x,.47,z+.58,.76)
+}
+// The Sea-glass pavilion and its stepped, lantern-ringed lookout.
+{
+  const x=21.6,z=2.55
+  cyl(x,.8,z,2.05,2.18,.76,0xd7c39c,12)
+  cyl(x,1.37,z,1.55,1.55,.42,teal,12)
+  cyl(x,1.64,z,1.32,1.32,.14,linen,12)
+  for(let i=0;i<12;i++){
+    const a=i*pi/6
+    const px=x+1.29*Math.cos(a),pz=z+1.29*Math.sin(a)
+    box(px,1.13,pz,.12,.74,.14,white).rotation.y=-a
+    const win=box(px,1.42,pz,.073,.36,.035,0x62aab0);win.rotation.y=-a
+  }
+  cyl(x,1.81,z,.2,.19,.48,brass,10)
+  const roof=cyl(x,2.12,z,0,1.58,.75,0xb94c35,12);roof.rotation.y=pi/12
+  sphere(land,x,2.53,z,.13,brass)
+  for(let i=0;i<16;i++){
+    const a=i*pi/8,px=x+2.25*Math.cos(a),pz=z+2.25*Math.sin(a)
+    quayLamp(px,pz)
+    box(x+1.82*Math.cos(a),.47,z+1.82*Math.sin(a),.26,.13,.42,0xc59b68).rotation.y=-a
+  }
+  plaque(x,.93,z+1.15,'海玻璃亭',1.5)
+}
+// A sculpted tidal garden with stepping stones, benches, flower beds and a fountain.
+for(let j=0;j<9;j++){
+  const x=17.35+j*.72
+  flowers(land,x,.47,18.5,.62)
+  for(let k=0;k<3;k++)rock(x+(rand()-.5)*.4,.47,18.1+rand()*.72,.08,.035,.08,[0xffe2a8,0xeb8a7c,0xc88bc6][(j+k)%3])
+}
+for(const x of [18.3,21.6,24.9]){
+  box(x,.6,16.65,1.22,.16,.42,oak)
+  for(const s of [-1,1])box(x+s*.47,.82,16.77,.07,.38,.07,wood)
+  for(let j=-2;j<=2;j++)box(x+j*.17,.57,16.63,.026,.08,.025,linen)
+}
+cyl(21.6,.64,18.15,.68,.78,.34,teal,12)
+cyl(21.6,.85,18.15,.51,.62,.12,linen,12)
+cyl(21.6,.96,18.15,.19,.21,.42,brass,10)
+for(let j=0;j<8;j++){
+  const a=j*pi/4
+  rod(land,[21.6,.96,18.15],[21.6+.64*Math.cos(a),.64,18.15+.64*Math.sin(a)],.027,0x75b8b3)
+}
+// A long timber causeway carries visitors east from the southern quay.
+{
+  const p=group(5.92,0,13.55,pi/2)
+  const len=5.2,n=38
+  for(let i=0;i<n;i++){
+    const t=(i+.5)/n,y=.49+.1*Math.sin(pi*t)
+    box(0,y,t*len,1.46,.14,len/n-.012,i%4===0?0xd9a46e:0xc58c56,p)
+    for(const side of [-1,1]){
+      box(side*.67,y-.13,t*len,.12,.33,len/n,side===1?jade:mail,p)
+      if(i%3===0)cyl(side*.7,y+.21,t*len,.045,.052,.42,wood,8,p)
+    }
+  }
+  for(const side of [-1,1]){
+    rod(p,[side*.69,.84,0],[side*.69,.84,len],.035,brass)
+    for(let i=0;i<=8;i++)box(side*.68,.71,i*len/8,.08,.58,.08,wood,p)
+  }
+  for(const t of [.12,.3,.5,.7,.88]){
+    const u=5.92+Math.sin(pi/2)*len*t,z=13.55+Math.cos(pi/2)*len*t
+    quayLamp(u,z)
+  }
+}
+for(const x of [12.35,30.95])for(const z of [5.1,8.5,14.1,18.8])quayLamp(x,z)
 for(const [u,v] of [[-21.76,10.83],[-15.39,10.83],[-13.62,10.83],[-9.39,10.83],[-5.81,10.83],[-1.99,10.83],[-.21,10.83],[5.46,10.83],[-21.76,17.98],[-9.42,17.97],[-5.82,17.99],[5.44,17.98]])quayLamp(u,v)
 for(const u of [-15.39,-13.62,-1.99,-.21]){
   const end=u< -9?5.57:6.52
@@ -1323,6 +1451,8 @@ $('home').onclick=()=>view(-8.55,1.056,6.18,.268,.694,.469,'潮水漫过石滩�
 $('bay').onclick=()=>view(-6.92,1.13,15.94,-.13,.57,.824,'星盘在东，花市在西，两道桥下潮水相通。','bay')
 $('port').onclick=()=>view(-.8,1.4,3.27,-.36,.34,1.87,'沿着木栈桥，走到红白遮阳篷下。')
 $('tower').onclick=()=>view(6,3,-1,1.02,.29,1.88,'过了木桥，便是岬角的守灯人。')
+$('islandView').onclick=()=>view(21.6,4.1,7.2,.18,.52,.75,'穿过云帆长桥，新街、花园与海玻璃亭在潮声里相连。','island')
+$('gardenView').onclick=()=>view(21.6,2.1,17.4,.31,.47,1.24,'坐在潮汐花园的石池旁，看南湾的灯慢慢亮起。','garden')
 $('night').onclick=()=>{
   dark=!dark;document.body.classList.toggle('dusk',dark)
   $('night').textContent=dark?'日间':'入夜'
@@ -1397,7 +1527,7 @@ chart.onkeydown=e=>{
 }
 const keys=new Set(),stick=$('stick'),dot=$('dot')
 let walk=false,x,z,angle,tilt,joyX=0,joyY=0,stickID=null,pace=0
-const destinations={pier:[-1.1,5.921,0],street:[-7.2,3.52,pi/2],stairs:[-14.5,3.59,0],bay:[-1.1,9.73,pi],stars:[ox,17.288,0],canal:[-7.66,16.21,0],market:[-5.67,13.84,-pi/2],fish:[-23.35,16.21,pi/2],beach:[-.82,21.041,1.741]}
+const destinations={pier:[-1.1,5.921,0],street:[-7.2,3.52,pi/2],stairs:[-14.5,3.59,0],bay:[-1.1,9.73,pi],stars:[ox,17.288,0],canal:[-7.66,16.21,0],market:[-5.67,13.84,-pi/2],fish:[-23.35,16.21,pi/2],beach:[-.82,21.041,1.741],island:[21.6,6.8,pi],garden:[21.6,17.2,0],pavilion:[21.6,3.2,0]}
 for(const r of rooms){
   destinations[r.kind]=[r.door,r.z+r.f+1.26,0]
   const opt=document.createElement('option')
@@ -1409,6 +1539,8 @@ for(const r of rooms){
 function ground(u,v){
   if(walls.some(w=>u>w[0]&&u<w[1]&&v>w[2]&&v<w[3]))return null
   for(const r of rooms)if(Math.abs(u-r.x)<r.a-.09&&v>=r.z-r.f+.09&&v<=r.z+r.f+.23)return r.y+.022
+  // New island streets, public garden and illuminated causeway.
+  if(u>=island.x0&&u<=island.x1&&v>=island.z0&&v<=island.z1)return island.ground
   if(u>=-26.531&&u<-21.87&&Math.abs(v-16.21)<(u<-24.991?1.18:.543))return .92
   for(const [bx,start,end,rise] of bridges){
     if(Math.abs(u-bx)<.571&&v>=start&&v<=end)return arcHeight((v-start)/(end-start),rise)
@@ -1435,12 +1567,13 @@ function position(){
   const room=rooms.find(r=>Math.abs(x-r.x)<r.a&&Math.abs(z-r.z)<r.f)
   const atlas=Math.hypot(x-ox,z-oz)<1.984
   const south=z>10.45
-  const place=room?.name||(x< -22.1?'晚潮钓台':atlas?'南湾观星馆':z>18.604?'拾贝沙滩':south?(
+  const island=x>10.8&&x<32.2&&z>-7.8&&z<21.8
+  const place=room?.name||(island?(z>16.2?'潮汐花园':z>11.2?'云帆住宅街':z>7.5?'海玻璃工坊街':x>25?'星砂巷':'云帆新街'):x< -22.1?'晚潮钓台':atlas?'南湾观星馆':z>18.604?'拾贝沙滩':south?(
     x< -9?'花房街':x< -6.3?'双拱水巷':x< -.8?'柠檬市集':'星盘广场'
   ):z>6.52||(z>5.3&&x< -10)?(x< -10?'西岸灯桥':'南湾栈桥'):x< -6.805?(z< -4.2?'风车山庄':z< -.6?'石阶小径':z<2.51?'山脚巷':'西岸 · 海樱街'):z>4?'木栈桥':z<2.85?'钟楼石阶':'旧港')
   if($('place').textContent!==place){
     $('place').textContent=place
-    $('tip').textContent=room?'转身沿原门出去':atlas?'抬头看穹顶，绕着星盘走一圈':south?(x< -22.1?'沿木桥返回花房街':z>18.6?'沿石阶返回南湾':x< -6.3?'蓝垫可进屋 · 向西走到钓台':'穿过集市去看星盘 · 向南到沙滩'):z>6.52?'南湾连接老港 · 循灯过桥':x> -6.8?'上岸左转去书屋 · 转身过桥去南湾':'蓝垫可进屋 · 沿灯桥可到花房街'
+    $('tip').textContent=room?'转身沿原门出去':atlas?'抬头看穹顶，绕着星盘走一圈':island?(z>16.2?'花园长椅与喷泉就在前面':z>11.2?'沿灯带走向海玻璃亭':z>7.5?'三间新店沿街排开':'穿过云帆长桥即可返回南湾'):south?(x< -22.1?'沿木桥返回花房街':z>18.6?'沿石阶返回南湾':x< -6.3?'蓝垫可进屋 · 向西走到钓台':'穿过集市去看星盘 · 向南到沙滩'):z>6.52?'南湾连接老港 · 循灯过桥':x> -6.8?'上岸左转去书屋 · 转身过桥去南湾':'蓝垫可进屋 · 沿灯桥可到花房街'
   }
   $('arrow').setAttribute('transform','translate('+x+' '+z+') rotate('+(-angle*180/pi)+')')
   eye.aspect=canvas.clientWidth/canvas.clientHeight;eye.fov=eye.aspect<1?81:71;eye.updateProjectionMatrix()
