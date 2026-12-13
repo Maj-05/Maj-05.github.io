@@ -337,8 +337,9 @@ for(const z of [4.64,5.24,6.08]){
   box(-.368,.77,z,.033,.22,.04,white)
 }
 // Western district. One world unit is approximately three metres.
-const rooms=[],walls=[],honey=new T.MeshBasicMaterial({color:0xffdb80})
+const rooms=[],walls=[],roundWalls=[],honey=new T.MeshBasicMaterial({color:0xffdb80})
 const walnut=0x613727,oak=0xa66035,teal=0x155565,linen=0xffeac0
+function roundBarrier(x,z,r){roundWalls.push([x,z,r+.079])}
 function barrier(x,z,w,d){walls.push([x-w/2-.079,x+w/2+.079,z-d/2-.079,z+d/2+.079])}
 function plaque(x,y,z,name,width){
   const label=document.createElement('canvas');label.width=768;label.height=180
@@ -723,17 +724,24 @@ function chainLight(x,z,X,Z,h,n,festive=true){
     prev=[u,y,v]
   }
 }
-function quayLamp(x,z){
-  cyl(x,1.516,z,.026,.042,1.213,iron,8)
-  for(const y of [1.026,2.14,2.413])cyl(x,y,z,.106,.129,.076,ink,6)
-  cyl(x,2.274,z,.121,.079,.252,honey,6)
-  cyl(x,2.51,z,.011,.168,.176,iron,6)
+function quayLamp(x,z,base=.92,p=land,solid=true){
+  const lamp=group(x,base-.92,z,0,p)
+  buildLamp(lamp)
+  if(solid)barrier(x,z,.25,.25)
+}
+function buildLamp(p){
+  const x=0,z=0
+
+  cyl(x,1.516,z,.026,.042,1.213,iron,8,p)
+  for(const y of [1.026,2.14,2.413])cyl(x,y,z,.106,.129,.076,ink,6,p)
+  cyl(x,2.274,z,.121,.079,.252,honey,6,p)
+  cyl(x,2.51,z,.011,.168,.176,iron,6,p)
   for(let i=0;i<6;i++){
     const a=i*pi/3
-    rod(land,[x+Math.sin(a)*.08,2.15,z+Math.cos(a)*.08],[x+Math.sin(a)*.12,2.404,z+Math.cos(a)*.12],.008,iron)
+    rod(p,[x+Math.sin(a)*.08,2.15,z+Math.cos(a)*.08],[x+Math.sin(a)*.12,2.404,z+Math.cos(a)*.12],.008,iron)
   }
-  rock(x,2.61,z,.037,.049,.037,brass)
-  barrier(x,z,.15,.15)
+  rock(x,2.61,z,.037,.049,.037,brass,p)
+  cyl(0,.954,0,.108,.138,.068,ink,8,p)
 }
 function bridge(x,z,X,Z,rise,paint){
   const len=Math.hypot(X-x,Z-z),p=group(x,0,z,Math.atan2(X-x,Z-z))
@@ -800,13 +808,26 @@ room(-11.786,.898,13.592,3.81,2.896,0xffe4b7,'薄荷花房','flora')
 
 // Cloud-sail island: a second walkable neighbourhood linked to the old harbor.
 // Its street grid, shops, homes and lookout extend the original playable map.
-const island={x0:11.4,x1:31.8,z0:-7.1,z1:21.35,ground:.38}
+const islandFloor=.385
+const causeway={west:5.68,east:12.58,z:13.55,width:1.64}
+const bridgeTop=u=>{
+  const t=T.MathUtils.clamp((u-causeway.west)/(causeway.east-causeway.west),0,1)
+  return .92+(islandFloor-.92)*t*t*(3-2*t)+.11*Math.sin(pi*t)**2
+}
 // A tapered natural headland replaces the rectangular display plinth.
 const shoreShape=[
   [12.0,-6.4],[15.1,-6.9],[18.0,-6.1],[20.4,-6.6],[23.1,-5.8],[25.5,-6.1],[28.7,-4.7],[31.2,-2.5],
   [31.8,.2],[31.1,3.0],[31.5,6.4],[30.8,9.8],[31.1,12.4],[29.8,15.7],[28.6,18.7],[26.6,20.4],
   [23.4,21.1],[20.4,20.3],[17.3,20.9],[14.5,19.2],[12.7,16.8],[11.5,13.8],[12.2,10.4],[11.5,7.2],[12.1,3.8],[11.6,.8],[12.4,-2.7]
 ]
+function islandContains(u,v){
+  let inside=false
+  for(let i=0,j=shoreShape.length-1;i<shoreShape.length;j=i++){
+    const [x,z]=shoreShape[i],[X,Z]=shoreShape[j]
+    if((z>v)!==(Z>v)&&u<(X-x)*(v-z)/(Z-z)+x)inside=!inside
+  }
+  return inside
+}
 const shoreCenter=shoreShape.reduce((a,p)=>[a[0]+p[0]/shoreShape.length,a[1]+p[1]/shoreShape.length],[0,0])
 const baseIsland=group(shoreCenter[0],0,shoreCenter[1],0,land)
 const shoreShapeLocal=shoreShape.map(([x,z])=>[x-shoreCenter[0],-(z-shoreCenter[1])])
@@ -814,10 +835,10 @@ const contour=new T.Shape()
 contour.moveTo(...shoreShapeLocal[0])
 for(const [x,z] of shoreShapeLocal.slice(1))contour.lineTo(x,z)
 contour.closePath()
-const shoreGeo=new T.ExtrudeGeometry(contour,{depth:.69,bevelEnabled:false,curveSegments:2})
+const shoreGeo=new T.ExtrudeGeometry(contour,{depth:.682,bevelEnabled:false,curveSegments:2})
 shoreGeo.rotateX(-pi/2);shoreGeo.translate(0,-.31,0)
 add(shoreGeo,0xb99b76,0,0,0,baseIsland)
-const topGeo=new T.ShapeGeometry(contour,2);topGeo.rotateX(-pi/2);topGeo.translate(0,.385,0)
+const topGeo=new T.ShapeGeometry(contour,2);topGeo.rotateX(-pi/2);topGeo.translate(0,islandFloor,0)
 add(topGeo,0xe5cda6,0,0,0,baseIsland)
 // Closely spaced stone courses follow the full cove contour.
 for(let i=0;i<shoreShape.length;i++){
@@ -829,26 +850,56 @@ for(let i=0;i<shoreShape.length;i++){
     box(px,.298,pz,.68,.12,.22,(i+j)%3?0xd5bd98:0xc3a984).rotation.y=angle
   }
 }
-// A low seawall and evenly spaced, restrained brass mooring bollards.
+// Stone coping follows the same shoreline as the ground. Split at the landing
+// so a railing section can never extend through the walking deck.
 for(let i=0;i<shoreShape.length;i++){
- const [x,z]=shoreShape[i],[X,Z]=shoreShape[(i+1)%shoreShape.length],len=Math.hypot(X-x,Z-z),steps=Math.ceil(len/2.2),angle=Math.atan2(X-x,Z-z)
- for(let j=0;j<steps;j++){
-  const t=(j+.5)/steps,px=x+(X-x)*t,pz=z+(Z-z)*t
-  box(px,.53,pz,Math.min(2.08,len/steps-.05),.13,.17,0x927653).rotation.y=angle
-  if(i%3===0&&j%2===0&&!(i>=7&&i<=15)){cyl(px,.69,pz,.052,.066,.3,wood,8);cyl(px,.847,pz,.074,.074,.035,brass,8)}
- }
+  const [x,z]=shoreShape[i],[X,Z]=shoreShape[(i+1)%shoreShape.length]
+  const len=Math.hypot(X-x,Z-z),angle=Math.atan2(-(Z-z),X-x)
+  const limits=[0,1]
+  const opening=X<13&&x<13
+  if(opening&&z!==Z)for(const edge of [causeway.z-1,causeway.z+1]){
+    const t=(edge-z)/(Z-z)
+    if(t>0&&t<1)limits.push(t)
+  }
+  limits.sort((a,b)=>a-b)
+  for(let k=1;k<limits.length;k++){
+    const a=limits[k-1],b=limits[k],mid=(a+b)/2
+    if(opening&&Math.abs(z+(Z-z)*mid-causeway.z)<1)continue
+    const steps=Math.ceil(len*(b-a)/1.55)
+    for(let j=0;j<steps;j++){
+      const t=a+(b-a)*(j+.5)/steps,px=x+(X-x)*t,pz=z+(Z-z)*t
+      box(px,.458,pz,len*(b-a)/steps-.028,.15,.16,0x927653).rotation.y=angle
+      if(i%3===0&&j%2===0&&!(i>=7&&i<=15)){
+        cyl(px,.62,pz,.052,.066,.21,wood,8);cyl(px,.739,pz,.074,.074,.035,brass,8)
+      }
+    }
+  }
 }
-// Paved lanes, raised garden borders, curbs and warm inset wayfinding stones.
-for(const [x,z,w,d] of [[21.6,6.8,18.1,2.05],[21.6,12.1,18.1,1.68],[16.2,5.7,1.45,17.4],[22.3,5.7,1.45,17.4],[28.15,5.7,1.45,17.4],[20.2,17.2,7.7,1.4]]){
-  box(x,.432,z,w,.09,d,0xc8ad87)
-  for(const s of [-1,1])box(x,.49,z+s*(d/2-.07),w,.055,.055,linen)
+// A single paving surface at intersections, no competing tops or curbs across
+// walking lines. Endpoints stop on the actual island and outside house plots.
+const lanes=[
+  [12.7,30.46,5.77,7.83],[12.58,30.22,11.31,12.91],
+  [15.55,16.99,-2.83,16.39],[21.98,23.14,4.9,14.06],
+  [27.81,28.96,4.7,13.14],[12.53,16.99,12.91,14.23],
+  [15.55,16.99,16.39,17.85],[16.99,25.75,17.04,17.85],
+  [16.99,21.64,-2.37,-1.49]
+]
+const paved=(x,z)=>lanes.some(([l,r,a,b])=>x>=l&&x<=r&&z>=a&&z<=b)
+const pavingHeight=islandFloor+.021
+{
+  const xs=[...new Set(lanes.flatMap(([l,r])=>[l,r]))].sort((a,b)=>a-b)
+  const zs=[...new Set(lanes.flatMap(([, ,a,b])=>[a,b]))].sort((a,b)=>a-b)
+  for(let j=1;j<zs.length;j++)for(let i=1;i<xs.length;i++){
+    const w=xs[i]-xs[i-1],d=zs[j]-zs[j-1],x=xs[i]-w/2,z=zs[j]-d/2
+    if(paved(x,z))box(x,pavingHeight-.018,z,w,.036,d,0xc9b18d)
+  }
 }
 // Quiet, intentional planting pockets: green never competes with the street axis.
 for(const [cx,cz,n] of [[14,4.6,6],[19.3,4.8,5],[26,4.7,6],[14.1,11,5],[25.8,10.5,5],[15.2,18.5,5],[26.9,18.5,5]]){
   for(let i=0;i<n;i++){
     const x=cx+(rand()-.5)*1.35,z=cz+(rand()-.5)*.9
-    if(rooms.some(r=>Math.abs(x-r.x)<r.a+.1&&Math.abs(z-r.z)<r.f+.1))continue
-    if(i%2===0)bush(x,.43,z);else grass(x,.43,z,.22+rand()*.17)
+    if(paved(x,z)||!islandContains(x,z)||rooms.some(r=>Math.abs(x-r.x)<r.a+.52&&Math.abs(z-r.z)<r.f+.52))continue
+    if(i%2===0)bush(x,islandFloor,z);else grass(x,islandFloor,z,.22+rand()*.17)
   }
 }
 // Three new walk-in businesses with detailed stock, seating and lit signs.
@@ -856,14 +907,21 @@ room(14.03,.414,9.25,3.55,2.76,0xffd298,'云帆茶室','tea')
 room(20.15,.414,9.25,3.72,2.82,0xffe1ad,'海玻璃工坊','glass')
 room(26.18,.414,9.25,3.66,2.82,0xffc989,'星砂食堂','diner')
 // A row of individually proportioned homes, balconies, shutters and roof tiles.
-for(const [x,z,w,h,c,a] of [[13.65,1.9,2.55,1.88,white,-.04],[18.9,1.9,2.76,2.12,0xffd8a6,.03],[24.3,1.9,2.48,1.72,0xf4b88a,-.06],[29.25,1.9,2.42,2.04,white,.04],[13.7,15.2,2.6,2.08,0xffe4bb,.03],[18.85,15.2,2.8,2.23,white,-.04],[24.5,15.2,2.5,1.83,0xffcea0,.05],[29.15,15.2,2.6,2.05,white,-.03]])house(x,.414,z,w,h,2.15,c,a,true)
-for(const [x,z,s] of [[12.45,2.8,1.05],[17.1,3.8,.91],[23,3.7,1.1],[30.2,4.2,1.12],[12.4,16.4,.9],[17.4,17.1,1.08],[23.1,16.9,.96],[30.4,16.5,1.14],[19.4,10.9,.68],[27.1,10.8,.73]]){
-  orchard(x,.43,z,s,z<5&&x%2>0)
-  flowers(land,x,.47,z+.58,.76)
+for(const [x,z,w,h,c,a] of [[13.65,1.9,2.55,1.88,white,-.04],[18.9,1.9,2.76,2.12,0xffd8a6,.03],[24.3,1.9,2.48,1.72,0xf4b88a,-.06],[29.25,1.9,2.42,2.04,white,.04],[14.05,15.68,2.6,2.08,0xffe4bb,.03],[18.85,15.2,2.8,2.23,white,-.04],[24.5,15.2,2.5,1.83,0xffcea0,.05],[27.78,15.16,2.6,2.05,white,-.03]]){
+  house(x,islandFloor-.018,z,w,h,2.15,c,a,true)
+  barrier(x,z,w+.10,2.27)
+}
+for(const [x,z,s] of [[13.1,4.5,.68],[17.84,4.35,.66],[26.5,4.2,.65],[29.95,4.45,.62],
+  [13.9,18.08,.67],[17.64,19.27,.71],[23.25,19.14,.65],[27.05,18.16,.68],
+  [18.98,10.89,.57],[27.58,10.99,.56]]){
+  orchard(x,islandFloor,z,s,z<5&&x%2>0)
+  barrier(x,z,.36*s,.36*s)
+  flowers(land,x-.28,islandFloor,z+.28,.51)
 }
 // The Sea-glass pavilion and its stepped, lantern-ringed lookout.
 {
-  const x=21.6,z=2.55
+  const x=21.65,z=2.49
+  roundBarrier(x,z,2.12)
   cyl(x,.8,z,2.05,2.18,.76,0xd7c39c,12)
   cyl(x,1.37,z,1.55,1.55,.42,teal,12)
   cyl(x,1.64,z,1.32,1.32,.14,linen,12)
@@ -876,28 +934,28 @@ for(const [x,z,s] of [[12.45,2.8,1.05],[17.1,3.8,.91],[23,3.7,1.1],[30.2,4.2,1.1
   cyl(x,1.81,z,.2,.19,.48,brass,10)
   const roof=cyl(x,2.12,z,0,1.58,.75,0xb94c35,12);roof.rotation.y=pi/12
   sphere(land,x,2.53,z,.13,brass)
-  for(let i=0;i<16;i++){
-    const a=i*pi/8,px=x+2.25*Math.cos(a),pz=z+2.25*Math.sin(a)
-    quayLamp(px,pz)
-    box(x+1.82*Math.cos(a),.47,z+1.82*Math.sin(a),.26,.13,.42,0xc59b68).rotation.y=-a
+  for(let i=0;i<8;i++){
+    const a=(i+.5)*pi/4,px=x+1.88*Math.cos(a),pz=z+1.88*Math.sin(a)
+    const lampGround=1.18
+    quayLamp(px,pz,lampGround,land,false)
+    box(x+1.88*Math.cos(a),1.207,z+1.88*Math.sin(a),.29,.054,.33,0xc59b68).rotation.y=-a
   }
-  plaque(x,.93,z+1.15,'海玻璃亭',1.5)
+  plaque(x,1.46,z+1.565,'海玻璃亭',1.46)
 }
 // A calm northern headland park: one lookout, a walkable loop, and deliberate planting.
 {
  const cx=21.55,cz=-3.38
- for(const [x,z] of [[cx,cz-1.5],[cx-1.35,cz],[cx+1.35,cz],[cx,cz+1.45]]){
-  const m=box(x,.45,z,3.1,.07,.13,0xc5a985);m.rotation.y=x===cx?pi/2:0
+ for(const [x,z,w,d] of [[cx,cz-1.46,2.8,.22],[cx-1.34,cz,.22,2.70],[cx+1.34,cz,.22,2.70],[cx,cz+1.46,2.8,.22]]){
+  box(x,islandFloor+.017,z,w,.034,d,0xc5a985)
  }
  for(const [x,z] of [[cx-2.5,cz-.7],[cx+2.4,cz+.85],[cx-1.4,cz+1.8],[cx+1.5,cz-1.7]]){
-  orchard(x,.43,z,.63,false)
-  flowers(land,x,.46,z+.46,.56)
+  orchard(x,islandFloor,z,.56,false)
+  barrier(x,z,.21,.21)
+  flowers(land,x,islandFloor,z+.4,.50)
  }
- for(const [x,z] of [[cx-1.3,cz-.85],[cx+1.3,cz+.83]]){
-  box(x,.64,z,.92,.18,.33,oak)
-  for(const s of [-1,1])box(x+s*.35,.82,z,.065,.34,.065,wood)
- }
- const lookout=group(cx,.43,cz,0)
+ for(const [x,z] of [[cx-1.95,cz-.86],[cx+1.9,cz+.83]])islandBench(x,z,.83)
+ const lookout=group(cx,islandFloor,cz,0)
+ roundBarrier(cx,cz,1.09)
  cyl(0,.15,0,1.02,1.14,.3,0xd2bd9b,12,lookout)
  cyl(0,.34,0,.77,.86,.12,linen,12,lookout)
  cyl(0,.48,0,.27,.31,.24,brass,10,lookout)
@@ -907,8 +965,9 @@ for(const [x,z,s] of [[12.45,2.8,1.05],[17.1,3.8,.91],[23,3.7,1.1],[30.2,4.2,1.1
  }
  plaque(cx,.72,cz+.72,'潮岬望台',1.3)
  // A slender beacon tower crowns the headland and balances the old harbor lighthouse.
- const tx=cx+2.85,tz=cz-1.25
- cyl(tx,.78,tz,.53,.69,.72,0xbca37c,10)
+ const tx=cx+2.97,tz=cz-1.25
+ roundBarrier(tx,tz,.67)
+ cyl(tx,.758,tz,.53,.69,.75,0xbca37c,10)
  cyl(tx,1.22,tz,.43,.49,.18,linen,10)
  cyl(tx,1.78,tz,.3,.38,.95,white,10)
  for(let k=0;k<4;k++){
@@ -923,28 +982,12 @@ for(const [x,z,s] of [[12.45,2.8,1.05],[17.1,3.8,.91],[23,3.7,1.1],[30.2,4.2,1.1
  plaque(tx,1.36,tz+.39,'潮岬灯台',.84)
  for(let i=0;i<3;i++){
   const x=13.3+i*1.35,z=-4.3+i*.3
-  orchard(x,.43,z,.52+i*.04,false)
+  orchard(x,islandFloor,z,.52+i*.04,false)
+  barrier(x,z,.25,.25)
  }
- // Short warm-stone promenade and low coastal seating make the park feel inhabited.
- for(let i=0;i<9;i++){
-  const x=15.4+i*.78,z=-1.1+Math.sin(i*.47)*.48
-  box(x,.435,z,.64,.06,.53,i%3?0xcbb28c:0xd5bf9c).rotation.y=-.12
-  if(i%3===0){
-   box(x,.62,z+.48,.86,.15,.29,oak)
-   for(const s of [-1,1])box(x+s*.33,.79,z+.51,.06,.32,.06,wood)
-  }
- }
- // Pale stone path visibly joins the main avenue to the headland lookout.
- for(let i=0;i<=12;i++){
-  const t=i/12,x=22.45+1.5*t,z=-2.05-1.55*t
-  const paver=box(x,.441,z,.88,.035,.42,i%3?0xd6c19e:0xe1cfad)
-  paver.rotation.y=-.32
-  if(i%3===0){
-   for(const side of [-1,1]){
-    const xx=x+side*.62
-    if(xx<29.3&&xx>12.7){cyl(xx,.72,z,.033,.045,.54,wood,8);cyl(xx,1.0,z,.061,.061,.04,brass,8)}
-   }
-  }
+ // Stone approach joins the park without overlapping the boundary coping.
+ for(const [x,z,w,d] of [[20.34,-2.08,.41,.38],[20.83,-2.16,.42,.38],[21.31,-2.24,.41,.38]]){
+  if(!paved(x,z))box(x,islandFloor+.019,z,w,.038,d,0xd6c19e)
  }
  for(let i=0;i<6;i++){
   const x=26.2+i*.55,z=-4.8+Math.sin(i*.8)*.22
@@ -954,61 +997,79 @@ for(const [x,z,s] of [[12.45,2.8,1.05],[17.1,3.8,.91],[23,3.7,1.1],[30.2,4.2,1.1
 // A sculpted tidal garden with stepping stones, benches, flower beds and a fountain.
 for(let j=0;j<9;j++){
   const x=17.35+j*.72
-  flowers(land,x,.47,18.5,.62)
-  for(let k=0;k<3;k++)rock(x+(rand()-.5)*.4,.47,18.1+rand()*.72,.08,.035,.08,[0xffe2a8,0xeb8a7c,0xc88bc6][(j+k)%3])
+  flowers(land,x,islandFloor,18.5,.62)
+  for(let k=0;k<3;k++)rock(x+(rand()-.5)*.4,islandFloor+.02,18.1+rand()*.72,.08,.035,.08,[0xffe2a8,0xeb8a7c,0xc88bc6][(j+k)%3])
 }
-for(const x of [18.3,21.6,24.9]){
-  box(x,.6,16.65,1.22,.16,.42,oak)
-  for(const s of [-1,1])box(x+s*.47,.82,16.77,.07,.38,.07,wood)
-  for(let j=-2;j<=2;j++)box(x+j*.17,.57,16.63,.026,.08,.025,linen)
+function islandBench(x,z,w=1.16){
+  const y=islandFloor
+  box(x,y+.27,z,w,.081,.31,oak)
+  box(x,y+.43,z-.133,w,.16,.048,oak)
+  for(const s of [-1,1]){
+    box(x+s*(w/2-.12),y+.13,z,.072,.26,.26,wood)
+    box(x+s*(w/2-.12),y+.38,z-.13,.06,.25,.063,wood)
+  }
+  barrier(x,z,w,.31)
 }
-cyl(21.6,.64,18.15,.68,.78,.34,teal,12)
-cyl(21.6,.85,18.15,.51,.62,.12,linen,12)
-cyl(21.6,.96,18.15,.19,.21,.42,brass,10)
+for(const x of [18.35,21.6,24.86])islandBench(x,16.58)
+roundBarrier(21.6,18.36,.79)
+cyl(21.6,.568,18.36,.68,.78,.365,teal,12)
+cyl(21.6,.792,18.36,.65,.68,.09,linen,12)
+cyl(21.6,.957,18.36,.19,.21,.42,brass,10)
 for(let j=0;j<8;j++){
   const a=j*pi/4
-  rod(land,[21.6,.96,18.15],[21.6+.64*Math.cos(a),.64,18.15+.64*Math.sin(a)],.027,0x75b8b3)
+  rod(land,[21.6,1.09,18.36],[21.6+.57*Math.cos(a),.84,18.36+.57*Math.sin(a)],.027,0x75b8b3)
 }
-// A long timber causeway carries visitors east from the southern quay.
+// The render and walking surface sample the same continuous ramp.
 {
-  const p=group(5.92,0,13.55,pi/2)
-  const len=5.2,n=38
+  const {west,east,z,width}=causeway,n=52,step=(east-west)/n
   for(let i=0;i<n;i++){
-    const t=(i+.5)/n,y=.49+.1*Math.sin(pi*t)
-    box(0,y,t*len,1.46,.14,len/n-.012,i%4===0?0xd9a46e:0xc58c56,p)
+    const x=west+(i+.5)*step,y=bridgeTop(x)
+    const slope=Math.atan2(bridgeTop(x+step/2)-bridgeTop(x-step/2),step)
+    box(x,y-.062,z,step-.005,.124,width,i%4===0?0xd9a46e:0xc58c56).rotation.z=slope
     for(const side of [-1,1]){
-      box(side*.67,y-.13,t*len,.12,.33,len/n,side===1?jade:mail,p)
-      if(i%3===0)cyl(side*.7,y+.21,t*len,.045,.052,.42,wood,8,p)
+      box(x,y-.169,z+side*.748,step+.003,.24,.125,side===1?jade:mail).rotation.z=slope
     }
   }
   for(const side of [-1,1]){
-    rod(p,[side*.69,.84,0],[side*.69,.84,len],.035,brass)
-    for(let i=0;i<=8;i++)box(side*.68,.71,i*len/8,.08,.58,.08,wood,p)
-  }
-  for(const t of [.12,.3,.5,.7,.88]){
-    const u=5.92+Math.sin(pi/2)*len*t,z=13.55+Math.cos(pi/2)*len*t
-    quayLamp(u,z)
+    const railZ=z+side*.741
+    const last=east-.24,first=west+.27,count=17
+    for(let i=0;i<=count;i++){
+      const x=first+(last-first)*i/count,y=bridgeTop(x)
+      box(x,y+.215,railZ,.082,.43,.092,wood)
+      if(i){
+        const X=first+(last-first)*(i-1)/count
+        for(const h of [.178,.38])rod(land,[X,bridgeTop(X)+h,railZ],[x,y+h,railZ],h>.2?.028:.018,h>.2?brass:wood)
+      }
+    }
+    for(const f of [.16,.50,.84]){
+      const x=west+(east-west)*f,y=bridgeTop(x)
+      const lamp=group(x,y-.92,railZ)
+      lamp.scale.set(.64,.69,.64)
+      lamp.position.y=y-.92*.69
+      buildLamp(lamp)
+    }
   }
 }
-for(const x of [12.35,30.95])for(const z of [5.1,8.5,14.1,18.8])quayLamp(x,z)
+for(const [x,z] of [[12.69,6.04],[12.7,8.12],[12.68,15.1],[14.83,17.32],[29.9,5.19],[29.85,9.28],[29.3,13.84],[27.89,18.23]]){
+  if(islandContains(x,z))quayLamp(x,z,islandFloor)
+}
 // Monumental but slender gate, aligned to the bridge and the main street.
 {
  const x=21.6,z=6.65
  for(const s of [-1,1]){
-  box(x+s*1.57,1.82,z,.56,2.75,.7,0xb39a78)
+  box(x+s*1.57,1.78,z,.56,2.79,.7,0xb39a78)
+  barrier(x+s*1.57,z,.56,.7)
   box(x+s*1.57,3.16,z,.79,.18,.9,0xd8c4a1)
   box(x+s*1.57,3.52,z,.92,.49,1.03,0xe6d3b2)
   for(const t of [-1,1])box(x+s*1.57,3.87,z+t*.32,.96,.12,.13,brass)
   cyl(x+s*1.57,4.07,z,.06,.095,.3,brass,8)
  }
- const arch=add(new T.TorusGeometry(1.56,.105,8,32,pi),0xe4d0ad,x,1.65,z)
- arch.rotation.z=pi
+ add(new T.TorusGeometry(1.56,.105,8,32,pi),0xe4d0ad,x,1.63,z)
  box(x,3.19,z,3.25,.19,.74,0xd8c4a1)
  box(x,3.34,z,1.68,.08,.52,0x526f6c)
  plaque(x,3.45,z-.39,'雲帆門',1.2)
  for(const s of [-1,1]){
-  box(x+s*.96,.88,z,.11,.75,.11,0xc7af89)
-  box(x+s*.96,1.28,z,.24,.12,.24,linen)
+  box(x+s*1.57,.495,z,.77,.22,.91,0xc7af89)
  }
 }
 for(const [u,v] of [[-21.76,10.83],[-15.39,10.83],[-13.62,10.83],[-9.39,10.83],[-5.81,10.83],[-1.99,10.83],[-.21,10.83],[5.46,10.83],[-21.76,17.98],[-9.42,17.97],[-5.82,17.99],[5.44,17.98]])quayLamp(u,v)
@@ -1462,9 +1523,10 @@ for(const {mat,parts,n} of batches.values()){
   let i=0
   for(const o of parts){
     const {index,attributes}=o.geometry,attr=attributes.position
-    const count=index?index.count:attr.count,c=o.material.color
+    const count=index?index.count:attr.count,c=o.material.color,mirrored=o.matrixWorld.determinant()<0
     for(let j=0;j<count;j++,i+=3){
-      vtx.fromBufferAttribute(attr,index?index.getX(j):j).applyMatrix4(o.matrixWorld).toArray(pos,i)
+      const k=mirrored&&j%3?j+(j%3===1?1:-1):j
+      vtx.fromBufferAttribute(attr,index?index.getX(k):k).applyMatrix4(o.matrixWorld).toArray(pos,i)
       if(rgb){
         rgb[i]=Math.round(c.r*255);rgb[i+1]=Math.round(c.g*255);rgb[i+2]=Math.round(c.b*255)
       }
@@ -1495,7 +1557,7 @@ function boat(x,z,s,angle){
   p.traverse(o=>{o.castShadow=false})
   return p
 }
-const boats=[boat(3.25,5.56,.92,-.34),boat(-5.8,5.72,.68,.19),boat(-16.8,7.2,.55,-.4),boat(-10.6,8.15,.56,.18),boat(-21.5,8.59,.73,.5),boat(7.7,13.3,.81,-.91),boat(-6.78,24.17,.69,.33),boat(-24.465,13.416,.76,-.57),boat(-16,23.7,.56,-.41)]
+const boats=[boat(3.25,5.56,.92,-.34),boat(-5.8,5.72,.68,.19),boat(-16.8,7.2,.55,-.4),boat(-10.6,8.15,.56,.18),boat(-21.5,8.59,.73,.5),boat(8.72,16.34,.81,-.62),boat(-6.78,24.17,.69,.33),boat(-24.465,13.416,.76,-.57),boat(-16,23.7,.56,-.41)]
 const birds=[]
 for(let j=0;j<5;j++){
   const g=group(0,0,0,0,scene)
@@ -1652,7 +1714,7 @@ chart.onkeydown=e=>{
 }
 const keys=new Set(),stick=$('stick'),dot=$('dot')
 let walk=false,x,z,angle,tilt,joyX=0,joyY=0,stickID=null,pace=0
-const destinations={pier:[-1.1,5.921,0],street:[-7.2,3.52,pi/2],stairs:[-14.5,3.59,0],bay:[-1.1,9.73,pi],stars:[ox,17.288,0],canal:[-7.66,16.21,0],market:[-5.67,13.84,-pi/2],fish:[-23.35,16.21,pi/2],beach:[-.82,21.041,1.741],island:[17,6.8,-1.32],garden:[21.6,17.2,0],pavilion:[21.6,6.25,0]}
+const destinations={pier:[-1.1,5.921,0],street:[-7.2,3.52,pi/2],stairs:[-14.5,3.59,0],bay:[-1.1,9.73,pi],stars:[ox,17.288,0],canal:[-7.66,16.21,0],market:[-5.67,13.84,-pi/2],fish:[-23.35,16.21,pi/2],beach:[-.82,21.041,1.741],island:[17,6.8,-1.32],garden:[21.6,17.2,0],pavilion:[21.6,5.42,0]}
 for(const r of rooms){
   destinations[r.kind]=[r.door,r.z+r.f+1.26,0]
   const opt=document.createElement('option')
@@ -1662,17 +1724,10 @@ for(const r of rooms){
   $('buildings').append(marker)
 }
 function ground(u,v){
-  if(walls.some(w=>u>w[0]&&u<w[1]&&v>w[2]&&v<w[3]))return null
+  if(walls.some(w=>u>w[0]&&u<w[1]&&v>w[2]&&v<w[3])||roundWalls.some(([x,z,r])=>(u-x)**2+(v-z)**2<r*r))return null
   for(const r of rooms)if(Math.abs(u-r.x)<r.a-.09&&v>=r.z-r.f+.09&&v<=r.z+r.f+.23)return r.y+.022
-  // Walk only on the actual headland footprint, including the rocky coves.
-  let inside=false
-  for(let i=0,j=shoreShape.length-1;i<shoreShape.length;j=i++){
-    const [xi,yi]=shoreShape[i],[xj,yj]=shoreShape[j]
-    if((yi>v)!==(yj>v)&&u<(xj-xi)*(v-yi)/(yj-yi)+xi)inside=!inside
-  }
-  if(inside)return island.ground
-  // Illuminated causeway landing between the two island paths.
-  if(u>=5.9&&u<=12.15&&Math.abs(v-13.55)<.72)return .49
+  if(u>=causeway.west&&u<=causeway.east&&Math.abs(v-causeway.z)<causeway.width/2-.17)return bridgeTop(u)
+  if(islandContains(u,v))return paved(u,v)?pavingHeight:islandFloor
   if(u>=-26.531&&u<-21.87&&Math.abs(v-16.21)<(u<-24.991?1.18:.543))return .92
   for(const [bx,start,end,rise] of bridges){
     if(Math.abs(u-bx)<.571&&v>=start&&v<=end)return arcHeight((v-start)/(end-start),rise)

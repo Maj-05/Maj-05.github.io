@@ -106,7 +106,7 @@ try {
   }
 } catch { /* Fall back to system fonts. */ }
 try {
-  await import('./harbor.js?v=atlas07')
+  await import('./harbor.js?v=atlas08')
 } catch (error) {
   console.error(error)
   document.querySelector('#hint').textContent = /creating WebGL context/i.test(error.message)
