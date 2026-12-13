@@ -1,4 +1,4 @@
-/* ---------- Archive array canvas（抽出式 · 固定书架） ---------- */
+/* ---------- Archive array canvas（抽出式 · 跟随焦点） ---------- */
 const scene = document.querySelector('#archive-scene')
 const pen = scene.getContext('2d')
 const reduced = localStorage.getItem('maj05-motion') === 'off' ? {matches:true} : matchMedia('(prefers-reduced-motion: reduce)')
@@ -29,7 +29,18 @@ function slot(i) {
   return { row: ROW0 + Math.floor(i / PER_ROW), col: COL0 + (i % PER_ROW) }
 }
 
-function geometry() {
+// Put the selected file above the text card rather than sliding the page.
+function focus(i) {
+  const {row,col}=slot(i)
+  return {x:col*46-row*52+76,y:row*106+col*12-88}
+}
+let panFrom=focus(0),panTo=panFrom,panStart=null
+function panAt(now) {
+  if(panStart===null)return panTo
+  const t=ease((now-panStart)/430)
+  return {x:panFrom.x+(panTo.x-panFrom.x)*t,y:panFrom.y+(panTo.y-panFrom.y)*t}
+}
+function geometry(now) {
   const w = scene.clientWidth, h = scene.clientHeight
   if (!w || !h) return null
   const density = Math.min(devicePixelRatio || 1, localStorage.getItem("maj05-quality")==="low"?1:2)
@@ -37,9 +48,15 @@ function geometry() {
     scene.width = Math.round(w * density)
     scene.height = Math.round(h * density)
   }
-  const scale = Math.max(w / 820, h / 470)
-  pen.setTransform(scale * density, 0, 0, scale * density, (w - 820 * scale) * density / 2, (h - 470 * scale) * density / 2)
-  return { w, h }
+  pen.setTransform(1,0,0,1,0,0)
+  pen.clearRect(0,0,scene.width,scene.height)
+  const center=panAt(now), compact=w<480
+  const ax=w*(compact?.56:.62), ay=h*(compact?.245:.37)
+  const scale=Math.max(w/820,h/470)*(1+.24*ease((accessProgress-.24)/.76))
+  pen.setTransform(scale*density,0,0,scale*density,(ax-center.x*scale)*density,(ay-center.y*scale)*density)
+  return {left:center.x-ax/scale,right:center.x+(w-ax)/scale,
+    top:center.y-ay/scale,bottom:center.y+(h-ay)/scale}
+
 }
 
 function face(points, fill) {
@@ -61,8 +78,9 @@ function waveHeight(row, col, now) {
 }
 
 function paint(now = performance.now()) {
-  if (!pen || !geometry()) return
-  pen.clearRect(0, 0, 820, 470)
+  if (!pen) return
+  const rect=geometry(now)
+  if (!rect) return
   const dark = document.documentElement.dataset.theme === 'dark'
   const top = dark ? '#3a3d38' : '#e3ded4'
   const sideA = dark ? '#242723' : '#bcb6aa'
@@ -71,16 +89,17 @@ function paint(now = performance.now()) {
   const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()
 
   const cur = slot(selected)
-  const zoom = 1 + .24 * ease((accessProgress-.24)/.76)
-  const focusX = cur.col*46-cur.row*52+72
-  const focusY = cur.row*106+cur.col*12-90
-  pen.translate(focusX*(1-zoom),focusY*(1-zoom))
-  pen.scale(zoom,zoom)
   const old = prev >= 0 ? slot(prev) : null
-
-  // 远的排先画、近的排后画覆盖（与原版顺序一致）
-  for (let row = -2; row < 5; row++) {
-    for (let col = -14; col < 24; col++) {
+  // Draw enough rows for the moving viewport, even beyond the last actual file.
+  // Project the screen bounds back onto the rack grid, allowing room for raised files.
+  const {left,right,top:visibleTop,bottom}=rect
+  const rowAt=(x,y)=>(y+54-12*x/46)/(106+52*12/46)
+  const firstRow=Math.floor(rowAt(right,visibleTop-95))
+  const lastRow=Math.ceil(rowAt(left-160,bottom+240))
+  for (let row=firstRow;row<=lastRow;row++) {
+    const firstCol=Math.floor((left+52*row-153)/46)
+    const lastCol=Math.ceil((right+52*row)/46)
+    for(let col=firstCol;col<=lastCol;col++) {
       const isCur = row === cur.row && col === cur.col
       const isOld = old && row === old.row && col === old.col
       // 抽出：当前本升起，上一本放回；其余完全不动
@@ -88,7 +107,6 @@ function paint(now = performance.now()) {
       const chosen = isCur || isOld
       const wh = waveHeight(row, col, now)
       const breath = isCur ? breathe * 6 : 0
-      const idx = ((Math.round((row - ROW0) * 1) * PER_ROW + (col - COL0)) % N + N) % N
       const labelText = isCur || isOld ? 'FILE-' + String((isCur ? selected : prev) + 1).padStart(2, '0') : 'MAJ / ARCHIVE'
 
       const x = col * 46 - row * 52
@@ -116,7 +134,8 @@ function loop(now) {
   const delta = Math.min(50, Math.max(0, now-lastFrame))
   lastFrame = now
   if (accessStart !== null) accessProgress = Math.min(1,(now-accessStart)/650)
-  let moving = false
+  if(panStart!==null&&now-panStart>=430)panStart=null
+  let moving = panStart!==null
   if (lift < 1) { lift = Math.min(1, lift + delta/350); moving = true }
   if (prevLift > 0) { prevLift = Math.max(0, prevLift - delta/350); moving = true }
   if (!wave && breathe > 0) breathe = Math.max(0, breathe - delta/700)
@@ -146,7 +165,7 @@ function sync(emitWave = true) {
     wave = { row: s.row, col: s.col, start: performance.now() }
   }
   if (reduced.matches) {
-    lift=1; prev=-1; prevLift=0; wave=null; breathe=0
+    lift=1; prev=-1; prevLift=0; wave=null; breathe=0; panStart=null
     cancelAnimationFrame(frame); paint(); return
   }
   lastFrame = performance.now()
@@ -155,11 +174,15 @@ function sync(emitWave = true) {
   frame = requestAnimationFrame(loop)
 }
 
-/** 换一本：上一本放回、新的一本抽出；其余书纹丝不动 */
+/** 换一本：上一本放回、新的一本抽出，画面跟进。 */
 function pick(index) {
   const target = ((index % N) + N) % N
   if (target === selected) return
   accessStart=null; accessProgress=0
+  const now=performance.now()
+  panFrom=panAt(now)
+  panTo=focus(target)
+  panStart=reduced.matches?null:now
   prev = selected
   prevLift = lift
   selected = target
@@ -200,6 +223,6 @@ function finishBoot() { if (booted) return; booted = true; boot.classList.add('d
 setTimeout(finishBoot, 2100)
 addEventListener('keydown', finishBoot, { once: true })
 boot.addEventListener('click', finishBoot, { once: true })
-if (reduced.matches) { boot.style.display = 'none'; lift = 1; sync(false) }
+if (reduced.matches) { boot.style.display = 'none'; finishBoot() }
 
 if (location.hash === '#catalog' || location.hash === '#about') location.replace(location.hash.slice(1)+'.html')
