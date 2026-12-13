@@ -1,0 +1,62 @@
+name: Publish Clemensa YSM download
+on:
+  push:
+    branches: ["release/clemensa-ysm-20261213"]
+    paths: [".github/workflows/publish-clemensa-release.yml"]
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: '5621ea198eb3738a4b22cb50e4af105086bc845f'
+          persist-credentials: false
+      - name: Verify public model files and create the pre-release
+        env:
+          GH_REPO: 'Maj-05/Maj-05.github.io'
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PYTHONUTF8=1
+          mkdir -p "$RUNNER_TEMP/clemensa-release"
+          python3 - "$RUNNER_TEMP/clemensa-release" <<'PY'
+          import hashlib,json,shutil,sys,zipfile
+          from pathlib import Path
+          source=Path("looks/clemensa")
+          dest=Path(sys.argv[1])
+          files=[
+           ("clemensa.zip","Clemensa-YSM.zip","3890a36f8763d15b32bfba3d6833dfff3d2f20f131ebe8c96d0230758155e7fa"),
+           ("clemensa.bbmodel","Clemensa-Blockbench.bbmodel","5dfd931d5f2099bd032f78ed66098078ec6dbfced73a04e8172978159e95bf5c"),
+           ("clemensa.html","Clemensa-Offline-Preview.html","8d5c859872c67258eb9f72c78e712c61aeffb66bb46d8d3afac89cf246dae342"),
+          ]
+          for src,out,h in files:
+              p=source/src
+              assert hashlib.sha256(p.read_bytes()).hexdigest()==h,src
+              shutil.copyfile(p,dest/out)
+          with zipfile.ZipFile(dest/"Clemensa-YSM.zip") as z:
+              assert z.testzip() is None
+              data=json.loads(z.read("ysm.json"))["metadata"]
+              assert data["name"]=="克莱门莎"
+          (dest/"SHA256SUMS.txt").write_text("".join(h+"  "+name+"\n" for _,name,h in files),encoding="utf-8")
+          PY
+          cat > "$RUNNER_TEMP/clemensa-release-notes.md" <<'EOF'
+          **克莱门莎**是《明日方舟》非官方同人 YSM 模型包，不是独立的 Minecraft Mod，不包含 Yes Steve Model 本体。
+          
+          - `Clemensa-YSM.zip`：模型安装包，保持 ZIP 原样。
+          - `Clemensa-Blockbench.bbmodel`：可编辑源文件。
+          - `Clemensa-Offline-Preview.html`：离线 3D 预览，用浏览器打开。
+          - `SHA256SUMS.txt`：文件校验值。
+          
+          **怎么试：** 安装与你的 Minecraft 版本、加载器匹配的 [Yes Steve Model](https://modrinth.com/mod/yes-steve-model/versions)。可用 1.21.1 + NeoForge + [YSM 2.6.5](https://modrinth.com/mod/yes-steve-model/version/HZWaR0LY) 另建测试实例。进入开启命令的单人世界，按 Alt+Y 打开模型文件夹，把 ZIP 放进去，再输入 `/ysm model reload`，回模型菜单选择克莱门莎。
+          
+          跑步与长短后摆切换已通过 Windows 网页 WebGL 预览检查，**Minecraft 游戏内尚未实测**，所以标为预发布。
+          
+          [在线模型档案页](https://maj-05.github.io/looks/#Y01)
+          
+          角色设计归《明日方舟》相关权利人。基础骨架与动作来自 YSM Default（CC0，见模型包元数据）。同人模型、贴图及调整使用 Codex 制作，非官方发布。
+          EOF
+          gh release create 'clemensa-2026.12.13' "$RUNNER_TEMP/clemensa-release/Clemensa-YSM.zip" "$RUNNER_TEMP/clemensa-release/Clemensa-Blockbench.bbmodel" "$RUNNER_TEMP/clemensa-release/Clemensa-Offline-Preview.html" "$RUNNER_TEMP/clemensa-release/SHA256SUMS.txt" --target '5621ea198eb3738a4b22cb50e4af105086bc845f' --prerelease --latest=false --title '克莱门莎 · YSM 模型包 (2026-12-13)' --notes-file "$RUNNER_TEMP/clemensa-release-notes.md"
