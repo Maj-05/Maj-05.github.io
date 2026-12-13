@@ -26,12 +26,35 @@ header>div,footer>div{text-shadow:0 1px 6px #d4f8f0}
 .close h1{font-size:28px;margin:4px 0}
 #hint{position:absolute;top:47%;left:10%;right:10%;text-align:center}
 @media(max-width:760px){header{top:3%}footer{bottom:3%;flex-direction:column}footer p{font-size:12px}button,a{padding:9px}small{font-size:10px}header p{max-width:58vw;font-size:12px}}
+@font-face{font-family:Harbor;src:url('vendor/harbor.woff') format('woff')}
+body,body :is(button,a,select,small){font-family:"Microsoft YaHei",Harbor,sans-serif}
+h1{font-family:"STSong",Harbor,serif}
+#walk{background:#153e46;color:#fff3d9;border:1px solid #ffe3b5}
+#hud,#stick,.walk header,.walk #home,.walk #tower,.walk #port,.walk footer>div{display:none}
+.walk #hud{position:absolute;top:3%;left:3%;right:3%;display:flex;justify-content:space-between;gap:10px;align-items:start;pointer-events:none}
+#hud>div:first-child,#travel{color:#fff4d7;background:#0b343bdd;padding:9px 12px;border-radius:5px;border:1px solid #fcd3936b}
+#travel{pointer-events:auto;font-size:14px;max-width:43vw;width:152px}
+#hud p{font-size:12px;margin:4px 0 0}
+#hud small{font-size:11px;display:block;color:#f6c885;margin-bottom:4px}
+#map{width:150px;display:block;margin-top:6px;background:#174858cf;border-radius:5px}
+.walk footer{left:auto;bottom:4%}
+.walk #stick{display:grid;place-items:center;position:absolute;bottom:5%;left:4%;width:108px;height:108px;border-radius:50%;touch-action:none;user-select:none;background:#173f4f66;border:1px solid #fffc}
+#dot{width:42px;height:42px;border-radius:50%;background:#fff4dce6;pointer-events:none}
+@media(max-width:700px),(max-height:480px){#map{width:102px;margin-left:auto}#tip{display:none}.walk footer nav{max-width:182px}.walk #stick{width:94px;height:94px}footer{bottom:2%}header p{display:none}#hud small{font-size:10px}#hud>div:first-child{padding:6px}}
 </style></head><body><main>
 <div id="hint" role="status">正在铺设码头…</div>
 <canvas tabindex="0" aria-label="岬灯镇三维模型。方向键旋转和俯仰，加减键缩放，Home 复位。"></canvas>
 <header><div><small>MAJ–05　/　COASTAL STUDY　01</small><h1>岬灯镇</h1><p id="caption">潮水漫过石滩，白帆驶入港湾。</p></div><a href="index.html">← 返回主页</a></header>
 <footer><div><small id="time">LIGHT　/　15:20</small><p>拖动旋转 · 滚轮或双指缩放</p></div>
-<nav aria-label="小镇视角"><button id="home">全景</button><button id="port">码头</button><button id="tower">灯塔</button><button id="night" aria-pressed="false">入夜</button><button id="pause">暂停</button></nav></footer>
-</main><script type="module" src="harbor.js"></script>
+<nav aria-label="小镇视角"><button id="walk">进入小镇</button><button id="home">全景</button><button id="port">码头</button><button id="tower">灯塔</button><button id="night" aria-pressed="false">入夜</button><button id="pause">暂停</button></nav></footer>
+<section id="hud"><div><small>WASD 或摇杆移动 · 拖动转向</small><b id="place"></b><p id="tip"></p></div><div>
+<select id="travel" aria-label="快速到达"><option value="" disabled selected>快速到达</option><option value="pier">木栈桥</option><option value="street">西岸商街</option><option value="stairs">风车山脚</option></select>
+<svg id="map" viewBox="-23 -11 32 19" aria-label="小地图，金色为可进入的房屋，箭头为当前位置">
+<path d="M-22 5.4V-9.5H-6.7V-5H4V4H-6.7V5.4Z M-1.8 4H-.4V6.6H-1.8Z M4 0V-2H7V0Z" fill="#f6eac8"/>
+<path d="M-22 3.2H3M-14.5 3.2V-5H-20H-7 M-1 3V-1.5" stroke="#bb9465" stroke-width=".54" fill="none"/>
+<g id="buildings" fill="#ab6418"></g>
+<circle cx="6.35" cy="-1.35" r="1.45" fill="#e59760"/>
+<path id="arrow" fill="#db3930" stroke="white" stroke-width=".2" d="M0-1.45L.93 1.05 0 .65-.93 1.05Z"/>
+</svg></div></section><div id="stick" aria-label="移动摇杆"><div id="dot"></div></div></main><script type="module" src="harbor.js?v=2bc21aa2"></script>
 <script>setTimeout(()=>{const msg=document.querySelector('#hint');if(!msg.hidden)msg.textContent='三维场景未能加载，请检查 WebGL 支持或刷新页面。'},12000)</script>
 </body></html>
