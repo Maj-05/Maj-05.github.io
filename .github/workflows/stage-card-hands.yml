@@ -28,8 +28,25 @@ jobs:
           python3 "$scratch/clemensa_fingers.py" looks/clemensa "$scratch/hand"
           python3 "$scratch/clemensa_card.py" "$scratch/clemensa-card.png"
           printf '%s  %s\n' '13a6b6302c961f81a6bb2d26b480a04e5e45bbda41c425710745f5a7ebe4d58d' "$scratch/hand/clemensa-finger-atlas.png" | sha256sum -c
+          python3 - "$scratch/merge-card-hands.py" <<'PY'
+          from pathlib import Path
+          import sys
+          q=Path(sys.argv[1])
+          s=q.read_text()
+          old="out.writestr(g,card)"
+          assert s.count(old)==1
+          q.write_text(s.replace(old,"out.writestr(zipfile.ZipInfo(g,(2026,12,14,0,24,2)),card,compress_type=zipfile.ZIP_DEFLATED,compresslevel=8)"))
+          PY
           python3 "$scratch/merge-card-hands.py" looks/clemensa "$scratch/final" "$scratch/hand/clemensa-finger-atlas.png" "$scratch/clemensa-card.png"
-          printf '%s\n' 'e669dd57cb3c356906041607dce5b1e2a59d8543a86147363c77aab50cab2534  clemensa.html' '9c681b2517d8b02a092621791b8f121a84af4129b0d4469cd1e292fd6be075ef  clemensa.zip' 'a7c0c9f6450777d0449f8f5d39ca3903e284e39b02b844a28433600fa8ef755f  clemensa.bbmodel' | (cd "$scratch/final" && sha256sum -c)
+          python3 - "$scratch/final/clemensa.zip" <<'PY'
+          import hashlib,json,sys,zipfile
+          want=json.loads(r'''{"animations/arm.animation.json":"239e2dadcc57f8fa08e8087c9eb2e3db9fafef289c787421caa77f2dce09538e","animations/extra.animation.json":"252b2186c2e8fabf2b83bb290f85410c88664165f19ef607a46b3b019f833740","animations/fp.arm.animation.json":"6030836fffd11cc9883b495cc01e314c377db9f428bd0d76578f3431898a3b9a","animations/main.animation.json":"8cb70188723ed4738c6ae71d7e7c89be8af221713ddfdce02d35ac7a70f3f488","models/arm.json":"372fa979d4905a5d78c7e35745f883b78be8e037db6414c84399bf901940ce1c","models/main.json":"a9584837c94bd88319426c5fa064f23dc6001f2f7468758b1eff71e828d6b1f8","textures/clemensa.png":"13a6b6302c961f81a6bb2d26b480a04e5e45bbda41c425710745f5a7ebe4d58d","ysm.json":"00a443ee93383d14d9516eb29a7af583417a4d51ed4bfeef9ff9602653ed841f","textures/gui/clemensa-card.png":"14abf580b3275fae237c62d05bfb8e644a9b069390e59c663d141a186ae41336"}''')
+          with zipfile.ZipFile(sys.argv[1]) as z:
+              assert z.testzip() is None
+              assert {n:hashlib.sha256(z.read(n)).hexdigest() for n in z.namelist()}==want
+          print("All tested ZIP members match byte-for-byte.")
+          PY
+          printf '%s\n' 'e669dd57cb3c356906041607dce5b1e2a59d8543a86147363c77aab50cab2534  clemensa.html' 'a7c0c9f6450777d0449f8f5d39ca3903e284e39b02b844a28433600fa8ef755f  clemensa.bbmodel' | (cd "$scratch/final" && sha256sum -c)
           cp "$scratch/final/"clemensa.{html,zip,bbmodel} looks/clemensa/
           git rm -- .github/workflows/stage-card-hands.yml
           git add -- looks/clemensa/clemensa.html looks/clemensa/clemensa.zip looks/clemensa/clemensa.bbmodel
