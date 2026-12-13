@@ -1,0 +1,179 @@
+name: Stage paired skirt motion and cropped rear
+on:
+  push:
+    branches: ["stage/clemensa-skirt-motion-20261213"]
+    paths: [".github/workflows/stage-clemensa-motion.yml"]
+permissions:
+  contents: write
+jobs:
+  snapshot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reproduce exact tested Clemensa assets
+        shell: bash
+        env:
+          PYTHONUTF8: "1"
+        run: |
+          scratch=$(mktemp -d)
+          cat > "$scratch/crop.py" <<'CROP_PATCH'
+          #!/usr/bin/env python3
+          """Crop the exact original rear train into the complementary short optional skirt, without changing animation data.
+          
+          Usage: python short_rear_crop.py <input-model-dir> <new-output-dir>.
+          Input: clemensa.zip, clemensa.bbmodel, clemensa.html. Names match the public archive.
+          Does not overwrite. Geometry only; drive BackSkirtFabric from integrated movement curves separately.
+          """
+          import argparse
+          from copy import deepcopy
+          import json, math
+          from pathlib import Path
+          import uuid,zipfile
+          parser=argparse.ArgumentParser()
+          parser.add_argument('base',type=Path)
+          parser.add_argument('new',type=Path)
+          args=parser.parse_args()
+          base,args_new=args.base.resolve(),args.new.resolve()
+          assert args_new!=base and not args_new.exists(), 'use a new empty output path'
+          archive=zipfile.ZipFile(base/'clemensa.zip')
+          model=json.loads(archive.read('models/main.json'))
+          geo=model['minecraft:geometry'][0]; bones=geo['bones']; bm={b['name']:b for b in bones}
+          assert len(bm['Train']['cubes'])==122
+          assert bm['Train']['parent']=='TrainGate'
+          assert bm['LeftBackPleats']['parent']==bm['RightBackPleats']['parent']=='BackPleatsGate'
+          assert 'BackSkirtFabric' not in bm
+          assert bm['BackPleatsGate']['parent']=='SkirtFabricRig'
+          bb=json.loads((base/'clemensa.bbmodel').read_text(encoding='utf8'))
+          groups={}
+          def walk(n):
+           if isinstance(n,str):return
+           assert n['name'] not in groups,n['name']
+           groups[n['name']]=n
+           for ch in n['children']:walk(ch)
+          for n in bb['outliner']:walk(n)
+          assert len(groups['Train']['children'])==len(bm['Train']['cubes'])
+          train=deepcopy(bm['Train']['cubes'])
+          def bounds(c):
+           size=c['size'];p=c.get('pivot',[0,0,0]);o=c['origin']
+           x,y,z=map(math.radians,c.get('rotation',[0,0,0]));y=-y;z=-z
+           sx,cx=math.sin(x),math.cos(x);sy,cy=math.sin(y),math.cos(y);sz,cz=math.sin(z),math.cos(z)
+           signs=(1,1,-1)
+           tmp=(cz*cy,cz*sy*sx-sz*cx,cz*sy*cx+sz*sx)
+           yrow=(sz*cy,sz*sy*sx+cz*cx,sz*sy*cx-cz*sx)
+           delta=[(a+b*.5-v)*s for a,b,v,s in zip(o,size,p,signs)]
+           lo=p[1]+sum(a*b for a,b in zip(yrow,delta))-sum(abs(a*b) for a,b in zip(yrow,size))*.5
+           hi=lo+sum(abs(a*b) for a,b in zip(yrow,size))
+           centerx=p[0]+sum(a*b for a,b in zip(tmp,delta))
+           return centerx,lo,hi,yrow[1]
+          targetR=min(bounds(c)[1] for c in bm['RightFrontPleats']['cubes'])
+          targetL=min(bounds(c)[1] for c in bm['LeftFrontPleats']['cubes'])
+          old_clip=(targetR,targetL)
+          assert 12.8<targetR<13.0 and 14.2<targetL<14.5, old_clip
+          def adjusted(c,cut_y):
+           centerx,lo,hi,local_y=bounds(c)
+           if hi<=cut_y+.065:return None
+           if lo>=cut_y:return deepcopy(c)
+           if abs(local_y)<.08:return None
+           crop=(cut_y-lo)/abs(local_y)
+           oldheight=c['size'][1]
+           if oldheight-crop<.067:return None
+           q=deepcopy(c)
+           if local_y>0:q['origin'][1]+=crop
+           q['origin'][1]=round(q['origin'][1],8)
+           q['size'][1]=round(oldheight-crop,8)
+           # Preserve the upper cloth texture instead of squeezing it into a short panel.
+           fraction=crop/oldheight
+           for f in ('north','south','east','west'):
+            face=q['uv'][f];u,v=face['uv'];du,dv=face['uv_size']
+            if local_y<0:face['uv'][1]=round(v+dv*fraction,8)
+            face['uv_size'][1]=round(dv*(1-fraction),8)
+           return q
+          clipped=[(i,q) for i,c in enumerate(train) if (q:=adjusted(c,targetR if bounds(c)[0]<0 else targetL)) is not None]
+          assert len(clipped)==49 and clipped[47][0]==88 and clipped[48][0]==92
+          # Remove the two innermost lateral linings of the long pattern: after cropping, these wrap back through the thigh sweep.
+          # Their outer decorative layers and visible trim remain connected.
+          clipped=[(i,q) for i,q in clipped if i not in {88,92}]
+          assert len(clipped)==47
+          for i in range(2):
+           subset=[c for _,c in clipped if int(bounds(c)[0]>=0)==i]
+           assert abs(min(bounds(c)[1] for c in subset)-old_clip[i])<.00003
+           assert any(bounds(c)[2]>21 for c in subset)
+          # Existing tracks remain valid (old two target names stay, without their obsolete slats).
+          retired=set()
+          for name in ('LeftBackPleats','RightBackPleats'):
+           bt=bm[name];retired.update(groups[name]['children']);groups[name]['children']=[]
+           assert len(bt.pop('cubes'))==12
+          bb['elements'][:]=[e for e in bb['elements'] if e['uuid'] not in retired]
+          def stable(n):return str(uuid.uuid5(uuid.NAMESPACE_URL,'https://maj-05.github.io/clemensa/cropped-short-train/'+n))
+          fabric={'name':'BackSkirtFabric','parent':'BackPleatsGate','pivot':deepcopy(bm['Train']['pivot']),'cubes':[x for _,x in clipped]}
+          bones.append(fabric)
+          cloth={'name':fabric['name'],'origin':fabric['pivot'][:],'rotation':[0,0,0],'uuid':stable(fabric['name']),'children':[]}
+          groups['BackPleatsGate']['children'].append(cloth)
+          for i,c in clipped:
+           name='ShortTrain_'+str(i+1)
+           facets={k:{'uv':list(q['uv'])+[round(v+d,8) for v,d in zip(q['uv'],q['uv_size'])],'texture':0} for k,q in c['uv'].items()}
+           elt={'type':'cube','name':name,'uuid':stable(name),'box_uv':False,'autouv':0,'faces':facets,
+           'origin':c.get('pivot',[0,0,0]),'rotation':[-q for q in c.get('rotation',[0,0,0])],
+           'from':c['origin'][:],'to':[round(v+d,8) for v,d in zip(c['origin'],c['size'])]}
+           cloth['children'].append(elt['uuid']);bb['elements'].append(elt)
+          h=(base/'clemensa.html').read_text(encoding='utf8')
+          p=h.index('const geo=')+len('const geo=')
+          hgeo,lng=json.JSONDecoder().raw_decode(h[p:])
+          assert hgeo['description']==geo['description']
+          assert {b['name']:b for b in hgeo['bones']}['Train']['cubes']==train
+          assert 'TrainGate:!hide.cape,BackPleatsGate:!!hide.cape,' in h
+          j=lambda data:json.dumps(data,ensure_ascii=False,separators=(',',':'))
+          h=h[:p]+j(geo)+h[p+lng:]
+          assert bm['Train']['cubes']==train
+          args_new.mkdir(parents=True)
+          with zipfile.ZipFile(args_new/'clemensa.zip','w',zipfile.ZIP_DEFLATED,compresslevel=8) as out:
+           for entry in archive.infolist():
+            out.writestr(deepcopy(entry),j(model).encode() if entry.filename=='models/main.json' else archive.read(entry))
+          (args_new/'clemensa.html').write_text(h,encoding='utf8')
+          (args_new/'clemensa.bbmodel').write_text(j(bb),encoding='utf8')
+          with zipfile.ZipFile(args_new/'clemensa.zip') as check:
+           assert check.testzip() is None
+           for f in archive.namelist():
+            if f!='models/main.json':assert archive.read(f)==check.read(f),f
+          print('Cropped {} of {} original train cubes; short lowest edge R={:.5f}, L={:.5f}; other ZIP members byte-identical.'.format(len(clipped),len(train),targetR,targetL))
+          
+          CROP_PATCH
+          python3 - "$scratch" <<'PY'
+          import base64,hashlib,json,sys,zlib
+          from pathlib import Path
+          root=Path(sys.argv[1]); inputs=json.loads(r'''{"bbmodel":"81e41b4ffd2bdc00e09ad2252843ac281c4abe5738a091164be49f0e46528773","html":"a4b395304c294c387c7b24b6fc0d65b44ae7a812f86238a99e5f4397f76aaf27","zip":"3597518aff90d2d25327871d981914000c570425cdb0a092aa20eeed375c6c4c"}''')
+          for ext,h in inputs.items(): assert hashlib.sha256(Path('looks/clemensa/clemensa.'+ext).read_bytes()).hexdigest()==h,ext
+          stack=json.loads(r'''{"merge-motion.py":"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","motion-tracks.json":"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","rear-tracks.json":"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"}''')
+          for name,data in stack.items(): (root/name).write_bytes(zlib.decompress(base64.b64decode(data)))
+          PY
+          python3 "$scratch/crop.py" looks/clemensa "$scratch/cropped"
+          python3 "$scratch/merge-motion.py" "$scratch/cropped" "$scratch/final" "$scratch/motion-tracks.json" "$scratch/rear-tracks.json"
+          python3 - "$scratch/final" <<'PY'
+          import hashlib,json,sys,zipfile
+          from pathlib import Path
+          root=Path(sys.argv[1]); expected=json.loads(r'''{"bbmodel":"5dfd931d5f2099bd032f78ed66098078ec6dbfced73a04e8172978159e95bf5c","html":"8d5c859872c67258eb9f72c78e712c61aeffb66bb46d8d3afac89cf246dae342","zip":"3890a36f8763d15b32bfba3d6833dfff3d2f20f131ebe8c96d0230758155e7fa"}''')
+          for ext,h in expected.items(): assert hashlib.sha256((root/('clemensa.'+ext)).read_bytes()).hexdigest()==h,ext
+          oldpath=Path('looks/clemensa/clemensa.zip')
+          with zipfile.ZipFile(oldpath) as old,zipfile.ZipFile(root/'clemensa.zip') as new:
+              assert new.testzip() is None and old.namelist()==new.namelist()
+              assert {f for f in new.namelist() if old.read(f)!=new.read(f)}=={'models/main.json','animations/main.animation.json'}
+              geo=json.loads(new.read('models/main.json'))['minecraft:geometry'][0]['bones']
+              og=json.loads(old.read('models/main.json'))['minecraft:geometry'][0]['bones']
+              b={x['name']:x for x in geo}; ob={x['name']:x for x in og}
+              assert b['Train']==ob['Train'] and b['TrainGate']==ob['TrainGate']
+              assert len(b['BackSkirtFabric']['cubes'])==47 and b['BackSkirtFabric']['parent']=='BackPleatsGate'
+              a=json.loads(new.read('animations/main.animation.json'))['animations']; oa=json.loads(old.read('animations/main.animation.json'))['animations']
+              for side in ['Right','Left']:
+                  for name in [side+'FrontPleats',side+'Pleats']:
+                      assert b[name]['parent']==side+'SkirtSwing' and name not in a['run']['bones']
+                  for k in ['Leg','LowerLeg','Foot']: assert a['run']['bones'].get(side+k)==oa['run']['bones'].get(side+k)
+              assert a['parallel3']['bones']['BackPleatsGate']==oa['parallel3']['bones']['BackPleatsGate']
+          for ext in expected:
+              name='clemensa.'+ext
+              oldpath.with_name(name).write_bytes((root/name).read_bytes())
+          PY
+          git rm -- .github/workflows/stage-clemensa-motion.yml
+          git add -- looks/clemensa/clemensa.zip looks/clemensa/clemensa.bbmodel looks/clemensa/clemensa.html
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Stage paired skirt motion and cropped rear'
+          git push origin HEAD:refs/heads/stage/clemensa-skirt-motion-20261213
