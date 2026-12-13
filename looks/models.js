@@ -2,7 +2,7 @@ const models = [
   {
     "id": "G06",
     "name": "CN · 突击兵",
-    "type": "标准版",
+    "type": "Roblox 模型",
     "code": "GOLD RUSH",
     "bg": "#bbc9cc",
     "description": "Roblox　/　Gold Rush 29 Lite　·　228 个零件",
@@ -12,7 +12,7 @@ const models = [
   {
     "id": "G07",
     "name": "CN · 工程兵",
-    "type": "标准版",
+    "type": "Roblox 模型",
     "code": "GOLD RUSH",
     "bg": "#d7b5a0",
     "description": "Roblox　/　Gold Rush 29 Lite　·　199 个零件",
@@ -22,7 +22,7 @@ const models = [
   {
     "id": "G08",
     "name": "CN · 支援兵",
-    "type": "标准版",
+    "type": "Roblox 模型",
     "code": "GOLD RUSH",
     "bg": "#b9c9bb",
     "description": "Roblox　/　Gold Rush 29 Lite　·　239 个零件",
@@ -32,7 +32,7 @@ const models = [
   {
     "id": "G09",
     "name": "CN · 侦察兵",
-    "type": "标准版",
+    "type": "Roblox 模型",
     "code": "GOLD RUSH",
     "bg": "#cfbda5",
     "description": "Roblox　/　Gold Rush 29 Lite　·　224 个零件",
@@ -42,7 +42,7 @@ const models = [
   {
     "id": "G10",
     "name": "US · 突击兵",
-    "type": "标准版",
+    "type": "Roblox 模型",
     "code": "GOLD RUSH",
     "bg": "#d8c4a7",
     "description": "Roblox　/　Gold Rush 29 Lite　·　228 个零件",
@@ -52,7 +52,7 @@ const models = [
   {
     "id": "G11",
     "name": "US · 工程兵",
-    "type": "标准版",
+    "type": "Roblox 模型",
     "code": "GOLD RUSH",
     "bg": "#bbc9cc",
     "description": "Roblox　/　Gold Rush 29 Lite　·　215 个零件",
@@ -62,7 +62,7 @@ const models = [
   {
     "id": "G12",
     "name": "US · 支援兵",
-    "type": "标准版",
+    "type": "Roblox 模型",
     "code": "GOLD RUSH",
     "bg": "#d7b5a0",
     "description": "Roblox　/　Gold Rush 29 Lite　·　257 个零件",
@@ -72,7 +72,7 @@ const models = [
   {
     "id": "G13",
     "name": "US · 侦察兵",
-    "type": "标准版",
+    "type": "Roblox 模型",
     "code": "GOLD RUSH",
     "bg": "#b9c9bb",
     "description": "Roblox　/　Gold Rush 29 Lite　·　223 个零件",
@@ -82,7 +82,7 @@ const models = [
   {
     "id": "G14",
     "name": "RU · 突击兵",
-    "type": "标准版",
+    "type": "Roblox 模型",
     "code": "GOLD RUSH",
     "bg": "#cfbda5",
     "description": "Roblox　/　Gold Rush 29 Lite　·　228 个零件",
@@ -92,7 +92,7 @@ const models = [
   {
     "id": "G15",
     "name": "RU · 工程兵",
-    "type": "标准版",
+    "type": "Roblox 模型",
     "code": "GOLD RUSH",
     "bg": "#d8c4a7",
     "description": "Roblox　/　Gold Rush 29 Lite　·　203 个零件",
@@ -102,7 +102,7 @@ const models = [
   {
     "id": "G16",
     "name": "RU · 支援兵",
-    "type": "标准版",
+    "type": "Roblox 模型",
     "code": "GOLD RUSH",
     "bg": "#bbc9cc",
     "description": "Roblox　/　Gold Rush 29 Lite　·　244 个零件",
@@ -112,7 +112,7 @@ const models = [
   {
     "id": "G17",
     "name": "RU · 侦察兵",
-    "type": "标准版",
+    "type": "Roblox 模型",
     "code": "GOLD RUSH",
     "bg": "#d7b5a0",
     "description": "Roblox　/　Gold Rush 29 Lite　·　235 个零件",
