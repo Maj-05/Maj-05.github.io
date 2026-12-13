@@ -291,3 +291,12 @@ html[data-motion=off] *,html[data-motion=off] *::before,html[data-motion=off] *:
   background-image:var(--signal-band);background-size:44px 3px;background-position:left bottom;background-repeat:no-repeat
 }
 .topbar nav a[aria-current]{color:var(--ink);font-weight:650}
+
+.luce-news{display:flex;align-items:center;gap:12px;margin-top:22px;font-size:.85rem;width:fit-content}
+.luce-news b,.luce-notes small{color:var(--accent);font:600 .76rem var(--mono);letter-spacing:.07em}
+.luce-news:hover,.luce-notes b{color:var(--accent)}
+.luce-notes{border-block:1px solid var(--line);margin:24px 0;padding:24px 0}
+.luce-notes ul{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:16px 28px;margin:22px 0}
+.luce-notes li,.luce-notes p{font-size:.9rem;line-height:1.7}
+.luce-notes b{display:block;margin-bottom:3px}
+.luce-notes .hero-actions{margin-top:16px}
