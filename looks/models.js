@@ -134,15 +134,15 @@ const models = [
   },
   {
     "id": "Y02",
-    "name": "莫菲丝（测试）",
+    "name": "莫菲丝",
     "type": "YSM 模型",
-    "code": "YSM · TEST BUILD",
+    "code": "明日方舟 · ARKNIGHTS",
     "bg": "#344a4b",
-    "description": "莫菲丝测试版。更新了走路与跑步，加入卡尔顿、六种表情、待机小动作和「梦境星芒」。",
+    "description": "明日方舟同人 YSM 模型：卡尔顿、六种表情、梦境星芒、飞行和可开关的移动特效。Maj-05 策划与发布，Luce 模型优化、动画与特效。",
     "cover": "morphis/front.webp",
     "back": "morphis/back.webp",
     "preview": "morphis/morphis.html",
     "pack": "morphis/morphis.zip",
-    "packName": "莫菲丝-测试.zip"
+    "packName": "莫菲丝.zip"
   }
 ]
