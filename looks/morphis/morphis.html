@@ -254,50 +254,94 @@ const stepStages=(()=>{
  };
 })();
 
+// Flight effects use spark bursts outside the silhouette, not rings wrapped around the legs.
 const flightStage=(()=>{
- const stages=new WeakMap(),soft=(a,b,t)=>{const u=Math.min(1,Math.max(0,(t-a)/(b-a)));return u*u*(3-2*u)};
- const shape=new T.Shape();for(let i=0;i<8;i++){let a=i*Math.PI/4,r=i%2?.18:1;shape[i?'lineTo':'moveTo'](r*Math.cos(a),r*Math.sin(a))}shape.closePath();
- const star=new T.ShapeGeometry(shape),circle=new T.RingGeometry(.84,1,48),arc=new T.RingGeometry(.905,1,48,1,-.3,Math.PI*1.25),gem=new T.OctahedronGeometry(1);
- const glow=(g,v,c)=>{const m=new T.Mesh(v,new T.MeshBasicMaterial({color:c,transparent:true,opacity:0,depthWrite:false,side:T.DoubleSide,toneMapped:false}));g.add(m);return m};
+ const stages=new WeakMap(),ease=(a,b,t)=>{const u=Math.min(1,Math.max(0,(t-a)/(b-a)));return u*u*(3-2*u)};
+ const shape=new T.Shape();for(let i=0;i<8;i++){const a=i*Math.PI/4,r=i%2?.12:1;shape[i?'lineTo':'moveTo'](r*Math.cos(a),r*Math.sin(a))}shape.closePath();
+ const star=new T.ShapeGeometry(shape),spark=new T.OctahedronGeometry(1);
+ const tone=[0xfff0b0,0xbaeeff,0x72d7e6,0x4c87ca];
+ const mat=(color)=>new T.MeshBasicMaterial({color,transparent:true,opacity:0,depthWrite:false,side:T.DoubleSide,toneMapped:false});
+ function mesh(parent,geo,color){const m=new T.Mesh(geo,mat(color));parent.add(m);return m}
+ // Both crescent copies stay on their respective sides of the rig throughout the turn.
+ function ribbon(side,inner){
+  const points=[],indices=[];
+  for(let i=0;i<=35;i++){
+   const u=i/35,x=side*(13.35+6.1*u+1.9*Math.sin(Math.PI*u)),y=.7+2.05*Math.sin(Math.PI*u)-1.43*u,z=-2.2-10.15*u;
+   const w=(inner?.23:.52)*Math.sin(Math.PI*u)**.72;
+   points.push(x,y-w+(inner?.31:0),z,x,y+w+(inner?.31:0),z);
+   if(i){const b=2*i;indices.push(b-2,b-1,b,b,b-1,b+1)}
+  }
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(points,3));g.setIndex(indices);return g
+ }
+ const corner=new V(),cache=new T.Matrix4(),inv=new T.Matrix4();
+ function soleLevel(g,o) {
+  g.updateWorldMatrix(true,false);inv.copy(g.matrixWorld).invert();let bottom=Infinity;
+  for(const foot of [o.LeftFoot,o.RightFoot]){
+   foot.updateWorldMatrix(true,true);
+   for(const m of foot.children)if(m.isMesh){
+    if(!m.geometry.boundingBox)m.geometry.computeBoundingBox();
+    const {min,max}=m.geometry.boundingBox;cache.multiplyMatrices(inv,m.matrixWorld);
+    for(let i=0;i<8;i++){corner.set(i&1?max.x:min.x,i&2?max.y:min.y,i&4?max.z:min.z).applyMatrix4(cache);bottom=Math.min(bottom,corner.y);}
+   }
+  }
+  return Number.isFinite(bottom)?bottom:-22.2
+ }
  function make(g){
   const group=new T.Group();group.name='MorfisFlightFx';g.add(group);
-  const launch=new T.Group(),land=new T.Group(),wake=new T.Group();group.add(launch,land,wake);launch.name='LaunchStar';land.name='LandingRing';wake.name='BankArcs';
-  const lead=glow(launch,star,0xffedb4),outline=glow(launch,star,0xffb96f),rim=glow(launch,circle,0x92e8ff);rim.rotation.x=-Math.PI*.27;rim.position.y=-.60;outline.position.z=-.07;
-  const touch=glow(land,circle,0xffdf9d);touch.rotation.x=-Math.PI*.29;
-  const trail=Array.from({length:3},(_,i)=>glow(wake,arc,[0x76e8fc,0x3f83df,0xc0fff5][i]));
-  const sparks=Array.from({length:18},(_,i)=>glow(group,i%4===0?star:gem,[0xffe1a8,0x8af2ff,0x68cee9][i%3]));
-  const stage={group,launch,lead,outline,rim,land,touch,wake,trail,sparks};stages.set(g,stage);return stage
+  const ground=new T.Group(),air=new T.Group();group.add(ground,air);
+  ground.name='FlightGroundSparks';air.name='FlightOutsideTrails';
+  const lead=mesh(ground,star,tone[0]),point=mesh(ground,star,0xfffbdf);
+  lead.rotation.x=-Math.PI*.27;point.rotation.x=-Math.PI*.14;point.position.z=.08;
+  const dust=Array.from({length:11},(_,i)=>mesh(ground,i%4===0?star:spark,tone[i%3]));
+  const lanes=[-1,1].map(side=>{
+   const node=new T.Group();air.add(node);
+   const low=mesh(node,ribbon(side,false),0x326cb7),high=mesh(node,ribbon(side,true),0xb0f2ff);
+   const flash=mesh(node,star,tone[0]);const bits=Array.from({length:7},(_,i)=>mesh(node,i===2?star:spark,tone[(i+1)%4]));
+   return {side,node,low,high,flash,bits}
+  });
+  const item={group,ground,air,lead,point,dust,lanes};stages.set(g,item);return item
  }
  return (g,o,t)=>{
   const demo=act==='extra6',loop=act==='fly',active=(demo||loop)&&accOptions.flightFx&&!sheet&&!face&&!cloth&&!accReduce.matches;
-  let k=stages.get(g);if(!active){if(k)k.group.visible=false;return}
-  if(!k)k=make(g);k.group.visible=true;
-  const {launch,lead,outline,rim,land,touch,wake,trail,sparks}=k;
-  const first=demo?soft(.10,.36,t)*(1-soft(.59,1.16,t)):0;
-  launch.visible=first>.005;launch.position.set(.30,-21.15,1.35);launch.rotation.z=.18+t*.55;
-  lead.scale.setScalar(1.3+2.8*soft(.17,.78,t));lead.material.opacity=.99*first;
-  outline.scale.setScalar(lead.scale.x*1.21);outline.rotation.z=.25;outline.material.opacity=.53*first;
-  rim.scale.setScalar(2.4+3.7*soft(.26,.92,t));rim.material.opacity=.83*first;
-  const last=demo?soft(4.25,4.56,t)*(1-soft(4.69,5.20,t)):0;
-  land.visible=last>.005;land.position.set(o.Root.position.x,-21.93,.10);touch.scale.setScalar(2.8+5.1*soft(4.30,5.12,t));touch.material.opacity=.87*last;
-  const a=demo?Math.max(soft(1.58,1.96,t)*(1-soft(2.23,2.68,t)),.87*soft(2.47,2.84,t)*(1-soft(3.05,3.48,t))):Math.pow(.5+.5*Math.sin(2*Math.PI*t/2.85),4)*.89;
-  wake.visible=a>.007;wake.position.set(o.Root.position.x,o.Root.position.y+8.8,-3.9);
-  trail.forEach((m,i)=>{
-   const side=demo?1-2*soft(2.27,2.78,t):1;
-   m.position.set(side*(2.8+i*1.58),1.8+i*.87,-i*2.05);
-   m.rotation.set(-.34+i*.09,.13*(i-1),.42-.41*i+.32*Math.sin(t*2.25),'XYZ');
-   const sc=(5.3+i*1.6)*(1+.12*Math.sin(t*3+i));m.scale.set(sc,sc*.56,sc);m.material.opacity=a*[.84,.71,.57][i];
-  });
-  sparks.forEach((m,i)=>{
-   const z=i*2.39996;let y,depth,rad,alpha;
-   if(launch.visible){const p=soft(.19,1.03,t);y=-21.4+p*(2+i%5*.65);depth=1;rad=1+4.3*p;alpha=first*(.54+(i%3)*.15)}
-   else if(land.visible){const p=soft(4.41,5.15,t);y=-21.93+Math.sin(Math.PI*p)*(1.1+i%4*.55);depth=0;rad=2.6+5.1*p;alpha=last*.92}
-   else {const p=(t*.96+i*.237)%1;y=wake.position.y-1.6+Math.sin(z+p)*2;depth=-2-8.8*p;rad=2.4+p*4.5;alpha=a*Math.sin(Math.PI*p)*.82}
-   m.visible=alpha>.01;m.position.set(Math.cos(z)*rad+(!launch.visible&&!land.visible?(demo?1-2*soft(2.27,2.78,t):1)*2.6:0),y,Math.sin(z)*rad*.52+depth);m.scale.setScalar(i%4===0?.56:.24+(i%3)*.105);m.rotation.set(z*.35,t*2+z,z+t*.78);m.material.opacity=alpha
-  });
+  let oFx=stages.get(g);if(!active){if(oFx)oFx.group.visible=false;return}
+  if(!oFx)oFx=make(g);oFx.group.visible=true;
+  const {ground,air,lead,point,dust,lanes}=oFx;
+  const lift=demo?ease(.12,.35,t)*(1-ease(.51,1.04,t)):0;
+  const land=demo?ease(4.31,4.52,t)*(1-ease(4.61,5.13,t)):0;
+  const a=Math.max(lift,land),p=lift>land?ease(.23,.94,t):ease(4.39,5.12,t);
+  ground.visible=a>.008;
+  if(ground.visible){
+   ground.position.set(0,Math.min(-22.12,soleLevel(g,o))-.26,0);
+   const size=lift>land?1.48+1.55*p:.86+.66*p;
+   lead.position.set(lift>land?1.45:-2.1,-size*.88,2.0);
+   point.position.copy(lead.position);point.position.z+=.12;
+   lead.scale.setScalar(size);point.scale.setScalar(size*.58);
+   lead.material.opacity=.95*a;point.material.opacity=.94*a;
+   dust.forEach((m,i)=>{
+    const th=i*2.39996, distance=(lift>land?3.05:3.5)+4.2*p;
+    const size=.19+(i%3)*.117;
+    m.position.set(Math.cos(th)*distance,-.50-size,Math.sin(th)*distance*.64+1.9);
+    m.rotation.set(.35+i*.21,th,t*2.8);m.scale.setScalar(size);m.material.opacity=a*(.54+(i%3)*.16)
+   });
+  }
+  const first=demo?ease(1.59,1.98,t)*(1-ease(2.19,2.69,t)):Math.pow(.5+.5*Math.sin(2*Math.PI*t/2.85),5);
+  const second=demo?ease(2.46,2.85,t)*(1-ease(3.08,3.54,t)):Math.pow(.5-.5*Math.sin(2*Math.PI*t/2.85),5);
+  air.visible=Math.max(first,second)>.01;
+  air.position.set(o.Root.position.x,o.Root.position.y+24.2,0);
+  for(const {side,node,low,high,flash,bits} of lanes){
+   const intensity=side>0?first:second;node.visible=air.visible&&intensity>.012;
+   low.material.opacity=.66*intensity;high.material.opacity=.91*intensity;
+   flash.position.set(side*14.25,1.2,-3.65);flash.rotation.z=.32+side*.3;
+   flash.scale.setScalar(.52+.95*intensity);flash.material.opacity=intensity*intensity;
+   bits.forEach((m,i)=>{
+    const u=(t*1.46+i*.209)%1,j=(i%3-1)*.42;
+    m.position.set(side*(13.7+6.2*u+1.75*Math.sin(Math.PI*u)),.9+1.6*Math.sin(Math.PI*u)+j,-2.8-10.1*u);
+    m.scale.setScalar(i===2?.46:.22+(i%3)*.08);m.rotation.set(.3,2*t+i,t*2.8+i);
+    m.material.opacity=intensity*Math.sin(Math.PI*u)*.85
+   });
+  }
  };
 })();
-
 function draw(){
  for(let {g,o,angle} of instances){
  g.rotation.set(tilt,(angle+yaw)*Math.PI/180,0,'XYZ');
@@ -336,7 +380,7 @@ el.onpointermove=e=>{
 el.onpointerup=el.onpointercancel=el.onlostpointercapture=e=>pointers.delete(e.pointerId);
 el.onwheel=e=>setZoom(zoom*Math.exp(-e.deltaY*.001));
 el.ondblclick=resetView;document.getElementById('reset-view').onclick=resetView;
-for(let [key,name] of Object.entries({'':'原姿',idle:'待机',walk:'行走',run:'奔跑',jump:'跳跃',sneak:'潜行',extra2:'挥手',extra3:'行礼',extra4:'伸懒腰',extra5:'梦境星芒',extra6:'踏星滑翔',fly:'飞行巡航',rear:'背面',portrait:'面部',pause:'暂停'})){
+for(let [key,name] of Object.entries({'':'原姿',idle:'待机',walk:'行走',run:'奔跑',jump:'跳跃',sneak:'潜行',extra2:'挥手',extra3:'行礼',extra4:'伸懒腰',extra5:'梦境星芒',extra6:'飞行',rear:'背面',portrait:'面部',pause:'暂停'})){
  let b=document.createElement('button');b.innerText=name;btns.append(b);if(act===key)b.className='sel';b.onclick=()=>{if(key==='rear'||key==='portrait'){yaw=key==='rear'?180:0;zoom=key==='rear'?1:3.45;tilt=0;resize();return}if(key==='pause'){paused=!paused;b.innerText=paused?'继续':'暂停';return}act=key;time=0;resize();btns.querySelector('.sel')?.classList.remove('sel');b.className='sel'}
 }
 resize();</script></html>
