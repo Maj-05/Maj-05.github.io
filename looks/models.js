@@ -130,8 +130,7 @@ const models = [
     "back": "clemensa/back.webp",
     "preview": "clemensa/clemensa.html",
     "pack": "clemensa/clemensa-fx-test.zip",
-    "packName": "克莱门莎-潮汐特效测试.zip",
-    "source": "clemensa/clemensa.bbmodel"
+    "packName": "克莱门莎-潮汐特效测试.zip"
   },
   {
     "id": "Y02",
@@ -139,12 +138,11 @@ const models = [
     "type": "YSM 模型",
     "code": "YSM · TEST BUILD",
     "bg": "#344a4b",
-    "description": "莫菲丝的初版测试模型，提供 3D 预览、YSM 测试包和 Blockbench 源文件。已通过静态校验。",
+    "description": "莫菲丝测试版。更新了走路与跑步，加入卡尔顿、六种表情、待机小动作和「梦境星芒」。",
     "cover": "morphis/front.webp",
     "back": "morphis/back.webp",
     "preview": "morphis/morphis.html",
     "pack": "morphis/morphis.zip",
-    "packName": "莫菲丝-测试.zip",
-    "source": "morphis/morphis.bbmodel"
+    "packName": "莫菲丝-测试.zip"
   }
 ]

@@ -16,7 +16,7 @@ function show(m){
   flip.onclick=()=>{back=!back;dialog.querySelector('.cover').src=back?m.back:m.cover;flip.textContent=back?'查看正面':'查看背面'};
   const files=$("#files");
   files.hidden=!m.preview;
-  for(const key of ["preview","pack","source"]){const link=$("#"+key);if(m[key]){link.href=m[key];if(key==="pack")link.download=m.packName||m.name+".zip";if(key==="source")link.download=m.name+".bbmodel"}else link.removeAttribute("href")}
+  for(const key of ["preview","pack","source"]){const link=$("#"+key);link.hidden=!m[key];link.style.display=m[key]?"":"none";if(m[key]){link.href=m[key];if(key==="pack")link.download=m.packName||m.name+".zip";if(key==="source")link.download=m.name+".bbmodel"}else link.removeAttribute("href")}
   if(!dialog.open)dialog.showModal();
 }
 $('#close').onclick=()=>dialog.close();
