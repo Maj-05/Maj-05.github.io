@@ -1,6 +1,6 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>明日方舟 · 莫菲丝 | YSM</title>
 <style>html{min-height:100%;background:#243335}body{min-height:100vh}#accessories{margin-top:4px}button:focus-visible{outline:2px solid #e3e8e7;outline-offset:2px}
-body{margin:0;background:radial-gradient(ellipse at 50% 40%,#586968,#293334 77%,#171c1e);color:white;font:14px system-ui;overflow:hidden}canvas{touch-action:none;cursor:grab}header,footer{position:absolute;left:0;right:0;text-align:center;pointer-events:none}header{top:3%;letter-spacing:4px;font-size:17px}footer{bottom:2.5%}button{pointer-events:auto;padding:8px 12px;font:inherit;border:1px solid #b7cbeb44;background:#233135cc;color:#d7e8ff;cursor:pointer;border-radius:24px;margin:2px}button.sel{color:#202943;background:#fbe1a5}small{display:block;margin-top:7px;color:#c6d6eb;letter-spacing:1px}body.clean header,body.clean footer{display:none}header small{font-size:12px;letter-spacing:1px}@media(max-width:660px){header{top:10px;font-size:15px}button{padding:5px 8px;font-size:12px}footer{bottom:8px}footer small{font-size:10px}}body:not(.clean) canvas{position:absolute;top:60px}#morfis-expression{margin:5px auto 2px;pointer-events:auto;width:max-content;color:#ccdfd9;font-size:12px}#morfis-expression select{padding:3px 6px;border:1px solid #64877d;border-radius:6px;color:#ecf6f2;background:#263a39}@media(max-width:660px),(pointer:coarse){body:not(.clean) canvas{top:calc(env(safe-area-inset-top, 0px) + 36px)}header{top:calc(env(safe-area-inset-top, 0px) + 9px);line-height:20px;font-size:15px}footer{bottom:calc(env(safe-area-inset-bottom, 0px) + 6px);padding-inline:max(4px,env(safe-area-inset-left, 0px),env(safe-area-inset-right, 0px))}button{padding:5px 9px;font-size:12px}footer small{font-size:10px}}</style>
+body{margin:0;background:radial-gradient(ellipse at 50% 40%,#586968,#293334 77%,#171c1e);color:white;font:14px system-ui;overflow:hidden}canvas{touch-action:none;cursor:grab}header,footer{position:absolute;left:0;right:0;text-align:center;pointer-events:none}header{top:3%;letter-spacing:4px;font-size:17px}footer{bottom:2.5%}button{pointer-events:auto;padding:8px 12px;font:inherit;border:1px solid #b7cbeb44;background:#233135cc;color:#d7e8ff;cursor:pointer;border-radius:24px;margin:2px}button.sel{color:#202943;background:#fbe1a5}small{display:block;margin-top:7px;color:#c6d6eb;letter-spacing:1px}body.clean header,body.clean footer{display:none}header small{font-size:12px;letter-spacing:1px}@media(max-width:660px){header{top:10px;font-size:15px}button{padding:5px 8px;font-size:12px}footer{bottom:8px}footer small{font-size:10px}}body:not(.clean) canvas{position:absolute;top:60px}#morfis-expression{margin:5px auto 2px;pointer-events:auto;width:max-content;color:#ccdfd9;font-size:12px}#morfis-expression select{padding:3px 6px;border:1px solid #64877d;border-radius:6px;color:#ecf6f2;background:#263a39}@media(max-width:660px),(pointer:coarse){body:not(.clean) canvas{display:block;top:calc(env(safe-area-inset-top, 0px) + 36px);left:0;width:100%!important;height:var(--preview-height,1px)!important;z-index:0}header,footer{z-index:1}header{top:calc(env(safe-area-inset-top, 0px) + 9px);line-height:20px;font-size:15px}footer{bottom:calc(env(safe-area-inset-bottom, 0px) + 6px);padding-inline:max(4px,env(safe-area-inset-left, 0px),env(safe-area-inset-right, 0px))}button{padding:5px 9px;font-size:12px}footer small{font-size:10px}}</style>
 <header>明日方舟　✦　莫菲丝</header><footer><div id="btns"></div><div id="morfis-expression"><label>表情 <select aria-label="莫菲丝表情" id="morfis-mood"><option value="0">自然</option><option value="1">开心</option><option value="2">害羞</option><option value="3">惊讶</option><option value="4">困倦</option><option value="5">生气</option></select></label></div><div id="accessories"><button id="show-familiars" type="button">卡尔顿</button><button id="show-glints" type="button">卡尔顿星屑</button><button id="reset-view" type="button">视角复位</button></div><small id="view-hint">拖动旋转 · 滚轮缩放 · 双击复位　/　动作近似预览</small></footer>
 <script>/*The MIT License
 
@@ -55,14 +55,16 @@ function light(col,i,x,y,z){let l=new T.DirectionalLight(col,i);l.position.set(x
 light(0xfff3e9,1.58,-5,9,6);light(0xceeaff,1.41,4,6,-6);
 const compact=matchMedia('(max-width:660px),(pointer:coarse)'),touch=matchMedia('(pointer:coarse)'),viewFooter=document.querySelector('footer');
 function resize(){
- const width=innerWidth;
- const vh=sheet?innerHeight:compact.matches
+ const isCompact=!sheet&&compact.matches,width=isCompact?document.documentElement.clientWidth:innerWidth;
+ const vh=sheet?innerHeight:isCompact
    ?Math.max(1,Math.floor(viewFooter.getBoundingClientRect().top-r.domElement.getBoundingClientRect().top-5))
    :Math.max(1,innerHeight-76-innerHeight*.025-viewFooter.offsetHeight);
  const aspect=width/vh, h=(sheet?25:compact.matches?Math.max(30,17/aspect):30)/zoom, w=h*aspect;
- Object.assign(cam,{top:h,bottom:-h,left:-w,right:w});cam.updateProjectionMatrix();r.setSize(width,vh);
+ Object.assign(cam,{top:h,bottom:-h,left:-w,right:w});cam.updateProjectionMatrix();
+ if(isCompact)r.domElement.style.setProperty('--preview-height',vh+'px');
+ r.setSize(width,vh,!isCompact);
 }
-if(touch.matches)document.getElementById('view-hint').textContent='单指转动 · 双指缩放　/　动作近似预览';
+if(touch.matches||navigator.maxTouchPoints>0)document.getElementById('view-hint').textContent='单指转动 · 双指缩放　/　动作近似预览';
 resize();addEventListener('resize',resize);
 if(!sheet&&typeof ResizeObserver!=='undefined')new ResizeObserver(resize).observe(viewFooter);
 function sample(data,t){
