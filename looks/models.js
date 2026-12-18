@@ -149,7 +149,7 @@ const models = [
     "id": "Y03",
     "name": "祀",
     "type": "YSM 模型",
-    "code": "明日方舟 · ARKNIGHTS",
+    "code": "明日方舟：终末地 · ENDFIELD",
     "bg": "#193335",
     "description": "已在 Minecraft 中实测。水墨版保留原有步态和卷尾动态，加入「拂袖礼」和「挥墨成山」。",
     "cover": "si/front.webp",
