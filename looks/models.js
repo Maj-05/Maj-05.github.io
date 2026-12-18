@@ -170,5 +170,18 @@ const models = [
     "preview": "linuo/linuo.html",
     "pack": "linuo/linuo.zip",
     "packName": "梨诺.zip"
+  },
+  {
+    "id": "Y05",
+    "name": "洛茜",
+    "type": "YSM 模型",
+    "code": "明日方舟：终末地 · ENDFIELD",
+    "bg": "#19243d",
+    "description": "红兜帽下，狼耳轻轻一抖。选「狼耳招呼」看洛茜挥手摇尾，或用「血红之影」挥出红蓝交织的剑光。两段动作均为同人演绎。",
+    "cover": "rossi/front.webp",
+    "back": "rossi/back.webp",
+    "preview": "rossi/rossi.html",
+    "pack": "rossi/rossi.zip",
+    "packName": "洛茜.zip"
   }
 ]
