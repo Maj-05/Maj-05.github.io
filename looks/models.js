@@ -151,13 +151,12 @@ const models = [
     "type": "YSM 模型",
     "code": "明日方舟 · ARKNIGHTS",
     "bg": "#193335",
-    "description": "实测版保留原有步态和卷尾动态。水墨测试版新增「拂袖礼」「挥墨成山」，可在 3D 预览中体验，尚未进游戏实测。",
+    "description": "已在 Minecraft 中实测。水墨版保留原有步态和卷尾动态，加入「拂袖礼」和「挥墨成山」。",
     "cover": "si/front.webp",
     "back": "si/back.webp",
     "preview": "si/ink.html",
-    "pack": "si/si.zip",
-    "packName": "明日方舟祀.zip",
-    "trial": "si/ink.zip"
+    "pack": "si/ink.zip",
+    "packName": "祀.zip"
   },
   {
     "id": "Y04",
@@ -165,12 +164,11 @@ const models = [
     "type": "YSM 模型",
     "code": "明日方舟：终末地 · ENDFIELD",
     "bg": "#36244b",
-    "description": "《明日方舟：终末地》同人模型。选择「心意招呼」挥手送出爱心，或用「电磁共鸣」召出长杖和电弧。两段动作均为原创演绎，已通过文件校验，尚未进游戏实测。",
+    "description": "《明日方舟：终末地》同人模型。选择「心意招呼」挥手送出爱心，或用「电磁共鸣」召出长杖和电弧。两段动作均为原创演绎，已在 Minecraft 中实测。",
     "cover": "linuo/front.webp",
     "back": "linuo/back.webp",
     "preview": "linuo/linuo.html",
     "pack": "linuo/linuo.zip",
-    "packName": "梨诺.zip",
-    "source": "linuo/linuo.bbmodel"
+    "packName": "梨诺.zip"
   }
 ]
