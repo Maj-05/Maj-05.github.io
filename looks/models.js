@@ -144,5 +144,18 @@ const models = [
     "preview": "morphis/morphis.html",
     "pack": "morphis/morphis.zip",
     "packName": "莫菲丝.zip"
+  },
+  {
+    "id": "Y03",
+    "name": "明日方舟祀",
+    "type": "YSM 模型",
+    "code": "明日方舟 · ARKNIGHTS",
+    "bg": "#193335",
+    "description": "薄荷绿双髻、黑金双角和内卷龙尾。行走和奔跑时，长发、垂袖与裙摆随步伐摆动。已通过 Minecraft 实机测试。",
+    "cover": "si/front.webp",
+    "back": "si/back.webp",
+    "preview": "si/si.html",
+    "pack": "si/si.zip",
+    "packName": "明日方舟祀.zip"
   }
 ]

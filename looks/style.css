@@ -20,3 +20,8 @@ section,.tools,footer{justify-content:space-between}section{padding:56px 0 32px;
 .art:has(> img.cover[src*="morphis/"]){background:#132b36 url("morphis/dream-card.svg?v=dream-1") center / 100% 100% no-repeat}
 .art:has(> img.cover[src*="morphis/"]) small{color:#ebd6a7}
 @media(max-width:650px){.art:has(> img.cover[src*="morphis/"]) small{background:#142b37}}
+
+/* 祀 */
+.art:has(> img.cover[src*="si/"]){background:#142e34 url("si/jade.svg") center/cover no-repeat}
+.art:has(> img.cover[src*="si/"]) small{color:#f9e1ab}
+@media(max-width:650px){.art:has(> img.cover[src*="si/"]) small{background:#152e33}}
