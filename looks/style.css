@@ -26,3 +26,7 @@ section,.tools,footer{justify-content:space-between}section{padding:56px 0 32px;
 .art:has(> img.cover[src*="si/"]) small{color:#f9e1ab}
 @media(max-width:650px){.art:has(> img.cover[src*="si/"]) small{background:#152e33}}
 
+
+.art:has(> img.cover[src*="linuo/"]){background:#2d2143 url("linuo/resonance.svg") center/100% 100% no-repeat}
+.art:has(> img.cover[src*="linuo/"]) small{color:#ffdfb8}
+@media(max-width:650px){.art:has(> img.cover[src*="linuo/"]) small{background:#2d2143}}

@@ -158,5 +158,19 @@ const models = [
     "pack": "si/si.zip",
     "packName": "明日方舟祀.zip",
     "trial": "si/ink.zip"
+  },
+  {
+    "id": "Y04",
+    "name": "梨诺",
+    "type": "YSM 模型",
+    "code": "明日方舟：终末地 · ENDFIELD",
+    "bg": "#36244b",
+    "description": "《明日方舟：终末地》同人模型。选择「心意招呼」挥手送出爱心，或用「电磁共鸣」召出长杖和电弧。两段动作均为原创演绎，已通过文件校验，尚未进游戏实测。",
+    "cover": "linuo/front.webp",
+    "back": "linuo/back.webp",
+    "preview": "linuo/linuo.html",
+    "pack": "linuo/linuo.zip",
+    "packName": "梨诺.zip",
+    "source": "linuo/linuo.bbmodel"
   }
 ]
