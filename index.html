@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#e8e5e1">
+  <meta name="description" content="Maj-05 的项目分析终端 · 游戏模组、机器人插件与独立工具档案库。">
+  <title>MAJ–05 / PROJECT ANALYSIS OS</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="MAJ–05 / PROJECT ANALYSIS OS">
+  <meta property="og:description" content="游戏模组、机器人插件与独立工具档案库 —— 游戏加点玩法，把资料装进聊天框。">
+  <meta property="og:url" content="https://maj-05.github.io/">
+  <meta name="twitter:card" content="summary">
+  <link rel="stylesheet" href="style.css">
+  <script src="projects.js" defer></script>
+  <script src="shared.js" defer></script>
+  <script src="app.js?v=rack-follow1" defer></script>
+</head>
+<body id="top">
+  <div class="boot" id="boot" aria-hidden="true">
+    <div class="boot-inner">
+      <p class="boot-line">> RHINE LAB / PROJECT ANALYSIS OS <span class="caret"></span></p>
+      <p class="boot-line">> 身份核验 …… <span class="ok">已通过</span></p>
+      <p class="boot-line">> 载入档案索引 …… <span class="ok" data-total-files>-- FILES</span></p>
+      <p class="boot-line boot-skip">按任意键或点击跳过</p>
+    </div>
+  </div>
+
+  <div class="grain" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <a class="brand" href="index.html" aria-label="回到顶部">
+      <svg class="mark" viewBox="0 0 32 32" aria-hidden="true">
+        <path d="M16 2 29 9v14L16 30 3 23V9z" fill="none" stroke="currentColor" stroke-width="1.4"/>
+        <path d="M16 8 23 12v8l-7 4-7-4v-8z" fill="none" stroke="currentColor" stroke-width="1.4"/>
+        <circle cx="16" cy="16" r="2.4" fill="currentColor"/>
+      </svg>
+      <span class="brand-text">RHINE LAB <i>/</i> <b>MAJ–05</b></span>
+    </a>
+
+    <div class="system-status" aria-hidden="true">
+      <span class="status-light"></span>
+      <span>SYSTEM ONLINE</span>
+      <span class="status-sep">/</span>
+      <span id="status-count">-- FILES</span>
+    </div>
+
+    <nav aria-label="主导航">
+      <a aria-current="page" href="index.html">档案阵列</a>
+      <a href="catalog.html">项目目录</a>
+      <a href="saved.html">收藏</a><a href="settings.html">设置</a><a href="about.html">操作者</a>
+      <a class="nav-external" href="https://github.com/Maj-05" target="_blank" rel="noopener">GitHub ↗</a>
+      <button id="theme-toggle" class="icon-btn" type="button" aria-label="切换明暗主题" title="切换明暗主题">◐</button>
+    </nav>
+  </header>
+
+  <main>
+    <section class="archive-hero" id="archive">
+      <div class="hero-copy">
+        <p class="kicker"><span class="kicker-mark"></span> MAJ–05 / PROJECT ANALYSIS OS</p>
+        <h1>项目<span>分析终端</span></h1>
+        <p class="lead">给游戏加点玩法，把资料装进聊天框。<br>这里收录了我的游戏模组、机器人插件与独立工具。</p>
+        <div class="hero-actions">
+          <a class="solid-button" href="catalog.html">进入档案库 <span>→</span></a>
+          <a class="ghost-button" href="harbor.html">岬灯镇 · 3D 漫游 ↗</a>
+          <a class="ghost-button" href="./looks/" target="_blank" rel="noopener">模型档案馆 ↗</a>
+        </div>
+        <a class="luce-news" href="project.html?id=luce-desktop"><b>NEW / 07</b> Luce 桌宠 · Windows 预览版 <span>→</span></a>
+        <dl class="hero-readout">
+          <div><dt>档案编号</dt><dd id="readout-code">FILE–01</dd></div>
+          <div><dt>分类</dt><dd id="readout-type">游戏模组</dd></div>
+          <div><dt>索引</dt><dd id="readout-index">01 / --</dd></div>
+        </dl>
+      </div>
+
+      <div class="array-frame">
+        <span class="corner tl"></span><span class="corner tr"></span>
+        <span class="corner bl"></span><span class="corner br"></span>
+        <div class="array-head">
+          <span>ARCHIVE ARRAY / 档案阵列</span>
+          <span class="array-mode" id="array-mode">PREVIEW</span>
+        </div>
+        <div class="array-stage" id="array-stage">
+          <canvas id="archive-scene" aria-hidden="true"></canvas>
+          <div class="scanline" aria-hidden="true"></div>
+          <div class="record" aria-live="polite">
+            <small id="record-category">PROJECT ARCHIVE / 游戏模组</small>
+            <h2 id="record-name">Delta Force · 机密/绝密难度</h2>
+            <button id="record-open" class="record-open" type="button">ACCESS FILE →</button>
+          </div>
+          <div class="transport">
+            <button id="previous" type="button" aria-label="上一个档案">−</button>
+            <output id="position">01 / --</output>
+            <button id="next" type="button" aria-label="下一个档案">＋</button>
+          </div>
+        </div>
+        <div class="array-foot"><span>←→ 抽选档案 </span><span></span><span>ENTER 读取</span></div>
+      </div>
+    </section>
+
+  </main>
+  <footer class="footer">
+    <span>© 2026 MAJ–05</span>
+    <span class="footer-center">PROJECT ANALYSIS OS · 界面参考 RHINE LAB ANALYSIS OS</span>
+    <a href="https://github.com/Maj-05" target="_blank" rel="noopener">GITHUB ↗</a>
+  </footer>
+
+</body>
+</html>
