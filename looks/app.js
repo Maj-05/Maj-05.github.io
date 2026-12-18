@@ -15,8 +15,9 @@ function show(m){
   const flip=$('#flip');flip.textContent='查看背面';
   flip.onclick=()=>{back=!back;dialog.querySelector('.cover').src=back?m.back:m.cover;flip.textContent=back?'查看正面':'查看背面'};
   const files=$("#files");
+  $("#pack").textContent=m.trial?"下载实测版":"下载 YSM 安装包";
   files.hidden=!m.preview;
-  for(const key of ["preview","pack","source"]){const link=$("#"+key);link.hidden=!m[key];link.style.display=m[key]?"":"none";if(m[key]){link.href=m[key];if(key==="pack")link.download=m.packName||m.name+".zip";if(key==="source")link.download=m.name+".bbmodel"}else link.removeAttribute("href")}
+  for(const key of ["preview","pack","source","trial"]){const link=$("#"+key);link.hidden=!m[key];link.style.display=m[key]?"":"none";if(m[key]){link.href=m[key];if(key==="pack")link.download=m.packName||m.name+".zip";if(key==="source")link.download=m.name+".bbmodel"}else link.removeAttribute("href")}
   if(!dialog.open)dialog.showModal();
 }
 $('#close').onclick=()=>dialog.close();
@@ -45,3 +46,4 @@ for(const type of new Set(['全部',...models.map(m=>m.type)])){
 function view(saved){onlySaved=saved;search.value='';category='全部';render()}
 $('#all').onclick=()=>view(false);$('#saved').onclick=()=>view(true);search.oninput=render;render();
 const requestedItem=models.find(m=>"#"+m.id===location.hash);if(requestedItem)show(requestedItem);
+

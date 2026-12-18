@@ -151,11 +151,12 @@ const models = [
     "type": "YSM 模型",
     "code": "明日方舟 · ARKNIGHTS",
     "bg": "#193335",
-    "description": "薄荷绿双髻、黑金双角和内卷龙尾。行走和奔跑时，长发、垂袖与裙摆随步伐摆动。已通过 Minecraft 实机测试。",
+    "description": "实测版保留原有步态和卷尾动态。水墨测试版新增「拂袖礼」「挥墨成山」，可在 3D 预览中体验，尚未进游戏实测。",
     "cover": "si/front.webp",
     "back": "si/back.webp",
-    "preview": "si/si.html",
+    "preview": "si/ink.html",
     "pack": "si/si.zip",
-    "packName": "明日方舟祀.zip"
+    "packName": "明日方舟祀.zip",
+    "trial": "si/ink.zip"
   }
 ]
