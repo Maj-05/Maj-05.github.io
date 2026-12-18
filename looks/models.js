@@ -147,7 +147,7 @@ const models = [
   },
   {
     "id": "Y03",
-    "name": "明日方舟祀",
+    "name": "祀",
     "type": "YSM 模型",
     "code": "明日方舟 · ARKNIGHTS",
     "bg": "#193335",
