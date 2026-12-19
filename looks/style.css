@@ -34,3 +34,9 @@ section,.tools,footer{justify-content:space-between}section{padding:56px 0 32px;
 .art:has(> img.cover[src*="rossi/"]){background:#19243d url("rossi/snow.svg") center/100% 100% no-repeat}
 .art:has(> img.cover[src*="rossi/"]) small{color:#ffdfb8}
 @media(max-width:650px){.art:has(> img.cover[src*="rossi/"]) small{background:#19243d}}
+
+.art:has(> img.cover[src*="luce/"]){background:#22233f url("luce/sky.svg") center/100% 100% no-repeat}
+.art:has(> img.cover[src*="luce/"]) small{color:#ffdfb8}
+
+.art:has(> img.cover[src*="tide/"]){background:#082b44 url("tide/sky.svg") center/100% 100% no-repeat}
+.art:has(> img.cover[src*="tide/"]) small{color:#ffdfb8}

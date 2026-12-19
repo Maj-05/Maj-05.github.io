@@ -183,5 +183,31 @@ const models = [
     "preview": "rossi/rossi.html",
     "pack": "rossi/rossi.zip",
     "packName": "洛茜.zip"
+  },
+  {
+    "id": "Y06",
+    "name": "Luce",
+    "type": "YSM 模型",
+    "code": "桌宠 · LUCE",
+    "bg": "#22233f",
+    "description": "银蓝短发、双红发夹和金星领扣，取自 Luce 的桌宠造型。走动时，刘海和后发会随步伐轻摆。",
+    "cover": "luce/front.webp",
+    "back": "luce/back.webp",
+    "preview": "luce/luce.html",
+    "pack": "luce/luce.zip",
+    "packName": "Luce.zip"
+  },
+  {
+    "id": "Y07",
+    "name": "潮灯",
+    "type": "YSM 模型",
+    "code": "原创 · ORIGINAL",
+    "bg": "#082b44",
+    "description": "深海信使腰间挂着一盏小灯。选择「海风问候」挥手，或用「浮光水母」「潮汐引航」召来水母和鱼群。",
+    "cover": "tide/front.webp",
+    "back": "tide/back.webp",
+    "preview": "tide/tide.html",
+    "pack": "tide/tide.zip",
+    "packName": "潮灯.zip"
   }
 ]
