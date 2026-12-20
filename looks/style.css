@@ -40,3 +40,7 @@ section,.tools,footer{justify-content:space-between}section{padding:56px 0 32px;
 
 .art:has(> img.cover[src*="tide/"]){background:#082b44 url("tide/sky.svg") center/100% 100% no-repeat}
 .art:has(> img.cover[src*="tide/"]) small{color:#ffdfb8}
+
+.art:has(> img.cover[src^="qili/"]){background:#19383a url("qili/railway.svg") center/100% 100% no-repeat}
+.art:has(> img.cover[src^="qili/"]) small{color:#ffe2a4}
+@media(max-width:650px){article .art:has(> img.cover[src^="qili/"]) small{background:#19383a}}

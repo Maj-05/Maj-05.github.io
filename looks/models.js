@@ -209,5 +209,18 @@ const models = [
     "preview": "tide/tide.html",
     "pack": "tide/tide.zip",
     "packName": "潮灯.zip"
+  },
+  {
+    "id": "Y08",
+    "name": "栖栗",
+    "type": "YSM 模型",
+    "code": "原创 · ORIGINAL",
+    "bg": "#19383a",
+    "description": "小熊猫列车长栖栗守着一条山间铁路。亮出「山行车票」，挥动「出发信号」，再让「栗子号快车」冒着蒸汽绕脚边跑一圈。",
+    "cover": "qili/front.webp",
+    "back": "qili/back.webp",
+    "preview": "qili/qili.html",
+    "pack": "qili/qili.zip",
+    "packName": "栖栗.zip"
   }
 ]
