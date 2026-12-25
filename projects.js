@@ -32,4 +32,5 @@ const projects = [
   { slug: 'bili-watch', name: 'Bilibili 自动刷片', type: 'plugins', label: 'YUNZAI PLUGIN · LLM AGENT', icon: '▶', desc: '给 Yunzai（云崽）用的插件：让 LLM 自己刷 B 站，按关键词搜片挑片、点赞投币、看视频后写评论、回 @、私聊推送刷到的片，并把看过的记成自己的记忆。内置静默时段、每日额度、412 风控规避与内容边界。', tech: 'Yunzai · Node.js · LLM · Bilibili API', url: 'https://github.com/Maj-05/bili-watch' },
   { slug: 'luce-desktop', name: 'Luce Desktop 桌宠助手', type: 'tools', label: 'WINDOWS DESKTOP APP', icon: '✦', desc: '会眨眼、挥手和跟随鼠标的 Windows 桌宠。先试离线演示，或连接自己的模型，聊截图、PDF 和 Word 正文。0.7 预览版换上本站配色，新增专注提醒、语音和本地存档。', tech: 'Windows x64 · Electron', status: '稳定版 0.6.0 / 预览版 0.7.0-beta.1', url: 'https://github.com/Maj-05/luce-desktop-public' },
   { slug: 'harbor', name: '岬灯镇', type: 'tools', label: '3D · FIELD STUDY', icon: '◒', desc: '一座可以转动的海边小镇。沿石阶走过陶瓦屋顶，看帆船归港，等岬角的灯亮起来。', tech: 'Three.js · WebGL', status: '交互作品', url: 'harbor.html' },
+  { slug: 'soutu-jm', name: 'soutu-jm · 漫画检索工具（18+）', type: 'tools', label: 'STANDALONE CLI · 18+', icon: '⌕', desc: '面向成年用户的命令行项目，整合图像来源识别与漫画作品索引匹配，检索和下载操作相互独立。此处仅归档项目源码，不展示成人内容。', tech: 'Node.js 22+ · CLI · MIT', url: 'https://github.com/Maj-05/soutu-jm' },
 ];
