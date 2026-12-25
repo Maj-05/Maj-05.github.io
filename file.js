@@ -22,7 +22,7 @@ if(i>=0){
   const save=document.querySelector('#save-file')
   function refreshSaved(){const on=savedSlugs().includes(projects[i].slug);save.textContent=on?'取消收藏':'收藏档案';save.setAttribute('aria-pressed',String(on))}
   save.onclick=()=>{toggleSaved(projects[i].slug);refreshSaved()}
-  refreshSaved()
+  watchSaved(refreshSaved)
 }
 
 if (i >= 0 && projects[i].slug === 'harbor') {

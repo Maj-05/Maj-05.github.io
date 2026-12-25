@@ -12,7 +12,7 @@ if(list){
     }
     if(!list.children.length)list.textContent='还没有收藏的项目。'
   }
-  draw();addEventListener('pageshow',draw)
+  watchSaved(draw)
 }else{
   for(const [id,on,off] of [['sound','on','off'],['motion','off','auto']]){
     const el=document.querySelector('#'+id),key='maj05-'+id

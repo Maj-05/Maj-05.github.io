@@ -22,6 +22,13 @@ function fileUrl(i) { return 'project.html?id=' + projects[i].slug }
 function savedSlugs() {
   try {const ids=JSON.parse(localStorage.getItem('maj05-saved'));return Array.isArray(ids)?ids:[]} catch{return []}
 }
+function watchSaved(refresh) {
+  refresh()
+  window.addEventListener('pageshow', event => { if (event.persisted) refresh() })
+  window.addEventListener('storage', event => {
+    if (event.storageArea === localStorage && (event.key === 'maj05-saved' || event.key === null)) refresh()
+  })
+}
 function toggleSaved(slug) {
   const ids=savedSlugs()
   localStorage.setItem('maj05-saved',JSON.stringify(ids.includes(slug)?ids.filter(id=>id!==slug):[...ids,slug]))
