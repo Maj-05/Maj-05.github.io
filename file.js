@@ -31,7 +31,7 @@ if (i >= 0 && projects[i].slug === 'harbor') {
 if (i >= 0 && projects[i].slug === 'luce-desktop') {
   document.querySelector('#detail-desc').insertAdjacentHTML('afterend', `
     <section class="luce-notes">
-      <h2>陪伴时光 <small>v0.7.0-beta.1</small></h2>
+      <h2>陪伴时光 <small>v0.7.0-beta.2</small></h2>
       <ul>
         <li><b>专注与提醒</b>25 分钟番茄钟，也能自定 1 至 180 分钟提醒。</li>
         <li><b>好感互动</b>打招呼或完成专注积累好感，10 点解锁击掌。</li>
@@ -43,7 +43,7 @@ if (i >= 0 && projects[i].slug === 'luce-desktop') {
         <li><b>全屏免打扰</b>启用后遇到全屏窗口暂时隐藏，退出全屏再回来。</li>
       </ul>
       <p>Windows x64 便携版未签名。预览版与稳定版共用本机配置，请先退出旧版，到发布页核对 SHA256SUMS.txt。</p>
-      <div class="hero-actions"><a class="solid-button" href="https://github.com/Maj-05/luce-desktop-public/releases/tag/v0.7.0-beta.1">预览版 0.7.0-beta.1 ↗</a>
+      <div class="hero-actions"><a class="solid-button" href="https://github.com/Maj-05/luce-desktop-public/releases/tag/v0.7.0-beta.2">预览版 0.7.0-beta.2 ↗</a>
       <a class="ghost-button" href="https://github.com/Maj-05/luce-desktop-public/releases/tag/v0.6.0">稳定版 0.6.0 ↗</a></div>
     </section>`)
 }
