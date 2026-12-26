@@ -1,0 +1,2 @@
+6797b7c32d84fb13587d18967dbf6c30c201e90f2f393583283baacf5b09ad0b  Luce-Link-0.5.0-rc.2-offline.zip
+f1550d1f4a7b0f10303fe5d2965b10813e6ad58b01e78d24b5c57ece215284df  Luce-Link-0.5.0-rc.2-source.zip
