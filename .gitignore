@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+*.log
+*.sqlite*
+.env*
+.venv/
+.luce-link/
+profile.json
+rules.json
+rules.previous.json
+status.json
+
+.rules-undo
+.rules-tmp-*

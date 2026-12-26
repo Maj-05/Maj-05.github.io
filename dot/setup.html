@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Luce Link · 首次配置</title><link rel="stylesheet" href="/panel.css"><script defer src="/setup.js"></script></head>
+<body id="setup">
+<header><div class="wrap bar"><b>Luce Link</b><span id="source">本机向导</span></div></header>
+<main class="wrap">
+<div class="bar"><h1>首次配置</h1><button id="cancel">取消并退出</button></div>
+<ol id="steps"><li>选择模式</li><li>填写参数</li><li>变更预览</li><li>结束</li></ol>
+<article id="choose"><h2>如何开始？</h2>
+<button id="demoChoice" disabled>模拟接入<span>使用虚构账号演练，不访问账号目录，不连接 QQ。</span></button>
+<button id="localChoice" disabled>配置本机账号<span>仅限新账号。需要本人管理的 HTTPS 站点和已授权的本机 OneBot。</span></button>
+<p id="limit">正在检查会话…</p></article>
+<article id="fields" hidden><h2 id="title"></h2>
+<p>仅连接 127.0.0.1。首次配置固定为仅编号模式，不启用自动回复。</p>
+<div class="pair"><label>接入协议<select id="protocol"><option value="ws">WebSocket</option><option value="sse">HTTP + SSE</option></select></label>
+<label>端口<input id="port" inputmode="numeric" maxlength="5" autocomplete="off"></label></div>
+<label>本机接口路径<input id="path" autocomplete="off" maxlength="128" placeholder="/"></label>
+<small>例如 / 或 /api，仅填路径，不含主机、查询参数或密钥。</small>
+<div class="pair"><label>机器人号<input id="bot" inputmode="numeric" maxlength="12" autocomplete="off"></label>
+<label>主人号<input id="owner" inputmode="numeric" maxlength="12" autocomplete="off"></label></div>
+<label>授权群号（可选）<input id="groups" autocomplete="off" placeholder="逗号分隔，留空禁用群聊"></label>
+<label>自有 HTTPS 站点根地址<input id="origin" autocomplete="off" placeholder="https://…" maxlength="253"></label>
+<small>密钥只在私人终端输入，请勿粘贴到页面。</small></article>
+<article id="review" hidden><h2>核对变更</h2><div id="summary"></div><p id="note"></p></article>
+<article id="end" hidden><h2 id="outcome"></h2><p id="next"></p></article>
+<p id="problem" role="alert" hidden></p>
+<div class="bar" id="actions" hidden><button id="back">上一步</button><button id="forward" class="primary">校验并预览</button></div>
+<footer>Luce Link &nbsp; / &nbsp; 1.0.0-rc.2 &nbsp; · &nbsp; 本机一次性会话 · 10 分钟有效</footer>
+</main></body></html>

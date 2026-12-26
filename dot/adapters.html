@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Luce Link · 适配器管理</title><link rel="stylesheet" href="/panel.css"><script defer src="/adapters.js"></script></head>
+<body id="adapterPage">
+<header><div class="wrap bar"><b>Luce Link</b><span id="source">本机管理</span></div></header>
+<main class="wrap">
+<div class="bar"><h1>适配器管理</h1><button id="exit">退出</button></div>
+<p id="hint">正在读取配置…</p>
+<div id="feedback" role="status"></div>
+<div id="workspace" hidden>
+<article>
+<div class="bar"><h2>当前连接配置</h2><button id="reload">重新读取 ↻</button></div>
+<label>面板编号<select id="account"></select></label>
+<div class="target" id="current"></div>
+<p id="previous"></p>
+<div class="tools"><button id="undo">预览回滚</button></div>
+</article>
+<article id="editor"><h2>切换目标</h2>
+<label>本机协议<select id="protocol"><option value="ws">WebSocket</option><option value="sse">HTTP + SSE</option></select></label>
+<div class="pair"><label>端口<input id="port" inputmode="numeric" maxlength="5" autocomplete="off"></label>
+<label>接口路径<input id="path" maxlength="128" autocomplete="off" placeholder="/"></label></div>
+<p>仅允许 127.0.0.1。请勿在路径中填写密钥。</p>
+<button id="preview" class="primary">预览切换</button></article>
+<article id="review" hidden><h2 id="heading"></h2>
+<div class="target" id="change"></div>
+<p>保留账号、站点、授权群、规则与消息权限。切换前请处理未完成的草稿，旧消息编号可能无法跨适配器识别。</p>
+<div class="tools"><button id="cancel">取消</button><button class="primary" id="confirm"></button></div>
+</article>
+<article id="audit"><h2>变更记录</h2><small>最近 12 次成功变更 · 不记录令牌、路径或消息正文</small>
+<div id="history"></div></article>
+</div>
+<footer>Luce Link &nbsp; / &nbsp; 1.0.0-rc.2 &nbsp; · &nbsp; 本机会话 · 10 分钟有效</footer>
+</main></body></html>

@@ -1,0 +1,14 @@
+{
+  "format": "luce.link/v1",
+  "id": "demo.privacy",
+  "version": "1.0.0",
+  "rules": [
+    {"name":"留在本机","scope":"all","action":"block","match":"/local "},
+    {"name":"隐藏演示编号","scope":"group","action":"mask","match":"DEMO-7788"}
+  ],
+  "tests": [
+    {"scene":"group","text":"查 DEMO-7788","action":"mask","output":"查 ＊"},
+    {"scene":"private","text":"查 DEMO-7788","action":"pass","output":"查 DEMO-7788"},
+    {"scene":"group","text":"/local DEMO-7788","action":"block","output":null}
+  ]
+}

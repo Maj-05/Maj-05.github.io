@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Luce Link · 接入控制台</title><link rel="stylesheet" href="/panel.css"><script defer src="/panel.js"></script></head>
+<body>
+<header><div class="wrap bar"><b><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#146558"/><path d="M17 9h4a5 5 0 0 1 0 10h-3m-3 4h-4a5 5 0 0 1 0-10h3m-3 3h10" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>Luce Link</b><span id="source">本机控制台</span></div></header>
+<main class="wrap">
+<nav><button data-tab="home" aria-pressed="true">账号总览</button><button data-tab="health">连接诊断</button><button data-tab="rules">规则实验室</button><button data-tab="media">媒体预览</button></nav>
+<p id="error" role="alert" hidden></p>
+<section id="home">
+<div class="bar"><h1>接入状态</h1><button id="refresh">刷新记录 ↻</button></div>
+<div class="metrics"><div>已配置账号<strong id="total">—</strong></div><div>最近检查正常<strong id="ready">—</strong></div><div>暂停收件<strong id="paused">—</strong></div></div>
+<div class="bar"><h2>账号与连接</h2><small id="stamp"></small></div>
+<div id="cards"></div>
+<p class="hint">每 15 秒读取一次本机状态记录。暂停只影响新消息入箱，已确认的回复仍可能发送。云电脑休眠时无法接收新事件。</p>
+</section>
+<dialog id="pluginCenter" aria-labelledby="centerTitle">
+<div class="bar"><h2 id="centerTitle">插件中心</h2><button id="centerClose">关闭</button></div>
+<div class="bar centerHead"><label>当前账号<select id="centerAccount"></select></label><button id="centerReload">重新读取</button></div>
+<p id="centerNote" role="status"></p>
+<div id="centerBody" hidden>
+<div id="centerTotals"></div>
+<div class="bar"><h3>本地插件</h3><button id="centerAdd">添加插件</button><input type="file" id="centerFile" accept=".json" hidden></div>
+<div id="centerList"></div>
+<section id="centerPreview" hidden>
+<h3 id="centerAction"></h3><p id="centerDiff"></p>
+<div class="tools"><button id="centerCancel">取消预览</button><button id="centerApply" class="primary">确认应用</button></div>
+</section>
+<div class="bar"><h3>变更记录</h3><button id="centerUndo">预览回滚</button></div>
+<div id="centerHistory"></div>
+<small>记录此账号最近 12 次成功保存。回滚会同时恢复整套规则和插件列表。</small>
+</div>
+</dialog>
+<section id="health" hidden>
+<div class="bar"><h1>连接诊断</h1><button id="recheck">重新检查 ↻</button></div>
+<p>只读本机文件。连接记录来自上次检查，不能确认当前在线或消息送达。</p>
+<div class="bar" id="healthSummary" role="status"></div>
+<div id="healthCards"></div>
+<details class="upgrade"><summary>安装与升级指南</summary>
+<p>使用含 venv 与 ensurepip 的 Python 3.10 或更高版本。核对离线包 SHA-256 后解压到新目录。Windows 运行 install.cmd，Linux 或 macOS 运行 python3 -B install.py。</p>
+<p>升级时保留旧程序和本机账号目录，先在新目录运行离线演示。切换前退出旧版 Luce Link，完整备份 .luce-link 到私人目录。首次读取规则或插件时会逐账号升级。遇到错误请保留现场，不要合并新旧目录。详见 README.md 的升级与回退步骤。安装程序不会自动启动网关。</p></details>
+</section>
+<section id="rules" hidden><h1>规则实验室</h1><p>用虚构消息验证扩展规则。模拟不会改动账号或向 QQ 发送消息。</p>
+<article id="editor"><label>配置目标<select id="account"><option value="">仅在实验室试用</option></select></label>
+<div class="tools"><button id="load">读取规则</button><button id="save" class="primary" disabled>保存规则与插件</button><button id="undo" disabled>恢复上一版</button>
+<button id="import">导入 JSON</button><input type="file" id="pick" hidden accept=".json"><button id="export">导出规则</button></div>
+<h2>本地插件</h2>
+<p>添加只校验文件。启用会合并规则，停用会移除完全匹配的规则。状态按草稿内容判断，保存时将插件及测试文本一同存入当前账号。切换前请保存，读取时会恢复列表。</p>
+<button id="add">添加插件</button><input id="pluginFile" type="file" accept=".json" hidden>
+<div id="plugins"></div>
+<h2>保存前对比</h2><button id="compare">验证并对比</button>
+<div id="changes" aria-live="polite"></div>
+<p id="feedback" role="status">导入后仅预览。保存前请先读取目标账号的当前规则。</p></article><div class="split"><article><h2>规则文件</h2><label>rules.json<textarea id="json" rows="15" spellcheck="false"></textarea></label>
+<button id="reset">恢复示例</button></article>
+<article><h2>模拟输入</h2><label>消息来源<select id="scene"><option value="group">授权群内 @</option><option value="private">主人私聊</option><option value="unmentioned">群内未 @</option><option value="stranger">非主人私聊</option></select></label>
+<label>模拟入箱模式<select id="traceMode"><option value="ids">仅编号</option><option value="read">只读正文</option></select></label>
+<label>示例文字<textarea id="text" rows="3" maxlength="2000">帮我查一下 DEMO-7788 的进度</textarea></label>
+<button class="primary" id="test">运行模拟</button><output id="result" aria-live="polite"></output>
+<p class="hint">只预览合成消息的授权、规则和入箱范围，不执行去重、投递或回复。block 拦截整条消息，mask 替换匹配文字。规则使用字面匹配，先判断是否拦截。导出只包含规则，可能含自定义匹配词，请妥善保管。</p></article></div></section>
+<section id="media" hidden><h1>媒体预览</h1><p>在浏览器内检查本地文件，不上传、不发送。支持 PNG、JPEG 和 WAV，单个文件最多 8 MiB。</p>
+<article id="viewer"><label>选择本机文件<input type="file" id="file" accept="image/png,image/jpeg,audio/wav,.wav"></label><div id="preview"></div><p id="meta" role="status"></p><button id="clear">清除预览</button></article></section>
+<footer>Luce Link &nbsp; / &nbsp; 1.0.0-rc.2</footer></main></body></html>
