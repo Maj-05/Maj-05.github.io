@@ -2,11 +2,13 @@
 
 这里公开提供 Luce Link 候选源码、离线安装包和不联网的合成消息演示。下载文件不含个人配置、密钥或登录态。演示不会连接 QQ、Codex 或模型 API，也不会发送消息。
 
-## Luce Link 0.8.0-rc.1 开发候选
+## Luce Link 0.9.0-rc.1 开发候选
 
 [打开旧版离线演示](https://maj-05.github.io/project.html?id=luce-qq)。无需登录，演示使用合成消息，展示私聊、群聊与云电脑休眠时的处理方式。
 
 Luce Link 支持 OneBot v11 正向 WebSocket 和 SnowLuma HTTP 事件流，提供多账号状态、媒体预览和只读 MCP 工具。个人号登录仍需兼容的 QQ 客户端。
+
+多账号插件中心　[手机布局](./downloads/Luce-Link-0.9.0-rc.1-390.png) · [桌面布局](./downloads/Luce-Link-0.9.0-rc.1-1366.png)
 
 适配器管理与回滚　[手机布局](./downloads/Luce-Link-0.8.0-rc.1-390.png) · [桌面布局](./downloads/Luce-Link-0.8.0-rc.1-1366.png)
 
@@ -14,6 +16,7 @@ Luce Link 支持 OneBot v11 正向 WebSocket 和 SnowLuma HTTP 事件流，提�
 
 查看模拟账号的连接诊断截图　[手机布局](./downloads/Luce-Link-0.6.0-rc.1-390.png) · [桌面布局](./downloads/Luce-Link-0.6.0-rc.1-1366.png)
 
+- **多账号插件中心** 从账号总览进入。先预览插件状态与规则增删，再按账号确认。过期预览和跨账号提交会被拒绝。每个账号保留最近 12 次成功变更的摘要，可恢复上一版完整规则和插件列表。
 - **适配器管理** 预览本机 WS 与 SSE 参数，核对账号后才切换。保留最近 12 次成功变更记录，回滚可恢复上一组连接参数，目标令牌须在私人终端重新输入。账号被占用或版本过期时拒绝写入。
 - **消息链路预览** 在规则实验室用合成事件检查授权、拦截与遮盖，再查看仅编号和只读模式的入箱范围，不执行投递或回复。
 - **首次配置向导** 模拟模式不连接 QQ，不读写账号目录。本机模式仅创建新账号，先校验参数和预览，密钥只在私人终端输入。核对本机账号后才保存仅编号配置，不启动转发。保存前可取消。
@@ -26,11 +29,13 @@ Luce Link 支持 OneBot v11 正向 WebSocket 和 SnowLuma HTTP 事件流，提�
 - **账号配置** 可读取、预览导入、导出和保存规则。保存时核对版本，过期窗口无法覆盖新版。每个账号保留上一版以便恢复。导出不含登录配置，分享前仍需检查自定义匹配词。
 - **断线恢复** 支持逐步延长重试间隔、重新核对账号和防止重复发送。登录账号不一致时停止。
 
-**验证进度**　源码和离线安装包各通过同一套 68 项合成测试，覆盖保存和回滚的 10 个进程中断场景。浏览器在手机与桌面宽度验证了适配器模拟切换与回滚、向导取消、终端交接、既有目录保护、诊断失败重试、切换账号后恢复插件、差异预览、双窗口冲突、导入导出和回滚。Linux 已验证含中文与空格的目录、离线安装、拦截依赖缺失和损坏、拒绝重复安装和本机面板。Windows 批处理、文件占用、断电、真实适配器切换和 QQ 收发尚未实测。
+**验证进度**　源码和离线安装包各通过同一套 76 项合成测试，覆盖保存和回滚的 10 个进程中断场景。浏览器在手机与桌面宽度验证了插件中心账号切换、草稿保留与回滚、适配器模拟切换与回滚、向导取消、终端交接、既有目录保护、诊断失败重试、切换账号后恢复插件、差异预览、双窗口冲突、导入导出和回滚。Linux 已验证含中文与空格的目录、离线安装、拦截依赖缺失和损坏、拒绝重复安装和本机面板。Windows 批处理、文件占用、断电、真实适配器切换和 QQ 收发尚未实测。
 
-**公开下载**　[离线安装包](./downloads/Luce-Link-0.8.0-rc.1-offline.zip) · [源码 ZIP](./downloads/Luce-Link-0.8.0-rc.1-source.zip) · [SHA-256 校验文件](./downloads/Luce-Link-0.8.0-rc.1-SHA256SUMS.txt)
+**公开下载**　[离线安装包](./downloads/Luce-Link-0.9.0-rc.1-offline.zip) · [源码 ZIP](./downloads/Luce-Link-0.9.0-rc.1-source.zip) · [SHA-256 校验文件](./downloads/Luce-Link-0.9.0-rc.1-SHA256SUMS.txt)
 
 请先校验下载文件，解压到新目录，按 README.md 操作。离线安装需要 Python 3.10 或更高版本，安装后仅执行模拟测试。Windows 安装完成后可双击 setup.cmd 并选择模拟接入。其他平台可运行 `.venv/bin/python -B dot/gateway.py setup --sample`。请在本机打开终端给出的临时地址，勿分享。
+
+试用插件中心可在离线包根目录运行 `.venv/bin/python -B dot/gateway.py panel --sample`，Windows 双击 sample.cmd。打开账号总览，选择模拟账号的“插件中心”，用 dot/sample.link.json 预览添加和启停。
 
 试用适配器管理可在离线包根目录运行 `.venv/bin/python -B dot/gateway.py adapters --sample`，Windows 使用 `.venv\Scripts\python.exe -B dot\gateway.py adapters --sample`。模拟变更退出后清空。
 
