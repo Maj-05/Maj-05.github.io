@@ -11,6 +11,7 @@ from rule_store import JOURNAL
 
 BAD = (ValueError, KeyError, TypeError, RecursionError, OSError)
 REASONS = {
+    "site_health_invalid": ("站点响应异常","无法确认多账号隔离，请核对健康检查字段和站点版本。"),
     "wrong_account": ("账号不匹配","保持停用，核对客户端登录账号与配置。"),
     "qq_offline": ("客户端离线","在受信任的客户端核对在线状态。"),
     "subscription_missing": ("缺少订阅","在原站点确认收件订阅是否有效。"),
@@ -50,6 +51,26 @@ def connection(record):
         return item("连接记录","warn",value,hint)
     except BAD:
         return item("连接记录","warn","格式异常","检查本机状态文件是否完整。")
+
+
+def isolation(record, mode):
+    label = "多账号隔离"
+    if mode == "ids":
+        return item(label, "warn", "仅编号不隔离", "请求不含机器人号。共用站点时同编号可能漏收。")
+    unknown = item(label, "info", "尚未确认", "无有效能力记录。可用 check 核对站点，面板只读运行记录。")
+    if not isinstance(record, dict) or record.get("state") != "ready":
+        return unknown
+    checked, health = record.get("checked"), record.get("health_at")
+    if (type(checked) is not int or type(health) is not int
+            or not 0 <= health <= checked <= int(time.time()) <= health + 90):
+        return unknown
+    flag = record.get("accountReceipts")
+    if flag is False:
+        return item(label, "warn", "未声明支持", "旧站点或未启用补丁。文字回复仅按设备领取，请为各账号独立初始化。")
+    if flag is True:
+        hint = "确认模式按账号领取文字草稿并核对回执。" if mode == "confirm" else "只读模式不领取草稿。"
+        return item(label, "ok", "站点声明支持", hint + "此项不验证实际投递或去重效果。")
+    return unknown
 
 
 def private(path):
@@ -92,6 +113,7 @@ def inspect_account(app,root):
                 raise ValueError()
             if status.get("adapter_revision")!=cfg.get("adapter_revision"):
                 status=None
+        rows.append(isolation(status, cfg["mode"]))
         rows.append(connection(status))
     except BAD:
         rows.append(item("连接记录","warn","读取失败","检查状态文件格式和权限。"))
@@ -114,7 +136,10 @@ def report(app):
                   item("规则文件","ok",str(row["rules"])+" 条规则")]
             if row["paused"]:
                 rows.append(item("收件","info","已暂停"))
-            rows.append(connection(dict(checked=int(time.time())-row["age"],state=row["state"])))
+            checked = int(time.time()) - row["age"]
+            record = dict(checked=checked, health_at=checked, state=row["state"], accountReceipts=True)
+            rows.append(isolation(record, "confirm"))
+            rows.append(connection(record))
             accounts.append(dict(id=row["id"],checks=rows))
     else:
         try:

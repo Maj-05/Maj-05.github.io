@@ -74,6 +74,21 @@ class Site:
         return result
 
 
+def site_capability(site):
+    """Only an authenticated, ready site can advertise scoped text receipts."""
+    try:
+        info = site("health", {})
+    except (ValueError, RecursionError):
+        raise Offline("site_health_invalid") from None
+    if (not isinstance(info, dict) or "error" in info
+            or any(type(info.get(key)) is not bool for key in ("authenticated", "inboxReady"))
+            or type(info.get("accountReceipts", False)) is not bool):
+        raise Offline("site_health_invalid")
+    if not info["authenticated"] or not info["inboxReady"]:
+        raise Offline("subscription_missing")
+    return info.get("accountReceipts", False)
+
+
 class Peer:
     def __init__(self, ws):
         self.ws = ws
@@ -135,11 +150,10 @@ class Relay:
         self.seen = {k: v for k, v in self.seen.items() if v > now}
 
     def ready(self):
+        self.scoped = False
         self.peer.online(self.bot)
-        info = self.site("health", {})
-        self.scoped = info.get("accountReceipts") is True
-        if info.get("authenticated") is not True or info.get("inboxReady") is not True:
-            raise Offline("subscription_missing")
+        self.scoped = site_capability(self.site)
+        self.health_at = int(time.time())
 
     def recall(self, event):
         mid = str(event.get("message_id"))
@@ -241,7 +255,7 @@ def session(cfg, peer, site, db, notify, intake=None):
     runner.ready()
     next_poll = 0
     next_check = time.monotonic()+60
-    notify("ready")
+    notify("ready", "idle", runner.scoped, runner.health_at)
     while True:
         now = time.monotonic()
         if now >= next_check:
@@ -249,7 +263,7 @@ def session(cfg, peer, site, db, notify, intake=None):
             next_check = now + 60
         if now >= next_poll:
             runner.poll()
-            notify("ready", runner.wake)
+            notify("ready", runner.wake, runner.scoped, runner.health_at)
             next_poll = now + 5
         try:
             item = peer.events.popleft() if peer.events else peer.read(1)

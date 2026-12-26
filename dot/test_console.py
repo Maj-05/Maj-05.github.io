@@ -146,6 +146,68 @@ class ConsoleTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.app.dispatch("diagnostics",{"id":"other"})
 
+    def test_site_health_contract(self):
+        from relay import Offline, site_capability
+        base = dict(authenticated=True, inboxReady=True)
+        for fields, expected in [({},False), ({"accountReceipts":False},False),
+                                 ({"accountReceipts":True},True)]:
+            self.assertIs(site_capability(lambda *_: dict(base, **fields)), expected)
+        for bad in [None, [], {}, dict(base, error="private-code"), dict(base, authenticated="false"),
+                    dict(base, inboxReady=1), *(dict(base, accountReceipts=v) for v in [1,"true",None,{}])]:
+            with self.assertRaisesRegex(Offline, "site_health_invalid"):
+                site_capability(lambda *_: bad)
+        with self.assertRaisesRegex(Offline, "subscription_missing"):
+            site_capability(lambda *_: dict(base, inboxReady=False, accountReceipts=True))
+        with self.assertRaisesRegex(Offline, "site_health_invalid"):
+            site_capability(lambda *_: json.loads("not json"))
+
+    def test_check_uses_only_health(self):
+        import gateway
+        self.configure()
+        for fields, label in [({}, "未声明支持"), (dict(accountReceipts=True), "站点声明支持")]:
+            with patch.object(gateway, "HOME", self.home), patch.object(gateway, "connect"), \
+                 patch.object(gateway, "Site") as mock, patch("sys.argv", ["gateway.py","check",CFG["bot"]]), \
+                 patch("sys.stdout", new_callable=io.StringIO) as out:
+                mock.return_value.return_value = dict(authenticated=True, inboxReady=True, **fields)
+                gateway.main()
+                mock.return_value.assert_called_once_with("health", {})
+                self.assertIn(label, out.getvalue())
+                self.assertFalse((self.root/"status.json").exists())
+
+    def test_isolation_diagnostics(self):
+        profile = self.configure()
+        now = int(time.time())
+        fresh = dict(state="ready", checked=now, health_at=now, accountReceipts=True)
+        for record, label in [(fresh,"站点声明支持"), (dict(fresh,accountReceipts=False),"未声明支持"),
+                (dict(state="ready",checked=now),"尚未确认"), (dict(fresh,health_at=now-100),"尚未确认"),
+                (dict(fresh,health_at=now+10),"尚未确认"), (dict(fresh,state="stopped"),"尚未确认"),
+                (dict(fresh,adapter_revision="other"),"尚未确认"), (dict(fresh,accountReceipts="true"),"尚未确认")]:
+            (self.root/"status.json").write_text(json.dumps(record))
+            self.assertEqual(self.diagnose()["accounts"][0]["checks"][-2]["value"],label)
+        (self.root/"status.json").write_text(json.dumps(fresh))
+        (self.root/"profile.json").write_text(json.dumps(dict(profile,mode="ids")))
+        self.assertEqual(self.diagnose()["accounts"][0]["checks"][-2]["value"],"仅编号不隔离")
+
+    def test_session_records_only_validated_capability(self):
+        import gateway
+        profile = self.configure()
+        def stop(_):
+            record = json.loads((self.root/"status.json").read_text())
+            self.assertIs(record["accountReceipts"], True)
+            self.assertLessEqual(record["health_at"],record["checked"])
+            self.assertNotIn("private-code",json.dumps(record))
+            raise KeyboardInterrupt()
+        with patch.object(gateway,"connect") as conn, patch.object(gateway,"Site") as site, \
+             patch("gateway.time.sleep", side_effect=AssertionError("unexpected reconnect")):
+            peer = conn.return_value.__enter__.return_value
+            peer.events = []
+            peer.read.side_effect = stop
+            site.return_value.return_value = dict(authenticated=True,inboxReady=True,
+                                                  accountReceipts=True, extra="private-code")
+            gateway.run(self.root,profile)
+            peer.read.assert_called_once()
+        self.assertNotIn("accountReceipts",json.loads((self.root/"status.json").read_text()))
+
     def test_diagnostic_records(self):
         self.configure()
         for age,state,expected in [(2,"ready","上次正常"),(100,"ready","记录过期"),

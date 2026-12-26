@@ -42,6 +42,8 @@ with subprocess.Popen([sys.executable,"-B",str(root/"dot/gateway.py"),"panel","-
                 expect(page.locator('#healthSummary')).to_contain_text('2 个账号')
                 expect(page.locator('#healthCards')).to_contain_text('上次正常')
                 expect(page.locator('#healthCards')).to_contain_text('记录过期')
+                expect(page.locator('#healthCards')).to_contain_text('站点声明支持')
+                expect(page.locator('#healthCards')).to_contain_text('尚未确认')
                 expect(page.locator('#healthCards')).to_contain_text('演示内存')
                 assert page.evaluate("document.documentElement.scrollWidth")<=width
                 if "--screens" in sys.argv:

@@ -18,7 +18,7 @@ import threading
 import time
 
 from link_rules import intake
-from relay import endpoint, site_origin, Offline, Peer, Site, session, validate, QQ_ID
+from relay import endpoint, site_origin, Offline, Peer, Site, session, validate, QQ_ID, site_capability
 
 HOME = Path.home() / ".luce-link"
 LIMIT = 262144
@@ -208,10 +208,19 @@ def configure(root, args):
     print("已核对账号并保存，尚未开始转发。")
 
 
+def print_isolation(record, mode):
+    from diagnostics import isolation
+    row = isolation(record, mode)
+    print(row["label"], row["value"], row["hint"])
+
+
 def run(root, cfg):
-    def health(state, wake="idle"):
+    def health(state, wake="idle", scoped=None, health_at=None):
         tmp = root / "status.tmp"
-        tmp.write_text(json.dumps(dict(state=state, wake=wake, checked=int(time.time()),adapter_revision=cfg.get("adapter_revision"))))
+        record = dict(state=state, wake=wake, checked=int(time.time()), adapter_revision=cfg.get("adapter_revision"))
+        if state == "ready":
+            record.update(accountReceipts=scoped, health_at=health_at)
+        tmp.write_text(json.dumps(record))
         tmp.replace(root / "status.json")
 
     delay = 2
@@ -256,7 +265,7 @@ def demo():
 def main():
     os.umask(0o077)
     logging.disable(logging.CRITICAL)
-    parser = argparse.ArgumentParser(description="Luce Link 1.0.0-rc.3 · 本机 QQ 接入")
+    parser = argparse.ArgumentParser(description="Luce Link 1.0.0-rc.4 · 本机 QQ 接入")
     parser.add_argument("action", choices=["init","switch","probe","check","run","status","demo","panel","mcp","setup","adapters"])
     parser.add_argument("bot", nargs="?", help="机器人 QQ 号")
     parser.add_argument("--protocol", choices=["ws","sse"], default="ws")
@@ -304,11 +313,13 @@ def main():
             print("暂无运行记录")
             return
         info = json.loads(entry.read_text())
-        if json.loads((root/"profile.json").read_bytes()).get("adapter_revision")!=info.get("adapter_revision"):
+        profile = json.loads((root/"profile.json").read_bytes())
+        if profile.get("adapter_revision")!=info.get("adapter_revision"):
             print("切换后暂无新记录")
             return
         age = int(time.time())-info["checked"]
         print("上次记录", info["state"], info["wake"], age, "秒前", "记录已过期" if age>90 else "")
+        print_isolation(info, profile.get("mode"))
         return
     with exclusive(root):
         if args.action in ("init","switch"):
@@ -320,10 +331,10 @@ def main():
         if args.action == "check":
             with connect(cfg) as peer:
                 peer.online(args.bot)
-                report = Site(cfg)("health", {})
-                if not report.get("authenticated") or not report.get("inboxReady"):
-                    raise Offline("subscription_missing")
+                scoped = site_capability(Site(cfg))
+            now = int(time.time())
             print("账号、连接、站点和订阅正常。未转发消息。")
+            print_isolation(dict(state="ready", checked=now, health_at=now, accountReceipts=scoped), cfg["mode"])
         else:
             run(root, cfg)
 
@@ -332,6 +343,6 @@ if __name__ == "__main__":
     try:
         main()
     except Offline as err:
-        sys.exit(str(err))
+        sys.exit("站点健康响应异常，无法确认多账号隔离。" if str(err) == "site_health_invalid" else str(err))
     except (Exception, KeyboardInterrupt) as err:
         sys.exit("未完成，请检查连接及配置。错误类型 " + type(err).__name__)
