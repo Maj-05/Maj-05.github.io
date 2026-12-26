@@ -118,6 +118,7 @@ class Relay:
         self.device = cfg["device"]
         self.replies = cfg["mode"] == "confirm"
         self.seen = {}
+        self.scoped = False
         self.wake = "idle"
         # Persist only enough metadata to recheck the sender after a process restart.
         with db:
@@ -136,6 +137,7 @@ class Relay:
     def ready(self):
         self.peer.online(self.bot)
         info = self.site("health", {})
+        self.scoped = info.get("accountReceipts") is True
         if info.get("authenticated") is not True or info.get("inboxReady") is not True:
             raise Offline("subscription_missing")
 
@@ -221,14 +223,17 @@ class Relay:
         if not self.replies or not self.db.execute("SELECT 1 FROM routes LIMIT 1").fetchone():
             return
         self.peer.online(self.bot)
-        reply = self.site("v2/take", {"device": self.device}).get("reply")
+        route = {"device": self.device}
+        if self.scoped:
+            route["bot"] = self.bot
+        reply = self.site("v2/take", route).get("reply")
         if not reply or not DRAFT.fullmatch(reply["draft"]):
             return
         state = "failed"
         try:
             state = self.send(reply)
         finally:
-            self.site("v2/ack", dict(device=self.device, draft=reply["draft"], state=state))
+            self.site("v2/ack", dict(route, draft=reply["draft"], state=state))
 
 
 def session(cfg, peer, site, db, notify, intake=None):

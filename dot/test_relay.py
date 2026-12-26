@@ -145,6 +145,51 @@ class Case(unittest.TestCase):
         self.worker.poll()
         self.assertEqual(len(self.peer.sent), 1)
 
+    def test_scoped_restart_unknown_and_replayed_draft(self):
+        reply = self.site.reply.copy()
+        self.worker.receive(self.msg)
+        self.db.close()
+        self.start()
+        def site(path, data):
+            response = self.site(path, data)
+            if path == "health":
+                response["accountReceipts"] = True
+            return response
+        self.worker.site = site
+        self.worker.ready()
+        original = self.peer.call
+        def timeout(action, **args):
+            result = original(action, **args)
+            if action.startswith("send_"):
+                raise TimeoutError()
+            return result
+        self.peer.call = timeout
+        self.worker.poll()
+        self.assertEqual(self.site.calls[-2], ("v2/take", dict(device=CFG["device"], bot="100")))
+        self.assertEqual(self.site.calls[-1], ("v2/ack", dict(device=CFG["device"], bot="100",
+                                                               draft=DRAFT, state="unknown")))
+        self.db.close()
+        self.start()
+        self.worker.site = site
+        self.worker.ready()
+        # A second live route forces polling even after the first route was consumed.
+        with self.db:
+            self.db.execute("INSERT INTO routes VALUES (?,?,?,?,?,?,?,?)",
+                            (REF.replace("00000000", "11111111"), "-42", reply["room"], "200",
+                             self.msg["time"], CFG["device"], "200", self.msg["time"]+3600))
+        self.site.reply = reply
+        self.worker.poll()
+        self.assertEqual(len(self.peer.sent), 1)
+        self.assertEqual(self.db.execute("SELECT mid FROM routes").fetchall(), [("-42",)])
+
+    def test_old_site_and_foreign_recall(self):
+        self.worker.ready()
+        self.worker.receive(self.msg)
+        self.worker.receive(dict(self.msg, self_id=101, post_type="notice", notice_type="friend_recall"))
+        self.worker.poll()
+        self.assertEqual(self.site.calls[-2], ("v2/take", {"device": CFG["device"]}))
+        self.assertEqual(self.site.calls[-1], ("v2/ack", dict(device=CFG["device"], draft=DRAFT, state="sent")))
+
     def test_invalid_and_disconnected(self):
         for values in [dict(owner="100"), dict(groups=["-1"]), dict(mode="auto"), dict(token="short")]:
             with self.assertRaises(ValueError):

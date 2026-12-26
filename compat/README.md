@@ -16,6 +16,21 @@ python3 compat/apply.py "SITE"
 python3 compat/apply.py "SITE" --write
 ```
 
-脚本核对原 SQL 和校验入口，遇到不匹配或重复应用会退出。检查 worker/index.js 的差异，确认 handleChat 在调用前已校验 room 和纯数字或负数编号。进入站点目录，创建 dist/server 目录，执行 `node scripts/bundle.mjs` 和 `node --test tests/*.test.mjs`。在隔离环境模拟两个账号先后提交同一个编号，再由首个账号重试，预期依次返回 202、202、409。
+脚本核对原 SQL 和校验入口，遇到不匹配或重复应用会退出。检查 worker/index.js 和 worker/features.js 的差异，确认 handleChat 在调用前已校验 room 和纯数字或负数编号。进入站点目录，创建 dist/server 目录，执行 `node scripts/bundle.mjs` 和 `node --test tests/*.test.mjs`。在隔离环境模拟两个账号先后提交同一个编号，再由首个账号重试，预期依次返回 202、202、409。
 
 切换时避免新旧 worker 同时写入。回退时旧版无法识别带账号的键，可能重复唤醒。需要回退时先暂停入口，等最后一次写入超过一小时再恢复原版本。无需改表或清空记录。
+
+## rc.3 文字回复的账号校验
+
+原版或应用过 rc.2 的源码均可直接运行上述脚本。请在独立副本中操作，两份文件一起构建和发布。若中途写入失败，丢弃副本重来。无需迁移数据。旧去重键、ref、draft、room 和设备标识原样读取。
+
+先更新站点，再重启新网关。站点 health 返回 accountReceipts 为 true 后，confirm 模式会在 v2/take 和 v2/ack 中传入已有 room 内的机器人号。站点按设备和机器人号同时匹配。撤回仍核对设备、房间、ref 和消息编号。此校验用于防止误路由，不能替代独立设备和凭据。旧网关识别不了账号范围，遇到同设备同时有多个账号的有效收件时，补丁会暂停该设备的旧式文字领取和回执。旧站点仍按设备领取。始终为各账号独立初始化设备，不要复制配置。图片和富消息不在本次补丁范围内。
+
+在隔离测试副本中，将 lifecycle.mjs 复制到 tests 目录，在 tests/features.test.mjs 末尾加上下面两行，再运行站点测试。使用已有的内存数据库与模拟请求，不连接生产服务。
+
+```js
+import {lifecycle} from './lifecycle.mjs';
+lifecycle(setup);
+```
+
+退回 rc.2 时暂停入口并停止新网关，恢复配套的两个站点源文件，重新打包并按账号检查设备标识后再恢复。若退回未分账号去重的版本，遵守上面的一小时等待要求。已领取未回执或送达未知的草稿不要重置为 queued，也不要用旧数据库覆盖当前状态。先人工核对送达情况。

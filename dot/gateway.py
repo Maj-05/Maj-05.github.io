@@ -256,7 +256,7 @@ def demo():
 def main():
     os.umask(0o077)
     logging.disable(logging.CRITICAL)
-    parser = argparse.ArgumentParser(description="Luce Link 1.0.0-rc.2 · 本机 QQ 接入")
+    parser = argparse.ArgumentParser(description="Luce Link 1.0.0-rc.3 · 本机 QQ 接入")
     parser.add_argument("action", choices=["init","switch","probe","check","run","status","demo","panel","mcp","setup","adapters"])
     parser.add_argument("bot", nargs="?", help="机器人 QQ 号")
     parser.add_argument("--protocol", choices=["ws","sse"], default="ws")
