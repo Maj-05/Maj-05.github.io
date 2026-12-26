@@ -300,3 +300,19 @@ html[data-motion=off] *,html[data-motion=off] *::before,html[data-motion=off] *:
 .luce-notes li,.luce-notes p{font-size:.9rem;line-height:1.7}
 .luce-notes b{display:block;margin-bottom:3px}
 .luce-notes .hero-actions{margin-top:16px}
+
+/* Luce QQ · offline routing preview */
+.qq-demo { border-block:1px solid var(--line); padding:22px 0; margin-bottom:24px; line-height:1.65 }
+.qq-demo .qq-heading,.qq-path { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap }
+.qq-demo h2 { font-size:1.15rem; margin:0 }
+.qq-demo small { border:1px solid var(--accent); padding:2px 9px; font: .78rem var(--mono) }
+.qq-options { display:grid; grid-template-columns:1.4fr 1fr 1fr; gap:12px; margin:18px 0 }
+.qq-options label { font-size:.85rem; min-width:0 }
+.qq-options select { display:block; width:100%; margin-top:5px; padding:10px 6px; color:var(--ink); background:var(--panel); border:1px solid var(--line); font:inherit }
+.qq-path { font: .85rem var(--mono); margin:16px 0; flex-wrap:nowrap }
+.qq-path span { flex:1; text-align:center; padding:10px 0; border:1px dashed var(--line) }
+.qq-path .reached { color:var(--panel); background:var(--ink); border:1px solid var(--ink) }
+.qq-demo p { margin:10px 0; font-size:.93rem }
+.qq-demo .qq-note { font-size:.8rem; margin-bottom:16px }
+.qq-demo summary { cursor:pointer; font-size:.9rem; font-weight:bold }
+@media(max-width:580px){.qq-options{ grid-template-columns:1fr 1fr }.qq-options label:first-child{ grid-column:1/-1 }}

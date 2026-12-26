@@ -47,3 +47,33 @@ if (i >= 0 && projects[i].slug === 'luce-desktop') {
       <a class="ghost-button" href="https://github.com/Maj-05/luce-desktop-public/releases/tag/v0.6.0">稳定版 0.6.0 ↗</a></div>
     </section>`)
 }
+
+if (i >= 0 && projects[i].slug === 'luce-qq') {
+  document.querySelector('#detail-link').textContent = '接入指南与示例 ↗'
+  const demo = document.createElement('section')
+  demo.className = 'qq-demo'
+  demo.setAttribute('aria-labelledby', 'qq-demo-title')
+  demo.innerHTML = `
+    <div class="qq-heading"><h2 id="qq-demo-title">这条消息会送到哪里？</h2><small>离线模拟</small></div>
+    <div class="qq-options">
+      <label>消息来源<select id="qq-source"><option>主人私聊</option><option>授权群内 @ 机器人</option><option>群内普通发言</option><option>陌生人私聊</option></select></label>
+      <label>云电脑<select id="qq-host"><option>运行中</option><option>已休眠</option></select></label>
+      <label>桥接模式<select id="qq-mode"><option>仅编号</option><option>只读</option><option>确认回复</option></select></label>
+    </div>
+    <div class="qq-path" aria-hidden="true"><span>QQ</span> → <span>云电脑</span> → <span>Dot</span></div>
+    <p role="status"></p>
+    <p class="qq-note">仅使用虚构消息。模拟时假设 QQ 已登录、订阅有效。未连接真实账号，也不会发送消息。</p>
+    <details><summary>2.4.1 验证了哪些功能？</summary>
+    <p>已在断网容器中启动 NapCat 4.18.42 管理页，并用合成消息验证重启后领取和防重复发送。真实登录与送达尚未实测。语音试听和表情原图库仍在 Windows 端。</p></details>`
+  document.querySelector('.detail-actions').before(demo)
+  const [source, host, mode] = demo.querySelectorAll('select')
+  function draw() {
+    const steps = host.selectedIndex ? 1 : source.selectedIndex > 1 ? 2 : 3
+    demo.querySelectorAll('.qq-path span').forEach((el, n) => el.classList.toggle('reached', n < steps))
+    demo.querySelector('[role=status]').textContent = steps === 1 ? '云电脑休眠，消息入口已停止。这条消息无法经由桥接唤醒 Dot。'
+      : steps === 2 ? (source.selectedIndex === 2 ? '群内没有 @ 机器人，不转交给 Dot。' : '私聊发件人不是主人，不转交给 Dot。')
+      : ['只转交消息编号和时间。Dot 看不到正文，也不能回复。','Dot 可读取筛选后的正文。只读模式关闭了回复通道。','Dot 可根据正文起草回复。你确认草稿后，桥会再次核对原消息和会话，再尝试发送一次。'][mode.selectedIndex]
+  }
+  demo.addEventListener('change', draw)
+  draw()
+}
