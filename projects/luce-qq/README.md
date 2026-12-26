@@ -8,6 +8,10 @@
 
 [在 GitHub 浏览本版源码](https://github.com/Maj-05/Maj-05.github.io/tree/luce-link) · [站点补丁说明](https://github.com/Maj-05/Maj-05.github.io/tree/luce-link/compat)
 
+**维护者验收**　[跨组件验收包](./downloads/Luce-Link-1.0.0-rc.4-acceptance.zip) · [验收包 SHA-256](./downloads/Luce-Link-1.0.0-rc.4-acceptance-SHA256SUMS.txt) · [运行方法和发布清单](https://github.com/Maj-05/Maj-05.github.io/tree/luce-link/acceptance)
+
+Linux 合成测试已让 Python 网关与打包后的站点 Worker 通过本地管道通信，覆盖同号消息、确认、撤回和双进程重启。送达未知的草稿未自动重发。复现需要另备可信原版站点源码。普通用户无需更换安装包。
+
 **本版更新**　连接诊断和 status 根据最近 90 秒内的健康检查，提示站点是否声明支持按账号领取文字草稿与核对回执。check 可即时核对。旧站点或 rc.2 未声明支持，过期记录显示“尚未确认”。仅编号模式仍可能漏收。配套站点补丁未部署，客户端升级不会改变后端。
 
 **校验下载**　将对应版本的校验文件与 ZIP 放在同一目录。在 PowerShell 中执行 `Get-FileHash .\Luce-Link-1.0.0-rc.4-offline.zip -Algorithm SHA256`，逐位比对校验文件中同名文件的摘要。校验源码包时把 offline 改为 source。摘要不一致时请勿运行。
