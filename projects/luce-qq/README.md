@@ -2,13 +2,15 @@
 
 这里公开提供 Luce Link 候选源码、离线安装包和不联网的合成消息演示。下载文件不含个人配置、密钥或登录态。演示不会连接 QQ、Codex 或模型 API，也不会发送消息。
 
-## Luce Link 1.0.0-rc.2 发布候选
+## Luce Link 1.0.0-rc.3 发布候选
 
-**公开下载**　[离线安装包](./downloads/Luce-Link-1.0.0-rc.2-offline.zip) · [源码 ZIP](./downloads/Luce-Link-1.0.0-rc.2-source.zip) · [SHA-256 校验文件](./downloads/Luce-Link-1.0.0-rc.2-SHA256SUMS.txt)
+**公开下载**　[离线安装包](./downloads/Luce-Link-1.0.0-rc.3-offline.zip) · [源码 ZIP](./downloads/Luce-Link-1.0.0-rc.3-source.zip) · [SHA-256 校验文件](./downloads/Luce-Link-1.0.0-rc.3-SHA256SUMS.txt)
 
 [在 GitHub 浏览本版源码](https://github.com/Maj-05/Maj-05.github.io/tree/luce-link) · [站点补丁说明](https://github.com/Maj-05/Maj-05.github.io/tree/luce-link/compat)
 
-**本版更新**　站点维护者可用包内 compat 补丁为 v2 收件按机器人账号去重。隔离测试已验证不同账号同一编号分别接收，同一账号重试只接收一次。补丁尚未部署，仅升级网关不会生效。仅编号模式和旧站点仍可能漏收。
+**本版更新**　新网关配合 compat 站点补丁，按设备和机器人账号领取文字草稿、核对回执。合成测试覆盖同编号跨账号撤回、并发领取、重启和未知送达不重发。补丁未部署。旧站点仍按设备领取，仅编号模式仍可能漏收，请为各账号分别初始化。
+
+**校验下载**　将对应版本的校验文件与 ZIP 放在同一目录。在 PowerShell 中执行 `Get-FileHash .\Luce-Link-1.0.0-rc.3-offline.zip -Algorithm SHA256`，逐位比对校验文件中同名文件的摘要。校验源码包时把 offline 改为 source。摘要不一致时请勿运行。
 
 **升级前请备份**　先在新目录完成离线安装和模拟演练。切换前退出旧版 Luce Link，完整备份用户主目录下的 .luce-link 到私人位置，勿上传。首次读取账号规则或插件时会检查数据库并按需补齐旧表。要退回旧程序，请按包内 README.md 还原整份备份，不要混合新旧文件。
 
