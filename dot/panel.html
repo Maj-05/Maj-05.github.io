@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Luce Link · 接入控制台</title><link rel="stylesheet" href="/panel.css"><script defer src="/reference.js"></script><script defer src="/media.js"></script><script defer src="/panel.js"></script><script defer src="/gif-maker.js"></script></head>
+<title>Luce Link · 接入控制台</title><link rel="stylesheet" href="/panel.css"><script defer src="/reference.js"></script><script defer src="/media.js"></script><script defer src="/follow.js"></script><script defer src="/panel.js"></script><script defer src="/gif-maker.js"></script></head>
 <body>
 <header><div class="wrap bar"><b><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#146558"/><path d="M17 9h4a5 5 0 0 1 0 10h-3m-3 4h-4a5 5 0 0 1 0-10h3m-3 3h10" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>Luce Link</b><span id="source">本机控制台</span></div></header>
 <main class="wrap">
@@ -57,7 +57,32 @@
 <label>模拟入箱模式<select id="traceMode"><option value="ids">仅编号</option><option value="read">只读正文</option></select></label>
 <label>示例文字<textarea id="text" rows="3" maxlength="2000">帮我查一下 DEMO-7788 的进度</textarea></label>
 <button class="primary" id="test">运行模拟</button><output id="result" aria-live="polite"></output>
-<p class="hint">只预览合成消息的授权、规则和入箱范围，不执行去重、投递或回复。block 拦截整条消息，mask 替换匹配文字。规则使用字面匹配，先判断是否拦截。导出只包含规则，可能含自定义匹配词，请妥善保管。</p></article></div></section>
+<p class="hint">只预览合成消息的授权、规则和入箱范围，不执行去重、投递或回复。block 拦截整条消息，mask 替换匹配文字。规则使用字面匹配，先判断是否拦截。导出只包含规则，可能含自定义匹配词，请妥善保管。</p></article></div>
+<article id="followLab" hidden>
+<h2>群聊续聊模拟 <span class="badge">仅合成事件</span></h2>
+<p>选择虚构身份，模拟一次群内 @，或在句首写“小露，”再提问。之后同一账号、群和发言人可以直接续聊。只使用上方规则草稿，不读取聊天、不入箱、不发送。</p>
+<div class="followFields">
+<label>模拟账号<select id="followBot"><option>demo-01</option><option>demo-02</option></select></label>
+<label>模拟群<select id="followGroup"><option>配色组</option><option>录音组</option></select></label>
+<label>发言人<select id="followActor"><option>小禾</option><option>小满</option></select></label>
+</div>
+<details><summary>调整窗口 · 修改参数会清空所有模拟会话</summary>
+<div class="followFields">
+<label>有效秒数（1–300）<input id="followSeconds" type="number" min="1" max="300" value="300" required></label>
+<label>最多读入（1–10 条）<input id="followLimit" type="number" min="1" max="10" value="10" required></label>
+<label>最多回复（1–5 轮）<input id="followRounds" type="number" min="1" max="5" value="5" required></label>
+</div>
+<label>点名用的昵称<input id="followName" maxlength="16" value="小露" required></label>
+</details>
+<label>模拟群消息<textarea id="followText" maxlength="500" rows="2">小露，帮我看看 DEMO-7788 的进度</textarea></label>
+<div class="tools"><button id="followMention">模拟 @ 并读入</button><button class="primary" id="followReceive">读入普通消息</button><button id="followConfirm" disabled>模拟确认回复一轮</button></div>
+<p id="followInfo" role="status"></p>
+<strong id="followBudget"></strong>
+<ol id="followHistory"></ol>
+<div class="tools"><button id="followTick">全部快进 60 秒</button><button id="followReset">清空模拟会话</button></div>
+<p class="hint">触发消息计入条数。重复点名不续期。多条未回复消息可合并确认一轮，达到任一上限后不再读入。到期、重载页面或修改规则即清空，私聊仍用上方单条模拟。</p>
+</article>
+</section>
 <section id="media" hidden><h1>媒体预览</h1><p>GIF、APNG、PNG、JPEG、WAV、MP3 和 Ogg（Opus / Vorbis）单个文件最多 8 MiB。仅在浏览器本地处理，不上传、不发送。这里不解析投稿 ZIP，也不校验 QQ Creator 的限额。</p>
 <article id="viewer"><span class="badge">本地预览 · 未发送到 QQ</span><label>选择本机文件<input type="file" id="file" accept="image/gif,.gif,image/apng,.apng,image/png,image/jpeg,audio/wav,.wav,audio/mpeg,.mp3,audio/ogg,.ogg,.opus"></label>
 <details id="quoteSamples" hidden>
@@ -84,4 +109,4 @@
 <p id="gifStatus" role="status">等待添加图片 · 未发送到 QQ</p>
 <div id="gifResult"></div>
 </article></section>
-<footer>Luce Link &nbsp; / &nbsp; 1.0.0-rc.10</footer></main></body></html>
+<footer>Luce Link &nbsp; / &nbsp; 1.0.0-rc.11</footer></main></body></html>

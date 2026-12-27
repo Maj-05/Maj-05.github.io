@@ -94,3 +94,11 @@ h1{font-size:30px;line-height:1.3;margin:0}h2{font-size:18px;margin:0}p,small,fo
 #quoteSource{margin:12px 0;border-left:4px solid #146558;padding:12px;background:#f1f7f4}
 #quotePlaying{overflow-wrap:anywhere;color:#115947;font-weight:600}
 #quotePlaying:empty{display:none}
+#followLab{margin-top:18px}
+#followLab[hidden]{display:none}
+#followLab summary{cursor:pointer;color:#115947}
+#followLab .followFields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:10px}
+#followBudget{font-size:16px;color:#115947}
+#followHistory{overflow-wrap:anywhere;padding-left:24px}
+#followLab .tools{flex-wrap:wrap}
+#followLab button:disabled{cursor:not-allowed}

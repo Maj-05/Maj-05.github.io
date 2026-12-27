@@ -1,6 +1,6 @@
-# 1.0.0-rc.10 验证记录
+# 1.0.0-rc.11 验证记录
 
-跨组件验收另见 [验收包说明](acceptance/README.md)。rc.10 新增连接故障分类与本地脱敏报告。
+跨组件验收另见 [验收包说明](acceptance/README.md)。rc.11 新增仅限样例的群聊续聊模拟，未改变真实入箱与确认条件。
 
 rc.9 定向验证通过 tests/reference_release.py、tests/reference_panel.py 和 tests/media_panel.py。独立测试保留旧重播回调并在切换账号后调用，rc.8 再次显示旧图，rc.9 在普通和减少动态效果两种模式下都保持空白，旧节点宽度归零。
 
@@ -8,6 +8,7 @@ rc.9 定向验证通过 tests/reference_release.py、tests/reference_panel.py �
 
 | 验证 | 结果 |
 | --- | --- |
+| 续聊模拟 | python3 -B tests/follow_panel.py 在 390 和 1366 宽度使用两个独立样例面板进程、可控时钟和虚构身份。检查点名、@、重复触发、拦截与遮盖、账号/群/发言人隔离、延迟返回、299/300 秒边界、条数和确认上限、配置、私聊、页面重开和进程重启。 |
 | 合成引用 | python3 -B tests/reference_panel.py 在 390 和 1366 宽度核对两个样例账号同号不同来源、动图和 WAV、六种拒绝情形、切换账号时取消异步读取并停止播放、无额外请求。模拟非样例账号响应时入口隐藏。 |
 | 本机语音 | python3 -B tests/voice_panel.py 使用本机 FFmpeg、Playwright 和 Chromium，在 390 和 1366 宽度验证合成 WAV、MP3、Ogg Opus/Vorbis 的字节数、时长、无自动播放、停止与清空、截断和超限拒绝、引用占位与备注、零网络请求。FFmpeg 仅用于生成测试素材。 |
 | GIF 制作 | python3 -B tests/gif_maker.py 使用 Chromium、Playwright 和 Pillow。在 390 和 1366 宽度导出合成 PNG/JPEG 素材并独立解码，核对逐帧时长、顺序、循环、透明填白、缩放、256 色逐像素一致、24 帧、超限和动画输入拒绝。制作和导出无网络请求。Pillow 只用于验收。 |

@@ -67,6 +67,7 @@ async function diagnose(){
   }
 }
 el('recheck').onclick=diagnose
+const follow=followLab(el,text=>api('simulate',{scene:'group',rules:JSON.parse(el('json').value),text}))
 let seq=0
 async function refresh(path='accounts', data={}) {
   const id=++seq
@@ -77,6 +78,7 @@ async function refresh(path='accounts', data={}) {
     el('source').textContent=r.sample?'演示模式 · 虚构账号':'本机模式 · 仅回环'
     const box=el('account')
     const ids=r.accounts.map(a=>a.id)
+    follow.enable(r.sample===true)
     syncReferenceSamples(r.sample,ids)
     if(JSON.stringify(ids)!==box.dataset.ids){
       const selected=box.value
@@ -116,6 +118,7 @@ async function refresh(path='accounts', data={}) {
     }
   } catch {
     if(id!==seq)return
+    follow.enable(false)
     syncReferenceSamples(false,[])
     el('error').textContent='操作未确认。请使用终端中的完整临时地址重新打开面板，核对状态。'
     el('error').hidden=false
@@ -199,6 +202,7 @@ function renderPlugins(rules){
   }
 }
 function invalidate(){
+  follow.reset()
   ++traceId
   ++epoch
   el('plugins').replaceChildren()
