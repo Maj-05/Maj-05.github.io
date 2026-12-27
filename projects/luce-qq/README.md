@@ -2,13 +2,17 @@
 
 这里公开提供 Luce Link 候选源码、离线安装包和不联网的合成消息演示。下载文件不含个人配置、密钥或登录态。演示不会连接 QQ、Codex 或模型 API，也不会发送消息。
 
-## Luce Link 1.0.0-rc.12 发布候选
+## Luce Link 1.0.0-rc.13 发布候选
 
-**公开下载**　[离线安装包](./downloads/Luce-Link-1.0.0-rc.12-offline.zip) · [源码 ZIP](./downloads/Luce-Link-1.0.0-rc.12-source.zip) · [SHA-256 校验文件](./downloads/Luce-Link-1.0.0-rc.12-SHA256SUMS.txt)
+**公开下载**　[离线安装包](./downloads/Luce-Link-1.0.0-rc.13-offline.zip) · [源码 ZIP](./downloads/Luce-Link-1.0.0-rc.13-source.zip) · [SHA-256 校验文件](./downloads/Luce-Link-1.0.0-rc.13-SHA256SUMS.txt)
 
 [在 GitHub 浏览本版源码](https://github.com/Maj-05/Maj-05.github.io/tree/luce-link) · [站点补丁说明](https://github.com/Maj-05/Maj-05.github.io/tree/luce-link/compat)
 
-**自制表情库**　运行 `python3 -B dot/gateway.py panel --sample`，进入“规则实验室 → 自制表情库”。选择虚构账号和类别，导入本机合成 PNG、JPEG 或 GIF，再点“抽选候选”。每个账号最多 20 张，每张最多 2 MiB，仅保留当前页面中的静态缩略图。刷新即清空。
+**自制表情库**　运行 `python3 -B dot/gateway.py panel --sample`，进入“规则实验室 → 自制表情库”。选择虚构账号和类别，导入本机合成 PNG、JPEG 或 GIF，再点“抽选候选”。每个账号最多 20 张，每张最多 2 MiB，默认仅本页预览。
+
+**保存与删除**　点击“确认均为合成素材并保存”，浏览器 localStorage 只记录当前模拟账号的类别和最长边 120 像素的静态缩略图。请勿导入真实聊天素材。同一浏览器配置、同一端口重启可恢复，默认样例端口为 47631。指定其他固定端口请每次沿用，例如 `--port 47632`。隐私窗口或清理站点数据可能使副本丢失。刷新后可进入规则实验室使用离线表情库，其他面板操作需重新打开终端给出的完整地址。
+
+抽选后可删除该张素材，也可以清空当前账号。不会删除导入前的原文件。存储额度不足时旧副本保留，格式损坏时先清空对应账号再导入。未保存素材、原文件名和确认状态不会随重启恢复。
 
 默认每次有 20% 概率显示一张同类候选。概率设为 1 可直接试选，设为 0 仅显示文字。种子留空随机，固定种子可按相同导入顺序复现结果。空库、无同类或未抽中时保留示例文字。点击“模拟确认添加”仅更新本页状态，不上传、不入发送队列。
 
@@ -38,7 +42,7 @@ Linux 合成测试已让 Python 网关与打包后的站点 Worker 通过本地�
 
 **连接诊断**　连接诊断和 status 根据最近 90 秒内的健康检查，提示站点是否声明支持按账号领取文字草稿与核对回执。check 可即时核对。旧站点或 rc.2 未声明支持，过期记录显示“尚未确认”。仅编号模式仍可能漏收。配套站点补丁未部署，客户端升级不会改变后端。
 
-**校验下载**　将对应版本的校验文件与 ZIP 放在同一目录。在 PowerShell 中执行 `Get-FileHash .\Luce-Link-1.0.0-rc.12-offline.zip -Algorithm SHA256`，逐位比对校验文件中同名文件的摘要。校验源码包时把 offline 改为 source。摘要不一致时请勿运行。
+**校验下载**　将对应版本的校验文件与 ZIP 放在同一目录。在 PowerShell 中执行 `Get-FileHash .\Luce-Link-1.0.0-rc.13-offline.zip -Algorithm SHA256`，逐位比对校验文件中同名文件的摘要。校验源码包时把 offline 改为 source。摘要不一致时请勿运行。
 
 **升级前请备份**　先在新目录完成离线安装和模拟演练。切换前退出旧版 Luce Link，完整备份用户主目录下的 .luce-link 到私人位置，勿上传。首次读取账号规则或插件时会检查数据库并按需补齐旧表。要退回旧程序，请按包内 README.md 还原整份备份，不要混合新旧文件。
 
