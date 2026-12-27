@@ -2,11 +2,13 @@
 
 这里公开提供 Luce Link 候选源码、离线安装包和不联网的合成消息演示。下载文件不含个人配置、密钥或登录态。演示不会连接 QQ、Codex 或模型 API，也不会发送消息。
 
-## Luce Link 1.0.0-rc.15 发布候选
+## Luce Link 1.0.0-rc.16 发布候选
 
-**公开下载**　[离线安装包](./downloads/Luce-Link-1.0.0-rc.15-offline.zip) · [源码 ZIP](./downloads/Luce-Link-1.0.0-rc.15-source.zip) · [SHA-256 校验文件](./downloads/Luce-Link-1.0.0-rc.15-SHA256SUMS.txt)
+**公开下载**　[离线安装包](./downloads/Luce-Link-1.0.0-rc.16-offline.zip) · [源码 ZIP](./downloads/Luce-Link-1.0.0-rc.16-source.zip) · [SHA-256 校验文件](./downloads/Luce-Link-1.0.0-rc.16-SHA256SUMS.txt)
 
 [在 GitHub 浏览本版源码](https://github.com/Maj-05/Maj-05.github.io/tree/luce-link) · [站点补丁说明](https://github.com/Maj-05/Maj-05.github.io/tree/luce-link/compat)
+
+**样例面板重启**　首次升级请在新标签页打开终端给出的完整地址。以后在同一标签页打开新启动地址，面板会重新加载并使用新会话。重启前请先保存本机表情素材。
 
 **自制表情库**　运行 `python3 -B dot/gateway.py panel --sample`，进入“规则实验室 → 自制表情库”。选择虚构账号和类别，导入本机合成 PNG、JPEG 或 GIF，再点“抽选候选”。每个账号最多 24 张，PNG 和 JPEG 每张最多 2 MiB，默认仅本页预览。
 
@@ -46,7 +48,7 @@ Linux 合成测试已让 Python 网关与打包后的站点 Worker 通过本地�
 
 **连接诊断**　连接诊断和 status 根据最近 90 秒内的健康检查，提示站点是否声明支持按账号领取文字草稿与核对回执。check 可即时核对。旧站点或 rc.2 未声明支持，过期记录显示“尚未确认”。仅编号模式仍可能漏收。配套站点补丁未部署，客户端升级不会改变后端。
 
-**校验下载**　将对应版本的校验文件与 ZIP 放在同一目录。在 PowerShell 中执行 `Get-FileHash .\Luce-Link-1.0.0-rc.15-offline.zip -Algorithm SHA256`，逐位比对校验文件中同名文件的摘要。校验源码包时把 offline 改为 source。摘要不一致时请勿运行。
+**校验下载**　将对应版本的校验文件与 ZIP 放在同一目录。在 PowerShell 中执行 `Get-FileHash .\Luce-Link-1.0.0-rc.16-offline.zip -Algorithm SHA256`，逐位比对校验文件中同名文件的摘要。校验源码包时把 offline 改为 source。摘要不一致时请勿运行。
 
 **升级前请备份**　先在新目录完成离线安装和模拟演练。切换前退出旧版 Luce Link，完整备份用户主目录下的 .luce-link 到私人位置，勿上传。首次读取账号规则或插件时会检查数据库并按需补齐旧表。要退回旧程序，请按包内 README.md 还原整份备份，不要混合新旧文件。
 
