@@ -67,6 +67,7 @@ async function diagnose(){
   }
 }
 el('recheck').onclick=diagnose
+const stickers=stickerLab(el)
 const follow=followLab(el,text=>api('simulate',{scene:'group',rules:JSON.parse(el('json').value),text}))
 let seq=0
 async function refresh(path='accounts', data={}) {
@@ -79,6 +80,7 @@ async function refresh(path='accounts', data={}) {
     const box=el('account')
     const ids=r.accounts.map(a=>a.id)
     follow.enable(r.sample===true)
+    stickers.enable(r.sample===true)
     syncReferenceSamples(r.sample,ids)
     if(JSON.stringify(ids)!==box.dataset.ids){
       const selected=box.value
@@ -119,6 +121,7 @@ async function refresh(path='accounts', data={}) {
   } catch {
     if(id!==seq)return
     follow.enable(false)
+    stickers.enable(false)
     syncReferenceSamples(false,[])
     el('error').textContent='操作未确认。请使用终端中的完整临时地址重新打开面板，核对状态。'
     el('error').hidden=false

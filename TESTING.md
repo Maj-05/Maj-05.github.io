@@ -1,4 +1,4 @@
-# 1.0.0-rc.11 验证记录
+# 1.0.0-rc.12 验证记录
 
 跨组件验收另见 [验收包说明](acceptance/README.md)。rc.11 新增仅限样例的群聊续聊模拟，未改变真实入箱与确认条件。
 
@@ -8,6 +8,7 @@ rc.9 定向验证通过 tests/reference_release.py、tests/reference_panel.py �
 
 | 验证 | 结果 |
 | --- | --- |
+| 自制表情库 | python3 -B tests/stickers_panel.py 使用合成 PNG 在 390 和 1366 宽度验证概率、种子、账号隔离、手动确认及无请求降级。 |
 | 续聊模拟 | python3 -B tests/follow_panel.py 在 390 和 1366 宽度使用两个独立样例面板进程、可控时钟和虚构身份。检查点名、@、重复触发、拦截与遮盖、账号/群/发言人隔离、延迟返回、299/300 秒边界、条数和确认上限、配置、私聊、页面重开和进程重启。 |
 | 合成引用 | python3 -B tests/reference_panel.py 在 390 和 1366 宽度核对两个样例账号同号不同来源、动图和 WAV、六种拒绝情形、切换账号时取消异步读取并停止播放、无额外请求。模拟非样例账号响应时入口隐藏。 |
 | 本机语音 | python3 -B tests/voice_panel.py 使用本机 FFmpeg、Playwright 和 Chromium，在 390 和 1366 宽度验证合成 WAV、MP3、Ogg Opus/Vorbis 的字节数、时长、无自动播放、停止与清空、截断和超限拒绝、引用占位与备注、零网络请求。FFmpeg 仅用于生成测试素材。 |
