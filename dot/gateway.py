@@ -299,7 +299,7 @@ def demo():
 def main():
     os.umask(0o077)
     logging.disable(logging.CRITICAL)
-    parser = argparse.ArgumentParser(description="Luce Link 1.0.0-rc.12 · 本机 QQ 接入")
+    parser = argparse.ArgumentParser(description="Luce Link 1.0.0-rc.13 · 本机 QQ 接入")
     parser.add_argument("action", choices=["init","switch","probe","check","run","status","demo","panel","mcp","setup","adapters"])
     parser.add_argument("bot", nargs="?", help="机器人 QQ 号")
     parser.add_argument("--protocol", choices=["ws","sse"], default="ws")
@@ -318,6 +318,12 @@ def main():
         app = Console(HOME, args.sample)
         if args.action == "mcp":
             return stdio(app)
+        # Browser storage is scoped to the origin, including the port.
+        if args.sample and args.port is None:
+            try:
+                return serve(app, 47631)
+            except OSError as exc:
+                parser.error(f"样例端口 47631 不可用，请关闭已有面板或指定固定 --port（素材按端口隔离） {exc}")
         return serve(app, args.port or 0)
     if args.sample:
         parser.error("--sample 仅用于 adapters、setup、panel 和 mcp")

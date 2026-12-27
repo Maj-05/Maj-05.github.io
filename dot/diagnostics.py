@@ -113,7 +113,7 @@ def safe_download(sample,accounts):
                                            or reason(code)):
             code="unavailable"
         states.add((status,code))
-    return dict(version="1.0.0-rc.12",generated_utc=datetime.now(timezone.utc).isoformat(timespec="seconds"),
+    return dict(version="1.0.0-rc.13",generated_utc=datetime.now(timezone.utc).isoformat(timespec="seconds"),
                 mode="sample" if sample else "local",
                 connections=[dict(status=status,code=code) for status,code in sorted(states)])
 

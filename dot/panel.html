@@ -84,11 +84,14 @@
 </article>
 <article id="stickers" hidden>
 <h2>自制表情库 · 离线模拟</h2>
-<p>按类别导入本机合成图片，再为示例文字抽选表情。仅预览静态首帧，确认只更改本页演示。刷新清空，不上传、不发送。</p>
-<label>模拟账号<select id="stBot"><option>demo-01</option><option>demo-02</option></select></label>
+<p>按类别导入本机合成图片，再为示例文字抽选表情。仅预览静态首帧，确认只更改本页演示。未保存的导入刷新后清空，不上传、不发送。</p>
+<label>模拟账号<select id="stBot" autocomplete="off"><option>demo-01</option><option>demo-02</option></select></label>
 <label>导入及抽选类别<select id="stKind"><option>开心</option><option>收到</option><option>鼓励</option><option>疑问</option></select></label>
 <label>导入当前类别（PNG、JPEG、GIF，每张 ≤ 2 MiB，每账号最多 20 张）<input id="stFiles" type="file" multiple accept="image/png,image/jpeg,image/gif"></label>
 <p id="stCount"></p>
+<p>仅保存自行生成的合成素材。当前模拟账号的类别与缩略图保存在此浏览器，重启请使用相同端口。清空会同时删除本机副本。</p>
+<div class="tools"><button id="stSave">确认均为合成素材并保存</button><button id="stRemove" disabled>删除候选素材</button></div>
+<p id="stStorage" role="status"></p>
 <label>候选概率（0–1）<input id="stChance" type="number" value="0.2" min="0" max="1" step="any" required></label>
 <label>复现种子（0–999999，留空随机）<input id="stSeed" type="number" min="0" max="999999" placeholder="随机"></label>
 <p>示例回复 · 好的，我来看看。</p>
@@ -122,4 +125,4 @@
 <p id="gifStatus" role="status">等待添加图片 · 未发送到 QQ</p>
 <div id="gifResult"></div>
 </article></section>
-<footer>Luce Link &nbsp; / &nbsp; 1.0.0-rc.12</footer></main></body></html>
+<footer>Luce Link &nbsp; / &nbsp; 1.0.0-rc.13</footer></main></body></html>

@@ -368,7 +368,10 @@ def server(app,port=0):
             if self.path not in files:
                 return self.reply(404)
             name,kind=files[self.path]
-            self.reply(200,(base/name).read_bytes(),kind)
+            body=(base/name).read_bytes()
+            if name=="panel.html" and getattr(app,"sample",False):
+                body=body.replace(b"<body>",b"<body data-sample>",1)
+            self.reply(200,body,kind)
 
         def do_POST(self):
             if (self.headers.get("Host")!=host or self.headers.get("Origin")!="http://"+host
@@ -431,7 +434,7 @@ def rpc(app,msg):
         if method=="initialize":
             v=params.get("protocolVersion")
             result=dict(protocolVersion=v if v in ("2024-11-05","2025-03-26","2025-06-18","2025-11-25") else "2025-06-18",
-                        capabilities={"tools":{}},serverInfo=dict(name="luce-link",version="1.0.0-rc.12"))
+                        capabilities={"tools":{}},serverInfo=dict(name="luce-link",version="1.0.0-rc.13"))
         elif method=="ping":
             result={}
         elif method=="tools/list":

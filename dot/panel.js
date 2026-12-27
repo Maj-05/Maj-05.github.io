@@ -121,7 +121,8 @@ async function refresh(path='accounts', data={}) {
   } catch {
     if(id!==seq)return
     follow.enable(false)
-    stickers.enable(false)
+    // Local thumbnails can be viewed after refresh without retaining a session key.
+    stickers.enable(!token && document.body.hasAttribute('data-sample'))
     syncReferenceSamples(false,[])
     el('error').textContent='操作未确认。请使用终端中的完整临时地址重新打开面板，核对状态。'
     el('error').hidden=false
