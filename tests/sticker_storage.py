@@ -124,7 +124,8 @@ def restart_test(exercise):
                 assert url.startswith('http://127.0.0.1:47631/')
                 ctx=p.chromium.launch_persistent_context(profile,executable_path=shutil.which('chromium'))
                 try:
-                    exercise(ctx.pages[0],url,stage)
+                    # Keep the profile, but avoid Chromium's asynchronous tab restoration.
+                    exercise(ctx.new_page(),url,stage)
                 finally:
                     ctx.close()
             finally:

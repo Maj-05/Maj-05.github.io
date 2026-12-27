@@ -15,6 +15,7 @@ def exercise(page,url,stage):
         page.evaluate('([k,v])=>localStorage.setItem(k,v)',[KEY,json.dumps(legacy)])
         page.reload()
     page.click('[data-tab="rules"]')
+    expect(loc('#stickers')).to_be_visible()
     expect(loc('#stSave')).to_be_enabled()
     def upload(n):
         page.set_input_files('#stFiles',[dict(name='demo.gif',mimeType='image/gif',buffer=padded)]*n)

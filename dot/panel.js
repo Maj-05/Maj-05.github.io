@@ -2,6 +2,13 @@
 const el = id => document.getElementById(id)
 const token = location.hash.slice(1)
 history.replaceState(null,'','/')
+// A restarted sample server reuses the origin. Opening its new fragment
+// in this tab must discard the previous document and its in-memory token.
+if(document.body.hasAttribute('data-sample')){
+  window.addEventListener('hashchange',()=>{
+    if(/^#[a-f0-9]{64}$/.test(location.hash)) location.reload()
+  })
+}
 async function api(path, data={}) {
   const r = await fetch('/'+path, {method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(data)})
   if (!r.ok) throw Error(String(r.status))
