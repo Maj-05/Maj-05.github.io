@@ -132,39 +132,6 @@ el('test').onclick=async()=>{
     el('result').textContent=lines.join('\n')
   }catch{if(ticket===traceId)el('result').textContent='请检查规则格式、匹配范围和输入长度。'}
 }
-let url
-function clear(){
-  if(url) URL.revokeObjectURL(url)
-  url=null
-  el('preview').replaceChildren()
-  el('meta').textContent=''
-}
-el('clear').onclick=()=>{clear();el('file').value=''}
-el('file').onchange=async()=>{
-  clear()
-  const f=el('file').files[0]
-  if(!f)return
-  if(!f.size||f.size>8388608){el('meta').textContent='文件为空或超过 8 MiB';return}
-  const bytes=new Uint8Array(await f.slice(0,12).arrayBuffer())
-  if(el('file').files[0]!==f)return
-  const header=String.fromCharCode(...bytes)
-  const sound=header.startsWith('RIFF')&&header.endsWith('WAVE')
-  if(!sound&&!header.startsWith('\x89PNG\r\n\x1a\n')&&!header.startsWith('\xff\xd8\xff')){
-    el('meta').textContent='不支持的文件格式';return
-  }
-  const n=document.createElement(sound?'audio':'img')
-  n.controls=true
-  n.alt='本地图片预览'
-  const desc=f.name+' · '+(f.size/1024).toFixed(1)+' KiB · '
-  n.onerror=()=>{if(n.isConnected)el('meta').textContent='浏览器无法解码此文件'}
-  n[sound?'onloadedmetadata':'onload']=()=>{
-    if(n.isConnected)el('meta').textContent=desc+(sound?n.duration.toFixed(1)+' 秒':n.naturalWidth+' × '+n.naturalHeight)
-  }
-  url=URL.createObjectURL(f)
-  n.src=url
-  el('preview').append(n)
-}
-window.addEventListener('pagehide',clear)
 let loaded=null
 const catalog=new Map()
 const fields=['name','scope','action','match']
