@@ -1,11 +1,12 @@
-# 1.0.0-rc.6 验证记录
+# 1.0.0-rc.7 验证记录
 
-跨组件验收另见 [验收包说明](acceptance/README.md)。本轮增加本机 GIF 制作和导出，保留 rc.4 验收脚本。
+跨组件验收另见 [验收包说明](acceptance/README.md)。本轮增加本机语音试听与引用备注，保留 rc.4 验收脚本。
 
 在 Linux x86-64、Python 3.12 和 websockets 16.0 上使用临时目录、虚构账号、本机模拟服务。没有使用生产凭据，未连接真实 QQ，也未启动已有桥。
 
 | 验证 | 结果 |
 | --- | --- |
+| 本机语音 | python3 -B tests/voice_panel.py 使用本机 FFmpeg、Playwright 和 Chromium，在 390 和 1366 宽度验证合成 WAV、MP3、Ogg Opus/Vorbis 的字节数、时长、无自动播放、停止与清空、截断和超限拒绝、引用占位与备注、零网络请求。FFmpeg 仅用于生成测试素材。 |
 | GIF 制作 | python3 -B tests/gif_maker.py 使用 Chromium、Playwright 和 Pillow。在 390 和 1366 宽度导出合成 PNG/JPEG 素材并独立解码，核对逐帧时长、顺序、循环、透明填白、缩放、256 色逐像素一致、24 帧、超限和动画输入拒绝。制作和导出无网络请求。Pillow 只用于验收。 |
 | 本地动画 | python3 -B tests/media_panel.py 在 390 和 1366 宽度检验合成 GIF / APNG 画面变化、独立封面、帧数、尺寸、循环、静态显示、重播、清除与损坏及超限拒绝。选择文件后没有网络请求。 |
 | 站点补丁 | Node.js 24 内存 SQLite 独立测试 4 项通过。隔离站点副本 37 项通过，含跨账号回执拒绝、并发领取、撤回隔离、旧记录读取，跨账号同号再重试由 202、409、409 变为 202、202、409。未部署生产站点。 |

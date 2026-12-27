@@ -56,8 +56,13 @@
 <label>示例文字<textarea id="text" rows="3" maxlength="2000">帮我查一下 DEMO-7788 的进度</textarea></label>
 <button class="primary" id="test">运行模拟</button><output id="result" aria-live="polite"></output>
 <p class="hint">只预览合成消息的授权、规则和入箱范围，不执行去重、投递或回复。block 拦截整条消息，mask 替换匹配文字。规则使用字面匹配，先判断是否拦截。导出只包含规则，可能含自定义匹配词，请妥善保管。</p></article></div></section>
-<section id="media" hidden><h1>媒体预览</h1><p>GIF、APNG、PNG、JPEG 和 WAV 单个文件最多 8 MiB。仅在浏览器本地处理，不上传、不发送。这里不解析投稿 ZIP，也不校验 QQ Creator 的限额。</p>
-<article id="viewer"><span class="badge">本地预览 · 未发送到 QQ</span><label>选择本机文件<input type="file" id="file" accept="image/gif,.gif,image/apng,.apng,image/png,image/jpeg,audio/wav,.wav"></label><div id="preview"></div><p id="meta" role="status"></p><button id="motion" hidden></button> <button id="clear">清除预览</button></article>
+<section id="media" hidden><h1>媒体预览</h1><p>GIF、APNG、PNG、JPEG、WAV、MP3 和 Ogg（Opus / Vorbis）单个文件最多 8 MiB。仅在浏览器本地处理，不上传、不发送。这里不解析投稿 ZIP，也不校验 QQ Creator 的限额。</p>
+<article id="viewer"><span class="badge">本地预览 · 未发送到 QQ</span><label>选择本机文件<input type="file" id="file" accept="image/gif,.gif,image/apng,.apng,image/png,image/jpeg,audio/wav,.wav,audio/mpeg,.mp3,audio/ogg,.ogg,.opus"></label><div id="preview"></div><p id="meta" role="status"></p><div id="voiceDetails" hidden>
+<button id="stopAudio">停止并回到开头</button>
+<label>引用消息编号（可选，仅本地备注）<input id="voiceRef" autocomplete="off" maxlength="24" placeholder="例如 -41"></label>
+<small>不查询原消息，不转写。切换或清除文件时删除备注。</small>
+<p id="voiceNote" role="status"></p></div>
+<button id="motion" hidden></button> <button id="clear">清除预览</button></article>
 <article id="maker">
 <h2>静态图片制作 GIF</h2>
 <p>添加 2–24 张静态 PNG 或 JPEG。每张最多 8 MiB，合计最多 32 MiB。原图最长边 8192 像素，画布最多 16777216 像素。按首帧比例制作，最长边 480 像素，不裁切。透明和留白区域填白，导出时颜色会简化。</p>
@@ -68,4 +73,4 @@
 <p id="gifStatus" role="status">等待添加图片 · 未发送到 QQ</p>
 <div id="gifResult"></div>
 </article></section>
-<footer>Luce Link &nbsp; / &nbsp; 1.0.0-rc.6</footer></main></body></html>
+<footer>Luce Link &nbsp; / &nbsp; 1.0.0-rc.7</footer></main></body></html>

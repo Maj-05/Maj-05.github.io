@@ -2,8 +2,109 @@
 ;(() => {
   const get=id=>document.getElementById(id)
   const field=get('file'), preview=get('preview'), meta=get('meta'), motion=get('motion')
-  let ticket=0, url
+  let ticket=0, url, audioTimer
+  const stop=get('stopAudio'), ref=get('voiceRef'), details=get('voiceDetails')
+  function halt(){
+    const player=preview.querySelector('audio')
+    if(!player)return
+    player.pause()
+    if(player.readyState)player.currentTime=0
+  }
+  stop.onclick=halt
+  for(const tab of document.querySelectorAll('[data-tab]')){
+    if(tab.dataset.tab!=='media')tab.addEventListener('click',halt)
+  }
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)halt()})
+  ref.oninput=()=>{
+    const id=ref.value.trim()
+    get('voiceNote').textContent=!id?'':/^-?[1-9][0-9]{0,10}$/.test(id)?
+      '本地备注 · 引用 '+id+'（未核验）':'仅接受非零消息编号，最多 11 位数字，可带负号。'
+  }
+
+  // Inspect container structure before handing a local blob to the browser.
+  function audioInfo(view,text,head){
+    const n=view.byteLength, byte=i=>view.getUint8(i), le32=i=>view.getUint32(i,true)
+    if(head.startsWith('RIFF') && head.endsWith('WAVE')){
+      const end=le32(4)+8
+      requireValid(end<=n)
+      let fmt=false, samples=false
+      for(let p=12;p+8<=end;){
+        const tag=text(p,4), len=le32(p+4)
+        p+=8+len
+        requireValid(p<=end)
+        if(tag==='fmt ')fmt=len>=16
+        if(tag==='data')samples=len>0
+        p+=len%2
+      }
+      requireValid(fmt && samples)
+      return {type:'WAV',mime:'audio/wav'}
+    }
+    if(head.startsWith('OggS')){
+      let codec, serial, last=false
+      for(let p=0;p<n;){
+        requireValid(!last && p+27<=n && text(p,4)==='OggS' && byte(p+4)===0)
+        const segments=byte(p+26), start=p+27+segments
+        requireValid(start<=n)
+        if(p===0){
+          serial=le32(p+14)
+          if(text(start,8)==='OpusHead')codec='Opus'
+          else if(text(start,7)==='\x01vorbis')codec='Vorbis'
+          else throw Error('format')
+        }
+        if(serial!==le32(p+14))throw Error('format')
+        last=Boolean(byte(p+5)&4)
+        let length=0
+        for(let i=p+27;i<start;i++)length+=byte(i)
+        p=start+length
+        requireValid(p<=n)
+      }
+      requireValid(last)
+      return {type:'Ogg '+codec,mime:'audio/ogg'}
+    }
+    let pos=0
+    if(head.startsWith('ID3')){
+      requireValid(n>=10)
+      let size=0
+      for(let i=6;i<10;i++){
+        requireValid(byte(i)<128)
+        size=size*128+byte(i)
+      }
+      pos=10+size+(byte(3)===4 && (byte(5)&16)?10:0)
+    }
+    if(pos+4<=n && (view.getUint16(pos)&0xffe0)===0xffe0){
+      const rates=[44100,48000,32000]
+      const high=[0,32,40,48,56,64,80,96,112,128,160,192,224,256,320]
+      const low=[0,8,16,24,32,40,48,56,64,80,96,112,128,144,160]
+      let frames=0
+      while(pos<n){
+        if(n-pos===128 && text(pos,3)==='TAG')break
+        requireValid(pos+4<=n && (view.getUint16(pos)&0xffe0)===0xffe0)
+        const version=(byte(pos+1)>>3)&3, layer=(byte(pos+1)>>1)&3
+        if(layer!==1 || version===1)throw Error('format')
+        const flags=byte(pos+2), bitrate=(version===3?high:low)[flags>>4]
+        const rate=rates[(flags>>2)&3]/(version===3?1:version===2?2:4)
+        requireValid(bitrate && rate)
+        pos+=Math.floor((version===3?144000:72000)*bitrate/rate)+((flags>>1)&1)
+        requireValid(pos<=n)
+        frames++
+      }
+      requireValid(frames)
+      return {type:'MP3',mime:'audio/mpeg'}
+    }
+  }
+
   function release(){
+    clearTimeout(audioTimer)
+    const player=preview.querySelector('audio')
+    if(player){
+      player.oncanplay=player.onerror=null
+      player.pause()
+      player.removeAttribute('src')
+      player.load()
+    }
+    details.hidden=true
+    ref.value=''
+    get('voiceNote').textContent=''
     if(url)URL.revokeObjectURL(url)
     url=null
     preview.replaceChildren()
@@ -33,7 +134,8 @@
     const u32=i=>view.getUint32(i)
     const le=i=>view.getUint16(i,true)
     const head=text(0,12)
-    if(head.startsWith('RIFF') && head.endsWith('WAVE'))return {mime:'audio/wav'}
+    const sound=audioInfo(view,text,head)
+    if(sound)return sound
     if(head.startsWith('\xff\xd8\xff'))return {mime:'image/jpeg',type:'JPEG'}
     if(/^GIF8[79]a/.test(head)){
       const w=le(6), h=le(8)
@@ -131,19 +233,45 @@
     try{
       const bytes=new Uint8Array(await file.arrayBuffer())
       if(current!==ticket)return
-      const info=parse(bytes), audio=info.mime==='audio/wav'
+      const info=parse(bytes), audio=info.mime.startsWith('audio/')
       const blob=new Blob([bytes],{type:info.mime})
       function show(still){
         release()
         const n=document.createElement(audio?'audio':'img')
-        n.controls=true
-        n.alt='本地图片预览'
+        if(audio){
+          n.controls=true
+          n.autoplay=false
+          n.preload='auto'
+          n.hidden=true
+          n.setAttribute('aria-label','本机语音试听')
+          n.setAttribute('controlslist','nodownload noremoteplayback')
+          n.disableRemotePlayback=true
+          meta.textContent='正在本地检查音频…'
+          audioTimer=setTimeout(()=>{
+            if(n.isConnected && n.hidden){
+              release()
+              meta.textContent='浏览器未能读取音频，请检查文件或编码。'
+            }
+          },15000)
+        }else n.alt='本地图片预览'
         n.onerror=()=>{
-          if(n.isConnected){release();meta.textContent='浏览器无法解码此文件'}
+          if(n.isConnected){release();meta.textContent=audio?'音频损坏或浏览器不支持该编码。':'浏览器无法解码此文件'}
         }
-        n[audio?'onloadedmetadata':'onload']=()=>{
+        n[audio?'oncanplay':'onload']=()=>{
           if(!n.isConnected)return
-          if(audio){meta.textContent=desc+n.duration.toFixed(1)+' 秒';return}
+          if(audio){
+            clearTimeout(audioTimer)
+            if(!Number.isFinite(n.duration) || n.duration<=0){
+              release()
+              meta.textContent='无法确认音频时长，请检查文件是否完整。'
+              return
+            }
+            const duration=n.duration<0.05?'少于 0.1':n.duration.toFixed(1)
+            meta.textContent=file.name+' · '+info.type+' · '+file.size+' 字节 · '+duration+' 秒'
+            details.hidden=false
+            n.hidden=false
+            return
+          }
           const size=n.naturalWidth+' × '+n.naturalHeight
           meta.textContent=desc+[info.type,size,info.frames && info.frames+' 帧',info.loop].filter(Boolean).join(' · ')
           if(info.frames>1){
