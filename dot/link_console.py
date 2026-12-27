@@ -434,7 +434,7 @@ def rpc(app,msg):
         if method=="initialize":
             v=params.get("protocolVersion")
             result=dict(protocolVersion=v if v in ("2024-11-05","2025-03-26","2025-06-18","2025-11-25") else "2025-06-18",
-                        capabilities={"tools":{}},serverInfo=dict(name="luce-link",version="1.0.0-rc.13"))
+                        capabilities={"tools":{}},serverInfo=dict(name="luce-link",version="1.0.0-rc.14"))
         elif method=="ping":
             result={}
         elif method=="tools/list":

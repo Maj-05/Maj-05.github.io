@@ -161,7 +161,7 @@ const syncReferenceSamples=(() => {
         if(kind===0x3b){
           requireValid(frames>0)
           const loop=repeats===undefined?'播放 1 次':repeats===0?'无限循环':'首播后重复 '+repeats+' 次'
-          return {mime:'image/gif',type:'GIF',frames,loop:frames>1?loop:''}
+          return {mime:'image/gif',type:'GIF',frames,end:pos,w,h,loop:frames>1?loop:''}
         }
         if(kind===0x21){
           const label=bytes[pos++]
@@ -317,5 +317,5 @@ const syncReferenceSamples=(() => {
         err.message==='format'?'不支持的文件格式':'文件损坏或无法读取'
     }
   }
-  return setupReferenceSamples(load,clear,()=>{if(synthetic)clear()})
+  return Object.assign(setupReferenceSamples(load,clear,()=>{if(synthetic)clear()}),{parse})
 })()

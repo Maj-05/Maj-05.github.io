@@ -9,8 +9,62 @@ function stickerLab(el){
   const notice=el('stStorage'), remove=el('stRemove')
   const key=()=> 'luce.sample.stickers.v1.'+bot.value
   let current=null, snapshot=null, blocked=false
-  // Store bounded raw RGBA thumbnails only. No source names, metadata or URLs.
-  function pack({kind,canvas}){
+  const play=el('stPlay'), maxGif=512*1024
+  let blobUrl
+  function gifSize(rows){
+    return rows.reduce((sum,row)=>sum+(row.gif?.length||0),0)
+  }
+  function inspectGif(bytes){
+    if(!bytes.length||bytes.length>maxGif) throw Error()
+    const info=syncReferenceSamples.parse(bytes)
+    if(info.type!=='GIF'||info.end!==bytes.length||info.frames>200||
+       info.w*info.h*info.frames>16000000) throw Error()
+    return info
+  }
+  // CRC-32 catches accidental changes to frame payloads and delay fields.
+  function checksum(bytes){
+    let crc=-1
+    for(const b of bytes){
+      crc^=b
+      for(let i=0;i<8;i++) crc=(crc>>>1)^((crc&1)?0xedb88320:0)
+    }
+    return ~crc>>>0
+  }
+  async function checkFrames(bytes){
+    const info=inspectGif(bytes)
+    if(!window.ImageDecoder) throw Error('decoder')
+    const decoder=new ImageDecoder({data:bytes,type:'image/gif',preferAnimation:true})
+    try{
+      await decoder.tracks.ready
+      if(decoder.tracks.selectedTrack.frameCount!==info.frames) throw Error()
+      for(let frameIndex=0;frameIndex<info.frames;frameIndex++){
+        const {image}=await decoder.decode({frameIndex})
+        image.close()
+      }
+    }finally{decoder.close()}
+  }
+  function stopGif(){
+    if(blobUrl) URL.revokeObjectURL(blobUrl)
+    blobUrl=null
+    play.textContent='播放 GIF'
+    preview.replaceChildren()
+  }
+  play.onclick=()=>{
+    if(!current?.gif) return
+    if(blobUrl) return stopGif()
+    blobUrl=URL.createObjectURL(new Blob([current.gif],{type:'image/gif'}))
+    const img=new Image()
+    img.alt='本机合成 GIF'
+    img.src=blobUrl
+    preview.replaceChildren(img)
+    play.textContent='停止播放'
+  }
+  function pack({kind,canvas,gif}){
+    if(gif){
+      let raw=''
+      for(let i=0;i<gif.length;i+=8192) raw+=String.fromCharCode(...gif.subarray(i,i+8192))
+      return {kind,gif:btoa(raw),crc:checksum(gif)}
+    }
     const scale=Math.min(1,120/Math.max(canvas.width,canvas.height))
     const thumb=document.createElement('canvas')
     const w=thumb.width=Math.max(1,Math.round(canvas.width*scale))
@@ -22,7 +76,15 @@ function stickerLab(el){
     for(const byte of bytes) raw+=String.fromCharCode(byte)
     return {kind,w,h,pixels:btoa(raw)}
   }
-  function unpack({kind:category,w,h,pixels},i){
+  function unpack({kind:category,w,h,pixels,gif,crc},i){
+    if(gif!==undefined){
+      if(typeof gif!=='string'||gif.length>699052||
+         !Array.from(kind.options).some(o=>o.value===category)) throw Error()
+      const bytes=Uint8Array.from(atob(gif),c=>c.charCodeAt(0))
+      inspectGif(bytes)
+      if(checksum(bytes)!==crc) throw Error()
+      return {kind:category,name:'合成图 '+(i+1)+'.gif',gif:bytes,saved:true}
+    }
     if(!Array.from(kind.options).some(o=>o.value===category)||
        ![w,h].every(n=>Number.isInteger(n)&&n>=1&&n<=120)||
        typeof pixels!=='string'||pixels.length>76800) throw Error()
@@ -51,7 +113,9 @@ function stickerLab(el){
       if(stored.owner!==bot.value) throw Error()
       const rows=stored.rows
       if(!Array.isArray(rows)||rows.length>20) throw Error()
-      libraries.set(bot.value,rows.map(unpack).concat(pending.slice(0,20-rows.length)))
+      const restored=rows.map(unpack)
+      if(gifSize(restored)>2*maxGif) throw Error()
+      libraries.set(bot.value,restored.concat(pending.slice(0,20-rows.length)))
       notice.textContent='本机已保存 '+rows.length+' 张 · 端口 '+location.port
     }catch{
       blocked=true
@@ -64,6 +128,10 @@ function stickerLab(el){
     try{
       if(!clear&&localStorage.getItem(key())!==snapshot){
         notice.textContent='其他页面已修改素材，请刷新后重试。'
+        return false
+      }
+      if(gifSize(rows)>2*maxGif){
+        notice.textContent='GIF 合计超过 1 MiB，未更改本机副本。'
         return false
       }
       const value=rows.length?JSON.stringify({owner:bot.value,rows:rows.map(pack)}):null
@@ -99,7 +167,8 @@ function stickerLab(el){
     files.value=''
     files.disabled=false
     confirm.disabled=true
-    preview.replaceChildren()
+    stopGif()
+    play.hidden=true
     state.textContent=message
     el('stCount').textContent=bot.value+' 共 '+library().length+' 张 · '+kind.value+' '+matches().length+' 张'
   }
@@ -118,13 +187,24 @@ function stickerLab(el){
     files.disabled=true
     const added=[]
     for(const file of batch){
+      if(file.type==='image/gif'&&file.size>maxGif) return reset('GIF 超过单张 512 KiB，本批未导入')
       if(!['image/png','image/jpeg','image/gif'].includes(file.type)||file.size>2097152) continue
-      let bitmap
+      let bitmap,isGif=file.type==='image/gif'
       try{
         const header=new Uint8Array(await file.slice(0,4).arrayBuffer())
         if(ticket!==epoch) return
-        if(!['137,80,78,71','71,73,70,56'].includes(header.join()) &&
+        isGif=isGif||header.join()==='71,73,70,56'
+        if(!isGif&&!['137,80,78,71','71,73,70,56'].includes(header.join()) &&
            header.slice(0,3).join()!=='255,216,255') continue
+        if(isGif){
+          if(file.size>maxGif||gifSize(rows)+gifSize(added)+file.size>2*maxGif)
+            return reset('GIF 超过单张 512 KiB 或合计 1 MiB，本批未导入')
+          const gif=new Uint8Array(await file.arrayBuffer())
+          await checkFrames(gif)
+          if(ticket!==epoch) return
+          added.push({kind:kind.value,name:file.name,gif})
+          continue
+        }
         bitmap=await createImageBitmap(file)
         if(ticket!==epoch) return
         const scale=Math.min(1,240/Math.max(bitmap.width,bitmap.height))
@@ -133,8 +213,11 @@ function stickerLab(el){
         canvas.height=Math.max(1,Math.round(bitmap.height*scale))
         canvas.getContext('2d').drawImage(bitmap,0,0,canvas.width,canvas.height)
         added.push({kind:kind.value,name:file.name,canvas})
-      }catch{
+      }catch(err){
         if(ticket!==epoch) return
+        if(isGif) return reset(err.message==='decoder'?
+          '当前浏览器不支持 GIF 逐帧验证，请使用新版 Chromium，本批未导入':
+          'GIF 损坏或超过 200 帧、1600 万累计像素，本批未导入')
       }finally{bitmap?.close()}
     }
     libraries.set(bot.value,rows.concat(added))
@@ -153,7 +236,8 @@ function stickerLab(el){
     const item=pool[Math.floor(random()*pool.length)]
     current=item
     remove.disabled=false
-    preview.replaceChildren(item.canvas)
+    if(item.gif) play.hidden=false
+    else preview.replaceChildren(item.canvas)
     state.textContent='候选 · '+item.name
     confirm.disabled=false
   }

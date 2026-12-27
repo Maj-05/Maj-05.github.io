@@ -87,7 +87,8 @@ def exercise(page,url,stage):
     assert not errors,errors
     print('PASS browser and sample session',stage)
 
-with tempfile.TemporaryDirectory() as profile, sync_playwright() as p:
+def restart_test(exercise):
+  with tempfile.TemporaryDirectory() as profile, sync_playwright() as p:
     for stage in range(3):
         with subprocess.Popen([sys.executable,'-B',str(ROOT/'dot/gateway.py'),'panel','--sample'],
                               stdout=subprocess.PIPE,encoding='utf8') as proc:
@@ -103,3 +104,6 @@ with tempfile.TemporaryDirectory() as profile, sync_playwright() as p:
             finally:
                 proc.terminate()
                 proc.wait(timeout=8)
+
+if __name__=='__main__':
+    restart_test(exercise)
