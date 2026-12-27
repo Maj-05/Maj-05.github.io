@@ -2,15 +2,17 @@
 
 这里公开提供 Luce Link 候选源码、离线安装包和不联网的合成消息演示。下载文件不含个人配置、密钥或登录态。演示不会连接 QQ、Codex 或模型 API，也不会发送消息。
 
-## Luce Link 1.0.0-rc.6 发布候选
+## Luce Link 1.0.0-rc.7 发布候选
 
-**公开下载**　[离线安装包](./downloads/Luce-Link-1.0.0-rc.6-offline.zip) · [源码 ZIP](./downloads/Luce-Link-1.0.0-rc.6-source.zip) · [SHA-256 校验文件](./downloads/Luce-Link-1.0.0-rc.6-SHA256SUMS.txt)
+**公开下载**　[离线安装包](./downloads/Luce-Link-1.0.0-rc.7-offline.zip) · [源码 ZIP](./downloads/Luce-Link-1.0.0-rc.7-source.zip) · [SHA-256 校验文件](./downloads/Luce-Link-1.0.0-rc.7-SHA256SUMS.txt)
 
 [在 GitHub 浏览本版源码](https://github.com/Maj-05/Maj-05.github.io/tree/luce-link) · [站点补丁说明](https://github.com/Maj-05/Maj-05.github.io/tree/luce-link/compat)
 
-**本版更新**　打开本机面板的“媒体预览 → 静态图片制作 GIF”，添加 2–24 张 PNG 或 JPEG。可调整顺序、设置每帧时长（20–5000 毫秒）并选择播放一次、三次或无限循环。点击“生成预览”后即可导出。每张最多 8 MiB，合计最多 32 MiB。按首帧比例制作，最长边 480 像素，透明区域填白，最多 256 色每帧，导出上限 8 MiB。
+**本版更新**　打开本机面板的“媒体预览”，选择 WAV、MP3 或单音轨 Ogg（Opus / Vorbis）。浏览器确认可播放后显示格式、原始字节数和时长。点播放才开始，切换面板或隐藏页面会停止。引用编号只是可选的本地备注，切换或清除文件即删除。不会查找原消息、读取 QQ 语音或转写。不支持 SILK 或外部播放列表，实际解码能力取决于浏览器。
 
-**本地预览范围**　GIF、APNG、PNG、JPEG 和 WAV 均为单个文件最多 8 MiB。所有素材只在浏览器内处理，不上传、不发送到 QQ。不解析投稿 ZIP，也不校验 QQ Creator 的限额。
+**离线 GIF 制作**　打开本机面板的“媒体预览 → 静态图片制作 GIF”，添加 2–24 张 PNG 或 JPEG。可调整顺序、设置每帧时长（20–5000 毫秒）并选择播放一次、三次或无限循环。点击“生成预览”后即可导出。每张最多 8 MiB，合计最多 32 MiB。按首帧比例制作，最长边 480 像素，透明区域填白，最多 256 色每帧，导出上限 8 MiB。
+
+**本地预览范围**　GIF、APNG、PNG、JPEG、WAV、MP3 和 Ogg 均为单个文件最多 8 MiB。所有素材只在浏览器内处理，不上传、不发送到 QQ。不解析投稿 ZIP，也不校验 QQ Creator 的限额。
 
 **rc.4 维护者验收**　[跨组件验收包](./downloads/Luce-Link-1.0.0-rc.4-acceptance.zip) · [验收包 SHA-256](./downloads/Luce-Link-1.0.0-rc.4-acceptance-SHA256SUMS.txt) · [运行方法和发布清单](https://github.com/Maj-05/Maj-05.github.io/tree/luce-link/acceptance)
 
@@ -18,7 +20,7 @@ Linux 合成测试已让 Python 网关与打包后的站点 Worker 通过本地�
 
 **连接诊断**　连接诊断和 status 根据最近 90 秒内的健康检查，提示站点是否声明支持按账号领取文字草稿与核对回执。check 可即时核对。旧站点或 rc.2 未声明支持，过期记录显示“尚未确认”。仅编号模式仍可能漏收。配套站点补丁未部署，客户端升级不会改变后端。
 
-**校验下载**　将对应版本的校验文件与 ZIP 放在同一目录。在 PowerShell 中执行 `Get-FileHash .\Luce-Link-1.0.0-rc.6-offline.zip -Algorithm SHA256`，逐位比对校验文件中同名文件的摘要。校验源码包时把 offline 改为 source。摘要不一致时请勿运行。
+**校验下载**　将对应版本的校验文件与 ZIP 放在同一目录。在 PowerShell 中执行 `Get-FileHash .\Luce-Link-1.0.0-rc.7-offline.zip -Algorithm SHA256`，逐位比对校验文件中同名文件的摘要。校验源码包时把 offline 改为 source。摘要不一致时请勿运行。
 
 **升级前请备份**　先在新目录完成离线安装和模拟演练。切换前退出旧版 Luce Link，完整备份用户主目录下的 .luce-link 到私人位置，勿上传。首次读取账号规则或插件时会检查数据库并按需补齐旧表。要退回旧程序，请按包内 README.md 还原整份备份，不要混合新旧文件。
 
@@ -49,7 +51,7 @@ Luce Link 支持 OneBot v11 正向 WebSocket 和 SnowLuma HTTP 事件流，提�
 - **账号配置** 可读取、预览导入、导出和保存规则。保存时核对版本，过期窗口无法覆盖新版。每个账号保留上一版以便恢复。导出不含登录配置，分享前仍需检查自定义匹配词。
 - **断线恢复** 支持逐步延长重试间隔、重新核对账号和防止重复发送。登录账号不一致时停止。
 
-**当前验证**　rc.6 源码和离线安装包各通过同一套 86 项网关合成测试。另在 Chromium 手机和桌面宽度导出 GIF，用独立解码器核对顺序、逐帧时长、循环和颜色。浏览器测试不计入 86 项。
+**当前验证**　rc.7 源码和离线安装包各通过同一套 86 项网关合成测试。另在 Chromium 手机和桌面宽度验证四种合成音频的识别、停止、备注清除和无网络请求，并导出 GIF，用独立解码器核对顺序、逐帧时长、循环和颜色。浏览器测试不计入 86 项。
 
 **历史基线**　rc.1 时为 80 项网关合成测试，覆盖保存和回滚的 10 个进程中断场景。
 
