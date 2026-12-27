@@ -55,8 +55,9 @@ nav button{background:transparent;border:1px solid transparent;box-shadow:none;f
 #walk{padding-left:20px;padding-right:20px;background:#0b5559}
 #walk:hover{background:#143b49}
 .walk #bay{display:none}
-#map{width:146px;margin-left:auto;border:1px solid #ffedc677;border-radius:10px;background:#124552dc;pointer-events:auto;cursor:zoom-in}
-#map.open{width:min(54vh,57vw,378px);cursor:zoom-out}
+#map{width:198px;margin-left:auto;border:1px solid #ffedc677;border-radius:10px;background:#124552dc;pointer-events:auto;cursor:zoom-in}
+#map.open{width:min(54vh,57vw,454px);cursor:zoom-out}
+#map .island-map-label{display:none}#map.open .island-map-label{display:block}
 #hud>div:first-child{padding:12px 15px}#hud b{font-size:17px}
 #travel{width:146px}
 #hud small{letter-spacing:.01em}
@@ -72,10 +73,10 @@ nav button{background:transparent;border:1px solid transparent;box-shadow:none;f
   #hud>div:first-child{padding:7px 9px}
   #hud b{font-size:14px}
   #travel{width:122px;font-size:12px}
-  #map{width:92px}
+  #map{width:122px}
   #map.open{position:fixed;right:3%;top:14%;width:min(78vw,60vh)}
 }
-@media(max-height:480px){#map{width:80px}#tip,header p,footer>div{display:none}header{top:3%}header h1{font-size:24px}#map.open{width:51vh;top:17%}}
+@media(max-height:480px){#map{width:108px}#tip,header p,footer>div{display:none}header{top:3%}header h1{font-size:24px}#map.open{width:min(76vw,75vh,454px);top:17%}}
 </style></head><body><main>
 <div id="hint" role="status">正在铺设码头…</div>
 <canvas tabindex="0" aria-label="岬灯镇三维模型。方向键旋转和俯仰，加减键缩放，Home 复位。"></canvas>
@@ -84,7 +85,7 @@ nav button{background:transparent;border:1px solid transparent;box-shadow:none;f
 <nav aria-label="小镇视角"><button id="walk">进入小镇</button><button id="home">全景</button><button id="port">码头</button><button id="bay">南湾</button><button id="tower">灯塔</button><button id="islandView">云帆新岛</button><button id="gardenView">潮汐花园</button><button id="night" aria-pressed="false">入夜</button><button id="pause">暂停</button></nav></footer>
 <section id="hud"><div><small>WASD / 摇杆 · 拖动转向</small><b id="place"></b><p id="tip"></p></div><div>
 <select id="travel" aria-label="快速到达"><option value="" disabled selected>快速到达</option><option value="pier">木栈桥</option><option value="bay">南湾灯桥</option><option value="stars">南湾观星馆</option><option value="canal">双拱水巷</option><option value="market">柠檬市集</option><option value="fish">晚潮钓台</option><option value="beach">拾贝沙滩</option><option value="street">西岸商街</option><option value="stairs">风车山脚</option><option value="island">云帆新岛</option><option value="garden">潮汐花园</option><option value="pavilion">海玻璃亭</option></select>
-<svg id="map" viewBox="-28 -12 37 37" tabindex="0" role="button" aria-expanded="false" aria-label="点击放大小地图，金色为可进入的房屋，箭头为当前位置">
+<svg id="map" viewBox="-29 -12 63 37" tabindex="0" role="button" aria-expanded="false" aria-label="点击放大旧港、南湾和云帆新岛小地图，金色为可进入的房屋，箭头为当前位置">
 <path d="M-22 5.4V-9.5H-6.7V-5H4V4H-6.7V5.4Z M-1.8 4H-.4V6.6H-1.8Z M4 0V-2H7V0Z" fill="#f6eac8"/>
 <path d="M-22 3.2H3M-14.5 3.2V-5H-20H-7 M-1 3V-1.5" stroke="#bb9465" stroke-width=".54" fill="none"/>
 <path d="M-26.8 14.8H-24.8V15.55H-22V16.9H-24.8V17.6H-26.8Z M-22 10.5H-9V18.6H-6.3V10.5H6V20H-22Z" fill="#f6eac8"/>
@@ -94,6 +95,15 @@ nav button{background:transparent;border:1px solid transparent;box-shadow:none;f
 <circle cx="2.8" cy="13.54" r="1.93" fill="#b56a2a" stroke="#ecb63e" stroke-width=".25"/>
 <path d="M-4.9 12.8h3M-4.9 14.8h3" stroke="#489989" stroke-width=".84"/>
 <path d="M6 -6V-10L5 -8L6 -8.6L7 -8Z" fill="#fff5da"/>
+<!-- Cloud-sail island: keep these SVG world coordinates aligned with harbor.js shoreShape, lanes and causeway. -->
+<g id="cloudSailMap" aria-hidden="true">
+  <path d="M12 -6.4L15.1 -6.9 18 -6.1 20.4 -6.6 23.1 -5.8 25.5 -6.1 28.7 -4.7 31.2 -2.5 31.8 .2 31.1 3 31.5 6.4 30.8 9.8 31.1 12.4 29.8 15.7 28.6 18.7 26.6 20.4 23.4 21.1 20.4 20.3 17.3 20.9 14.5 19.2 12.7 16.8 11.5 13.8 12.2 10.4 11.5 7.2 12.1 3.8 11.6 .8 12.4 -2.7Z" fill="#f6eac8"/>
+  <rect x="5.68" y="12.73" width="6.9" height="1.64" fill="#f6e4af"/>
+  <path d="M12.7 5.77H30.46V7.83H12.7Z M12.58 11.31H30.22V12.91H12.58Z M15.55 -2.83H16.99V16.39H15.55Z M21.98 4.9H23.14V14.06H21.98Z M27.81 4.7H28.96V13.14H27.81Z M12.53 12.91H16.99V14.23H12.53Z M15.55 16.39H16.99V17.85H15.55Z M16.99 17.04H25.75V17.85H16.99Z M16.99 -2.37H21.64V-1.49H16.99Z" fill="#bf9869"/>
+  <circle cx="21.65" cy="2.49" r="2.12" fill="#489989" stroke="#bb9465" stroke-width=".25"/>
+  <circle cx="21.6" cy="18.36" r=".79" fill="#489989" stroke="#bb9465" stroke-width=".25"/>
+  <text class="island-map-label" x="21.6" y="-4.2" text-anchor="middle" font-size="1.4" fill="#73512f">云帆新岛</text>
+</g>
 <g id="buildings" fill="#ab6418"></g>
 <circle cx="6.35" cy="-1.35" r="1.45" fill="#e59760"/>
 <path id="arrow" fill="#db3930" stroke="white" stroke-width=".2" d="M0-1.45L.93 1.05 0 .65-.93 1.05Z"/>
