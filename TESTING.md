@@ -1,6 +1,8 @@
-# 1.0.0-rc.8 验证记录
+# 1.0.0-rc.9 验证记录
 
-跨组件验收另见 [验收包说明](acceptance/README.md)。本轮增加合成引用来源和附件预览，保留 rc.4 验收脚本。
+跨组件验收另见 [验收包说明](acceptance/README.md)。rc.9 仅修复合成引用切换后的旧回调和图片资源清理。
+
+本轮定向验证通过 tests/reference_release.py、tests/reference_panel.py 和 tests/media_panel.py。独立测试保留旧重播回调并在切换账号后调用，rc.8 再次显示旧图，rc.9 在普通和减少动态效果两种模式下都保持空白，旧节点宽度归零。以下其他结果沿用 rc.8 及更早版本的验证记录，未重跑全量测试。
 
 在 Linux x86-64、Python 3.12 和 websockets 16.0 上使用临时目录、虚构账号、本机模拟服务。没有使用生产凭据，未连接真实 QQ，也未启动已有桥。
 

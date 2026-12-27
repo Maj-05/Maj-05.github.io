@@ -93,8 +93,15 @@ const syncReferenceSamples=(() => {
     }
   }
 
+  function detachImage(image){
+    image.onload=image.onerror=null
+    image.removeAttribute('src')
+  }
   function release(){
     clearTimeout(audioTimer)
+    const image=preview.querySelector('img'), still=preview.querySelector('canvas')
+    if(image)detachImage(image)
+    if(still)still.width=still.height=0
     const player=preview.querySelector('audio')
     if(player){
       player.oncanplay=player.onerror=null
@@ -240,6 +247,7 @@ const syncReferenceSamples=(() => {
       const info=parse(bytes), audio=info.mime.startsWith('audio/')
       const blob=new Blob([bytes],{type:info.mime})
       function show(still){
+        if(current!==ticket)return
         release()
         get('quotePlaying').textContent=origin
         get('voiceLabel').hidden=get('voiceHint').hidden=Boolean(origin)
@@ -288,6 +296,7 @@ const syncReferenceSamples=(() => {
               canvas.getContext('2d').drawImage(n,0,0)
               canvas.setAttribute('aria-label','动画静态预览')
               n.replaceWith(canvas)
+              detachImage(n)
               URL.revokeObjectURL(url)
               url=null
             }
