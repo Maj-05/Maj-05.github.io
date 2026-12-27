@@ -34,6 +34,8 @@ with subprocess.Popen([sys.executable,"-B",str(root/"dot/gateway.py"),"panel","-
                 page.on("request",lambda r: posts.append(r.url) if r.method=="POST" else None)
                 page.goto(url)
                 expect(page.locator('#total')).to_contain_text('2')
+                expect(page.locator('#recoveryNotice')).to_be_visible()
+                expect(page.locator('#recoveryNotice')).to_contain_text('断线期间可能漏消息')
                 assert "#" not in page.url
                 assert page.evaluate("document.documentElement.scrollWidth")<=width
                 if "--screens" in sys.argv:
@@ -41,6 +43,8 @@ with subprocess.Popen([sys.executable,"-B",str(root/"dot/gateway.py"),"panel","-
                 page.click('[data-tab="health"]')
                 expect(page.locator('#healthSummary')).to_contain_text('2 个账号')
                 expect(page.locator('#healthCards')).to_contain_text('上次正常')
+                expect(page.locator('#healthCards')).to_contain_text('消息完整性未知')
+                expect(page.locator('#healthCards')).to_contain_text('无法确认消息已全部恢复')
                 expect(page.locator('#healthCards')).to_contain_text('记录过期')
                 expect(page.locator('#healthCards')).to_contain_text('站点声明支持')
                 expect(page.locator('#healthCards')).to_contain_text('尚未确认')

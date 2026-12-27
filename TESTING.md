@@ -1,4 +1,4 @@
-# 1.0.0-rc.16 验证记录
+# 1.0.0-rc.17 验证记录
 
 跨组件验收另见 [验收包说明](acceptance/README.md)。rc.11 新增仅限样例的群聊续聊模拟，未改变真实入箱与确认条件。
 
@@ -8,6 +8,7 @@ rc.9 定向验证通过 tests/reference_release.py、tests/reference_panel.py �
 
 | 验证 | 结果 |
 | --- | --- |
+| 断线恢复 | python3 -B tests/recovery_notice.py 对比上游补发和未补发。两种情形都不能从连接状态推断消息完整性。 |
 | 样例重启 | python3 -B tests/sample_restart.py 用同一标签页连续打开两次启动地址，检查页面重载、地址片段清理、刷新授权和表情库入口。 |
 | 整套 GIF | python3 -B tests/sticker_pack.py 使用 1 张旧版合成 GIF 与 23 份填充副本，验证事务中止、重启字节一致、容量、账号隔离和删除。 |
 | GIF 原文件 | python3 -B tests/sticker_gif.py 检查两帧合成 GIF 重启前后字节、时长和循环，旧缩略图兼容、删除、隔离、超限和损坏。 |

@@ -12,6 +12,7 @@ from relay import endpoint, site_origin, validate
 from rule_store import JOURNAL
 
 BAD = (ValueError, KeyError, TypeError, RecursionError, OSError)
+RECOVERY_NOTICE = "断线期间可能漏消息。网关不会主动拉取历史，重连后即使收到补发，也无法确认消息已全部恢复。"
 REASONS = {
     "ws_handshake_invalid": ("WS 握手响应异常","确认端口提供正向 WebSocket，握手响应须符合 HTTP/1.1。"),
     "adapter_refused": ("适配器未连接","本机拒绝连接。确认适配器已启动，核对端口。"),
@@ -113,7 +114,7 @@ def safe_download(sample,accounts):
                                            or reason(code)):
             code="unavailable"
         states.add((status,code))
-    return dict(version="1.0.0-rc.16",generated_utc=datetime.now(timezone.utc).isoformat(timespec="seconds"),
+    return dict(version="1.0.0-rc.17",generated_utc=datetime.now(timezone.utc).isoformat(timespec="seconds"),
                 mode="sample" if sample else "local",
                 connections=[dict(status=status,code=code) for status,code in sorted(states)])
 
@@ -193,6 +194,7 @@ def report(app):
         ws=None
     checks.append(item("WebSocket","ok","16.0") if ws=="16.0" else
                   item("WebSocket","warn","依赖缺失或版本不符","WS 模式需要 websockets 16.0。请使用离线包的虚拟环境。"))
+    checks.append(item("断线恢复","info","消息完整性未知",RECOVERY_NOTICE))
     accounts=[]
     if app.sample:
         checks.append(item("数据目录","info","演示内存","未访问账号目录。"))
