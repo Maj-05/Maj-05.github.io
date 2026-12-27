@@ -7,6 +7,28 @@ from playwright.sync_api import sync_playwright, expect
 ROOT=Path(__file__).resolve().parents[1]
 KEY='luce.sample.stickers.v1.demo-01'
 
+def record(page,owner='demo-01',delete=False):
+    expect(page.locator('#stSave')).to_be_enabled()
+    return page.evaluate("""([owner,drop])=>new Promise((resolve,reject)=>{
+      const r=indexedDB.open('luce.sample.stickers')
+      r.onsuccess=()=>{
+        const db=r.result, tx=db.transaction('libraries',drop?'readwrite':'readonly')
+        const store=tx.objectStore('libraries'),q=drop?store.delete(owner):store.get(owner)
+        tx.oncomplete=()=>{
+          db.close()
+          const obj=q.result
+          if(!obj) return resolve(null)
+          for(const row of obj.rows) if(row.gif){
+            let s=''
+            for(const byte of row.gif)s+=String.fromCharCode(byte)
+            row.gif=btoa(s)
+          }
+          resolve({owner:obj.owner,rows:obj.rows})
+        }
+        tx.onabort=()=>reject(tx.error)
+      }
+    })""",[owner,delete])
+
 def exercise(page,url,stage):
     errors=[]
     page.on('pageerror',lambda e:errors.append(str(e)))
@@ -29,7 +51,8 @@ def exercise(page,url,stage):
         assert page.eval_on_selector('#stPreview canvas',"""c=>[c.width,c.height,
           ...c.getContext('2d').getImageData(0,0,1,1).data]""")==[120,60,*color,255]
     def read():
-        return page.evaluate('k=>localStorage.getItem(k)',KEY)
+        data=record(page)
+        return json.dumps(data) if data else None
     msg=loc('#stStorage')
     if stage==0:
         count(0)
@@ -45,17 +68,18 @@ def exercise(page,url,stage):
         count(0)
         add('blue')
         page.click('#stSave')
+        assert record(page,'demo-02')
     if stage==1:
         expect(loc('#stBot')).to_have_value('demo-01')
         first=json.loads(read())
-        second=json.loads(page.evaluate('k=>localStorage.getItem(k)',KEY[:-1]+'2'))
+        second=record(page,'demo-02')
         assert first['owner']=='demo-01' and first['rows'][0]['pixels'].startswith('/wAA//8A')
         assert second['owner']=='demo-02' and second['rows'][0]['pixels'].startswith('AAD//w')
         count(1)
         expect(loc('#stConfirm')).to_be_disabled()
         check([255,0,0])
         before=read()
-        page.evaluate("""() => { Storage.prototype.setItem=()=>{throw new DOMException('full','QuotaExceededError')} }""")
+        page.evaluate("""() => { IDBObjectStore.prototype.put=()=>{throw new DOMException('full','QuotaExceededError')} }""")
         add('green')
         page.click('#stSave')
         expect(msg).to_contain_text('额度不足')
@@ -71,7 +95,7 @@ def exercise(page,url,stage):
         check([0,0,255])
     if stage==2:
         count(0)
-        other=page.evaluate('k=>localStorage.getItem(k)',KEY[:-1]+'2')
+        other=json.dumps(record(page,'demo-02'))
         for bad in [other,'{','{"owner":"demo-01","rows":[{"kind":"开心","w":1,"h":1,"pixels":"AA=="}]}']:
             page.evaluate('([k,v])=>localStorage.setItem(k,v)',[KEY,bad])
             page.reload()
@@ -79,10 +103,12 @@ def exercise(page,url,stage):
             expect(msg).to_contain_text('损坏')
             count(0)
             page.click('#stClear')
-            assert read() is None
+            assert not record(page)['rows']
+            record(page,delete=True)
         page.select_option('#stBot','demo-02')
         check([0,0,255])
         page.click('#stClear')
+        assert not record(page,'demo-02')
         assert page.evaluate('()=>localStorage.length')==0
     assert not errors,errors
     print('PASS browser and sample session',stage)

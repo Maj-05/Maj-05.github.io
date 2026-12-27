@@ -2,7 +2,7 @@
 import base64, io, json
 from PIL import Image
 from playwright.sync_api import expect
-from sticker_storage import KEY, restart_test
+from sticker_storage import KEY, restart_test, record
 
 buf=io.BytesIO()
 Image.new('RGB',(16,16),'red').save(buf,'GIF',save_all=True,
@@ -20,7 +20,7 @@ def exercise(page,url,stage):
     def put(value):
         page.evaluate('([k,v])=>localStorage.setItem(k,v)',[KEY,json.dumps(value)])
     def read():
-        return json.loads(page.evaluate('k=>localStorage.getItem(k)',KEY))
+        return record(page)
     def upload(data,n=1):
         page.set_input_files('#stFiles',[dict(name='sample.gif',mimeType='image/gif',buffer=data)]*n)
         expect(loc('#stFiles')).to_be_enabled()
@@ -40,7 +40,7 @@ def exercise(page,url,stage):
         expect(loc('#stState')).to_contain_text('512 KiB')
         padded=gif[:-1]+b'\x21\xfe'+(b'\xff'+b'x'*255)*1500+b'\0;'
         upload(padded,3)
-        expect(loc('#stState')).to_contain_text('合计')
+        expect(loc('#stState')).to_contain_text('已导入 3')
         assert read()==saved
     elif stage==1:
         stored=read()
@@ -68,13 +68,16 @@ def exercise(page,url,stage):
         page.click('#stSave')
         damaged=read()
         damaged['rows'][1]['crc']+=1
+        record(page,delete=True)
         put(damaged)
         page.reload()
         open_lab()
         expect(loc('#stStorage')).to_contain_text('损坏')
-        assert read()==damaged
+        assert json.loads(page.evaluate('k=>localStorage.getItem(k)',KEY))==damaged
         page.click('#stClear')
+        assert not read()['rows']
         assert page.evaluate('k=>localStorage.getItem(k)',KEY) is None
     print('PASS GIF',stage)
 
-restart_test(exercise)
+if __name__=='__main__':
+    restart_test(exercise)

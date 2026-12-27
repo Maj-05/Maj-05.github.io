@@ -85,9 +85,10 @@
 <article id="stickers" hidden>
 <h2>自制表情库 · 离线模拟</h2>
 <p>按类别导入本机合成图片，再为示例文字抽选表情。抽中 GIF 后可点击播放，确认只更改本页演示。未保存的导入刷新后清空，不上传、不发送。</p>
+<fieldset id="stControls">
 <label>模拟账号<select id="stBot" autocomplete="off"><option>demo-01</option><option>demo-02</option></select></label>
 <label>导入及抽选类别<select id="stKind"><option>开心</option><option>收到</option><option>鼓励</option><option>疑问</option></select></label>
-<label>导入当前类别（PNG、JPEG、GIF，GIF 单张 ≤ 512 KiB、每账号合计 ≤ 1 MiB，其他每张 ≤ 2 MiB，每账号最多 20 张）<input id="stFiles" type="file" multiple accept="image/png,image/jpeg,image/gif"></label>
+<label>导入当前类别（PNG、JPEG、GIF，GIF 单张 ≤ 512 KiB、每账号合计 ≤ 12 MiB，其他每张 ≤ 2 MiB，每账号最多 24 张）<input id="stFiles" type="file" multiple accept="image/png,image/jpeg,image/gif"></label>
 <p id="stCount"></p>
 <p>仅保存自行生成的合成素材。当前模拟账号的类别、静态缩略图与 GIF 完整原文件（含内嵌信息）保存在此浏览器，重启请使用相同端口。清空会同时删除本机副本。</p>
 <div class="tools"><button id="stSave">确认均为合成素材并保存</button><button id="stRemove" disabled>删除候选素材</button></div>
@@ -97,6 +98,7 @@
 <p>示例回复 · 好的，我来看看。</p>
 <div class="tools"><button class="primary" id="stDraw">抽选候选</button><button id="stConfirm" disabled>模拟确认添加</button><button id="stClear">清空当前账号素材</button></div>
 <p id="stState" role="status"></p><button id="stPlay" hidden>播放 GIF</button><div id="stPreview"></div>
+</fieldset>
 </article>
 </section>
 <section id="media" hidden><h1>媒体预览</h1><p>GIF、APNG、PNG、JPEG、WAV、MP3 和 Ogg（Opus / Vorbis）单个文件最多 8 MiB。仅在浏览器本地处理，不上传、不发送。这里不解析投稿 ZIP，也不校验 QQ Creator 的限额。</p>
@@ -125,4 +127,4 @@
 <p id="gifStatus" role="status">等待添加图片 · 未发送到 QQ</p>
 <div id="gifResult"></div>
 </article></section>
-<footer>Luce Link &nbsp; / &nbsp; 1.0.0-rc.14</footer></main></body></html>
+<footer>Luce Link &nbsp; / &nbsp; 1.0.0-rc.15</footer></main></body></html>

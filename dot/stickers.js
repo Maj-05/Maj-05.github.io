@@ -60,11 +60,7 @@ function stickerLab(el){
     play.textContent='停止播放'
   }
   function pack({kind,canvas,gif}){
-    if(gif){
-      let raw=''
-      for(let i=0;i<gif.length;i+=8192) raw+=String.fromCharCode(...gif.subarray(i,i+8192))
-      return {kind,gif:btoa(raw),crc:checksum(gif)}
-    }
+    if(gif) return {kind,gif,crc:checksum(gif)}
     const scale=Math.min(1,120/Math.max(canvas.width,canvas.height))
     const thumb=document.createElement('canvas')
     const w=thumb.width=Math.max(1,Math.round(canvas.width*scale))
@@ -78,9 +74,9 @@ function stickerLab(el){
   }
   function unpack({kind:category,w,h,pixels,gif,crc},i){
     if(gif!==undefined){
-      if(typeof gif!=='string'||gif.length>699052||
+      if((!(gif instanceof Uint8Array)&&typeof gif!=='string')||gif.length>699052||
          !Array.from(kind.options).some(o=>o.value===category)) throw Error()
-      const bytes=Uint8Array.from(atob(gif),c=>c.charCodeAt(0))
+      const bytes=gif instanceof Uint8Array?gif:Uint8Array.from(atob(gif),c=>c.charCodeAt(0))
       inspectGif(bytes)
       if(checksum(bytes)!==crc) throw Error()
       return {kind:category,name:'合成图 '+(i+1)+'.gif',gif:bytes,saved:true}
@@ -97,69 +93,107 @@ function stickerLab(el){
     canvas.getContext('2d').putImageData(new ImageData(data,w,h),0,0)
     return {kind:category,name:'合成图 '+(i+1),canvas,saved:true}
   }
-  function restore(){
-    blocked=false
-    const pending=library().filter(row=>!row.saved)
-    libraries.set(bot.value,pending)
-    reset()
-    try{snapshot=localStorage.getItem(key())}
-    catch{
-      blocked=true
-      notice.textContent='浏览器存储不可用，仅本页有效。'
-      return
-    }
-    try{
-      const stored=snapshot===null?{owner:bot.value,rows:[]}:JSON.parse(snapshot)
-      if(stored.owner!==bot.value) throw Error()
-      const rows=stored.rows
-      if(!Array.isArray(rows)||rows.length>20) throw Error()
-      const restored=rows.map(unpack)
-      if(gifSize(restored)>2*maxGif) throw Error()
-      libraries.set(bot.value,restored.concat(pending.slice(0,20-rows.length)))
-      notice.textContent='本机已保存 '+rows.length+' 张 · 端口 '+location.port
-    }catch{
-      blocked=true
-      notice.textContent='素材数据损坏，未覆盖。可清空当前账号后重新导入。'
-    }
-    reset()
+  const controls=el('stControls')
+  let revision=null
+  // A single structured clone per account keeps GIF byte arrays and metadata atomic.
+  function database(owner,change){
+    return new Promise((resolve,reject)=>{
+      const request=indexedDB.open('luce.sample.stickers',1)
+      request.onupgradeneeded=()=>request.result.createObjectStore('libraries')
+      request.onerror=()=>reject(request.error)
+      request.onsuccess=()=>{
+        const db=request.result
+        let result,failure
+        try{
+          const tx=db.transaction('libraries',change?'readwrite':'readonly')
+          const store=tx.objectStore('libraries')
+          tx.oncomplete=()=>resolve(result)
+          tx.onabort=()=>reject(failure||tx.error||Error('abort'))
+          const read=store.get(owner)
+          read.onsuccess=()=>{
+            try{
+              result=read.result
+              if(!change) return
+              if((result?.revision??null)!==revision||localStorage.getItem(key())!==snapshot)
+                throw Error('conflict')
+              result=change
+              if(change.rows.length||snapshot!==null) store.put(change,owner)
+              else {store.delete(owner); result=null}
+            }catch(err){failure=err;tx.abort()}
+          }
+        }catch(err){reject(err)}
+        finally{db.close()}
+      }
+    })
   }
-  function persist(rows,clear=false){
-    if(blocked&&!clear) return false
+  async function restore(){
+    const owner=bot.value
+    const pending=library().filter(row=>!row.saved)
+    libraries.set(owner,pending)
+    reset()
+    const ticket=epoch
+    controls.disabled=true
+    blocked=true
+    notice.textContent='正在读取本机素材…'
+    let loaded=false
     try{
-      if(!clear&&localStorage.getItem(key())!==snapshot){
-        notice.textContent='其他页面已修改素材，请刷新后重试。'
-        return false
-      }
-      if(gifSize(rows)>2*maxGif){
-        notice.textContent='GIF 合计超过 1 MiB，未更改本机副本。'
-        return false
-      }
-      const value=rows.length?JSON.stringify({owner:bot.value,rows:rows.map(pack)}):null
-      if(value===null) localStorage.removeItem(key())
-      else localStorage.setItem(key(),value)
-      snapshot=value
+      const record=await database(owner)
+      if(ticket!==epoch) return
+      revision=record?.revision??null
+      snapshot=localStorage.getItem(key())
+      loaded=true
+      const stored=record??(snapshot===null?{owner,rows:[]}:JSON.parse(snapshot))
+      if(stored.owner!==owner||!Array.isArray(stored.rows)||stored.rows.length>24) throw Error()
+      const restored=stored.rows.map(unpack)
+      if(gifSize(restored)>24*maxGif) throw Error()
+      libraries.set(owner,restored.concat(pending.slice(0,24-restored.length)))
+      blocked=false
+      notice.textContent='本机已保存 '+restored.length+' 张 · 端口 '+location.port+
+        (!record&&snapshot!==null?' · 已读取旧版，确认保存后迁移至 IndexedDB':'')
+    }catch{
+      if(ticket===epoch) notice.textContent=loaded?'素材数据损坏，未覆盖。可清空当前账号后重新导入。':'浏览器存储不可用，未覆盖本机副本。'
+    }finally{
+      if(ticket===epoch){controls.disabled=false;reset()}
+    }
+  }
+  async function persist(rows,clear=false){
+    if(blocked&&!clear) return false
+    const owner=bot.value
+    controls.disabled=true
+    const ticket=++epoch
+    notice.textContent='正在保存，请勿刷新…'
+    try{
+      const value={owner,revision:crypto.randomUUID(),rows:rows.map(pack)}
+      const committed=await database(owner,value)
+      if(ticket!==epoch) return false
+      revision=committed?.revision??null
       blocked=false
       rows.forEach(row=>row.saved=true)
-      notice.textContent=value?'本机已保存 '+rows.length+' 张 · 端口 '+location.port:'已清除当前账号的本机副本'
+      notice.textContent=rows.length?'本机已保存 '+rows.length+' 张 · 端口 '+location.port:'已清除当前账号的本机副本'
+      // An empty record masks legacy data even if cleanup is interrupted.
+      if(snapshot!==null){
+        try{localStorage.removeItem(key());snapshot=null}
+        catch{notice.textContent+=' · 旧版副本未清理，请检查浏览器权限'}
+      }
       return true
     }catch(err){
-      notice.textContent=(err.name==='QuotaExceededError'?'存储额度不足':'本机存储操作失败')+'，未更改本机副本。'
+      notice.textContent=(err.message==='conflict'?'其他页面已修改素材，请刷新':
+        err.name==='QuotaExceededError'?'存储额度不足':'本机存储操作失败')+'，未更改本机副本。'
       return false
+    }finally{
+      if(ticket===epoch) controls.disabled=false
     }
   }
-  el('stSave').onclick=()=>{
-    if(library().length&&persist(library())) reset()
+  el('stSave').onclick=async()=>{
+    if(library().length&&await persist(library())) reset()
   }
-  remove.onclick=()=>{
+  remove.onclick=async()=>{
     if(!current) return
     const rows=library().filter(row=>row!==current)
-    if(current.saved&&!persist(rows.filter(row=>row.saved))) return
+    if(current.saved&&!await persist(rows.filter(row=>row.saved))) return
     libraries.set(bot.value,rows)
     reset('已删除候选素材')
   }
-  window.addEventListener('storage',event=>{
-    if(!box.hidden&&(event.key===null||event.key===key())) restore()
-  })
   function reset(message='仅文字'){
     current=null
     remove.disabled=true
@@ -174,15 +208,15 @@ function stickerLab(el){
   }
   bot.oninput=restore
   for(const field of [kind,chance,seed]) field.oninput=()=>reset()
-  el('stClear').onclick=()=>{
-    if(!persist([],true)) return
+  el('stClear').onclick=async()=>{
+    if(!await persist([],true)) return
     libraries.delete(bot.value)
     reset()
   }
   files.onchange=async()=>{
     const batch=Array.from(files.files), rows=library()
     reset()
-    if(batch.length+rows.length>20) return reset('超出 20 张上限，本批未导入')
+    if(batch.length+rows.length>24) return reset('超出 24 张上限，本批未导入')
     const ticket=epoch
     files.disabled=true
     const added=[]
@@ -197,8 +231,8 @@ function stickerLab(el){
         if(!isGif&&!['137,80,78,71','71,73,70,56'].includes(header.join()) &&
            header.slice(0,3).join()!=='255,216,255') continue
         if(isGif){
-          if(file.size>maxGif||gifSize(rows)+gifSize(added)+file.size>2*maxGif)
-            return reset('GIF 超过单张 512 KiB 或合计 1 MiB，本批未导入')
+          if(file.size>maxGif||gifSize(rows)+gifSize(added)+file.size>24*maxGif)
+            return reset('GIF 超过单张 512 KiB 或合计 12 MiB，本批未导入')
           const gif=new Uint8Array(await file.arrayBuffer())
           await checkFrames(gif)
           if(ticket!==epoch) return
@@ -253,6 +287,6 @@ function stickerLab(el){
     }
     box.hidden=!active
     if(!active) libraries.clear()
-    if(!active||!el('stCount').textContent) reset()
+    if(!active){controls.disabled=false;reset()}
   }}
 }

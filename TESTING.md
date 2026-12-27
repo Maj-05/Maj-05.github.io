@@ -1,4 +1,4 @@
-# 1.0.0-rc.14 验证记录
+# 1.0.0-rc.15 验证记录
 
 跨组件验收另见 [验收包说明](acceptance/README.md)。rc.11 新增仅限样例的群聊续聊模拟，未改变真实入箱与确认条件。
 
@@ -8,6 +8,7 @@ rc.9 定向验证通过 tests/reference_release.py、tests/reference_panel.py �
 
 | 验证 | 结果 |
 | --- | --- |
+| 整套 GIF | python3 -B tests/sticker_pack.py 使用 1 张旧版合成 GIF 与 23 份填充副本，验证事务中止、重启字节一致、容量、账号隔离和删除。 |
 | GIF 原文件 | python3 -B tests/sticker_gif.py 检查两帧合成 GIF 重启前后字节、时长和循环，旧缩略图兼容、删除、隔离、超限和损坏。 |
 | 缩略图存储 | python3 -B tests/sticker_storage.py 使用临时 Chromium 配置，三次独立启动样例面板与浏览器，检查刷新、重启、账号隔离、删除、模拟额度不足及损坏数据。 |
 | 自制表情库 | python3 -B tests/stickers_panel.py 使用合成 PNG 在 390 和 1366 宽度验证概率、种子、账号隔离、手动确认及无请求降级。 |
