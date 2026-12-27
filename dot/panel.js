@@ -63,6 +63,7 @@ async function refresh(path='accounts', data={}) {
     el('source').textContent=r.sample?'演示模式 · 虚构账号':'本机模式 · 仅回环'
     const box=el('account')
     const ids=r.accounts.map(a=>a.id)
+    syncReferenceSamples(r.sample,ids)
     if(JSON.stringify(ids)!==box.dataset.ids){
       const selected=box.value
       box.replaceChildren(new Option('仅在实验室试用',''),...ids.map(k=>new Option(k,k)))
@@ -101,6 +102,7 @@ async function refresh(path='accounts', data={}) {
     }
   } catch {
     if(id!==seq)return
+    syncReferenceSamples(false,[])
     el('error').textContent='操作未确认。请使用终端中的完整临时地址重新打开面板，核对状态。'
     el('error').hidden=false
     el('cards').replaceChildren()

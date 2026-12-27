@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Luce Link · 接入控制台</title><link rel="stylesheet" href="/panel.css"><script defer src="/panel.js"></script><script defer src="/media.js"></script><script defer src="/gif-maker.js"></script></head>
+<title>Luce Link · 接入控制台</title><link rel="stylesheet" href="/panel.css"><script defer src="/reference.js"></script><script defer src="/media.js"></script><script defer src="/panel.js"></script><script defer src="/gif-maker.js"></script></head>
 <body>
 <header><div class="wrap bar"><b><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#146558"/><path d="M17 9h4a5 5 0 0 1 0 10h-3m-3 4h-4a5 5 0 0 1 0-10h3m-3 3h10" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>Luce Link</b><span id="source">本机控制台</span></div></header>
 <main class="wrap">
@@ -57,10 +57,19 @@
 <button class="primary" id="test">运行模拟</button><output id="result" aria-live="polite"></output>
 <p class="hint">只预览合成消息的授权、规则和入箱范围，不执行去重、投递或回复。block 拦截整条消息，mask 替换匹配文字。规则使用字面匹配，先判断是否拦截。导出只包含规则，可能含自定义匹配词，请妥善保管。</p></article></div></section>
 <section id="media" hidden><h1>媒体预览</h1><p>GIF、APNG、PNG、JPEG、WAV、MP3 和 Ogg（Opus / Vorbis）单个文件最多 8 MiB。仅在浏览器本地处理，不上传、不发送。这里不解析投稿 ZIP，也不校验 QQ Creator 的限额。</p>
-<article id="viewer"><span class="badge">本地预览 · 未发送到 QQ</span><label>选择本机文件<input type="file" id="file" accept="image/gif,.gif,image/apng,.apng,image/png,image/jpeg,audio/wav,.wav,audio/mpeg,.mp3,audio/ogg,.ogg,.opus"></label><div id="preview"></div><p id="meta" role="status"></p><div id="voiceDetails" hidden>
+<article id="viewer"><span class="badge">本地预览 · 未发送到 QQ</span><label>选择本机文件<input type="file" id="file" accept="image/gif,.gif,image/apng,.apng,image/png,image/jpeg,audio/wav,.wav,audio/mpeg,.mp3,audio/ogg,.ogg,.opus"></label>
+<details id="quoteSamples" hidden>
+<summary>引用消息与附件 · 仅合成样例</summary>
+<p>演示账号只影响这里的引用，不读取 QQ。打开合成附件会替换当前预览。</p>
+<label>当前演示账号<select id="quoteAccount"></select></label>
+<label>引用事件<select id="quoteEvent"></select></label>
+<p id="quoteText"></p><blockquote id="quoteSource"></blockquote>
+<p id="quoteState" role="status"></p><button id="quoteOpen">查看合成附件</button>
+</details>
+<p id="quotePlaying"></p><div id="preview"></div><p id="meta" role="status"></p><div id="voiceDetails" hidden>
 <button id="stopAudio">停止并回到开头</button>
-<label>引用消息编号（可选，仅本地备注）<input id="voiceRef" autocomplete="off" maxlength="24" placeholder="例如 -41"></label>
-<small>不查询原消息，不转写。切换或清除文件时删除备注。</small>
+<label id="voiceLabel">引用消息编号（可选，仅本地备注）<input id="voiceRef" autocomplete="off" maxlength="24" placeholder="例如 -41"></label>
+<small id="voiceHint">不查询原消息，不转写。切换或清除文件时删除备注。</small>
 <p id="voiceNote" role="status"></p></div>
 <button id="motion" hidden></button> <button id="clear">清除预览</button></article>
 <article id="maker">
@@ -73,4 +82,4 @@
 <p id="gifStatus" role="status">等待添加图片 · 未发送到 QQ</p>
 <div id="gifResult"></div>
 </article></section>
-<footer>Luce Link &nbsp; / &nbsp; 1.0.0-rc.7</footer></main></body></html>
+<footer>Luce Link &nbsp; / &nbsp; 1.0.0-rc.8</footer></main></body></html>

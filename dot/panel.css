@@ -89,3 +89,8 @@ h1{font-size:30px;line-height:1.3;margin:0}h2{font-size:18px;margin:0}p,small,fo
 #maker button:disabled{cursor:not-allowed}
 #gifResult img{max-height:480px;object-fit:contain}
 #viewer [hidden]{display:none}#voiceDetails{margin:12px 0}#voiceNote{overflow-wrap:anywhere}
+#quoteSamples{border-block:1px solid #dce5e1;padding:14px 0}
+#quoteSamples summary{cursor:pointer;color:#115947;font-weight:600}
+#quoteSource{margin:12px 0;border-left:4px solid #146558;padding:12px;background:#f1f7f4}
+#quotePlaying{overflow-wrap:anywhere;color:#115947;font-weight:600}
+#quotePlaying:empty{display:none}

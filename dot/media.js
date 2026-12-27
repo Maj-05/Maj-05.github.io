@@ -1,8 +1,8 @@
 'use strict'
-;(() => {
+const syncReferenceSamples=(() => {
   const get=id=>document.getElementById(id)
   const field=get('file'), preview=get('preview'), meta=get('meta'), motion=get('motion')
-  let ticket=0, url, audioTimer
+  let ticket=0, url, audioTimer, synthetic=false
   const stop=get('stopAudio'), ref=get('voiceRef'), details=get('voiceDetails')
   function halt(){
     const player=preview.querySelector('audio')
@@ -102,6 +102,7 @@
       player.removeAttribute('src')
       player.load()
     }
+    get('quotePlaying').textContent=''
     details.hidden=true
     ref.value=''
     get('voiceNote').textContent=''
@@ -113,6 +114,7 @@
   }
   function clear(){
     ticket++
+    synthetic=false
     release()
     meta.textContent=''
     field.value=''
@@ -223,8 +225,10 @@
     throw Error('invalid')
   }
 
-  field.onchange=async()=>{
-    const current=++ticket, file=field.files[0]
+  field.onchange=()=>load(field.files[0])
+  async function load(file,origin=''){
+    const current=++ticket
+    synthetic=Boolean(origin)
     release()
     meta.textContent=''
     if(!file)return
@@ -237,6 +241,8 @@
       const blob=new Blob([bytes],{type:info.mime})
       function show(still){
         release()
+        get('quotePlaying').textContent=origin
+        get('voiceLabel').hidden=get('voiceHint').hidden=Boolean(origin)
         const n=document.createElement(audio?'audio':'img')
         if(audio){
           n.controls=true
@@ -302,4 +308,5 @@
         err.message==='format'?'不支持的文件格式':'文件损坏或无法读取'
     }
   }
+  return setupReferenceSamples(load,clear,()=>{if(synthetic)clear()})
 })()
