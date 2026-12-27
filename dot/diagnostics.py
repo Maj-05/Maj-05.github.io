@@ -1,5 +1,7 @@
 """Read local metadata only. Never probe a peer, open SQLite or echo raw errors."""
 from importlib.metadata import version, PackageNotFoundError
+from datetime import datetime, timezone
+import re
 import os
 import sqlite3
 import sys
@@ -11,6 +13,19 @@ from rule_store import JOURNAL
 
 BAD = (ValueError, KeyError, TypeError, RecursionError, OSError)
 REASONS = {
+    "ws_handshake_invalid": ("WS 握手响应异常","确认端口提供正向 WebSocket，握手响应须符合 HTTP/1.1。"),
+    "adapter_refused": ("适配器未连接","本机拒绝连接。确认适配器已启动，核对端口。"),
+    "adapter_timeout": ("适配器超时","核对握手、动作响应与本机负载。"),
+    "adapter_closed": ("适配器掉线","连接已关闭，检查适配器和网关重连记录。"),
+    "stream_timeout": ("事件流超时","长时间未收到 SSE 数据，检查心跳。"),
+    "site_timeout": ("站点超时","检查网络和站点是否休眠。超时不能确认休眠或送达。"),
+    "site_unreachable": ("站点不可达","检查网络、证书和站点运行情况。"),
+    "invalid_event": ("事件格式异常","检查 SSE 数据是否为 OneBot 事件。"),
+    "invalid_onebot": ("适配器响应异常","检查 WebSocket 返回的数据格式。"),
+    "frame_limit": ("事件超限","事件超过本地读取限制。"),
+    "response_limit": ("响应超限","动作返回内容超过本地读取限制。"),
+    "action_rejected": ("动作请求被拒绝","旧记录未保留 HTTP 状态码。"),
+    "action_unavailable": ("动作不可用","核对适配器连接及动作支持。"),
     "site_health_invalid": ("站点响应异常","无法确认多账号隔离，请核对健康检查字段和站点版本。"),
     "wrong_account": ("账号不匹配","保持停用，核对客户端登录账号与配置。"),
     "qq_offline": ("客户端离线","在受信任的客户端核对在线状态。"),
@@ -28,9 +43,43 @@ def item(label, state, value, hint=""):
     return dict(label=label, state=state, value=value, hint=hint)
 
 
+HTTP = re.compile(r"(site|stream|action|ws)_http_([3-5][0-9]{2})")
+LOCATIONS = {"site":"站点","stream":"SSE 事件流","action":"OneBot 动作","ws":"WS 握手"}
+
+
+def reason(state):
+    if state in REASONS:
+        return REASONS[state]
+    match=HTTP.fullmatch(state)
+    if not match:
+        return None
+    scope,code=match.groups()
+    label=LOCATIONS[scope]
+    if code in ("401","403"):
+        tip="核对站点设备授权和访问权限。" if scope=="site" else "核对本机适配器令牌和权限。"
+        return label+"拒绝访问","HTTP "+code+" · "+tip+"勿分享令牌。"
+    if code=="404":
+        tip={"stream":"检查 SSE 根路径与 /_events，不要填写 HTTP 上报地址。",
+             "action":"核对动作根路径和适配器支持的 OneBot 动作。",
+             "ws":"核对正向 WebSocket 路径，勿使用 HTTP 推送地址。",
+             "site":"检查站点桥接路由和已部署版本。"}[scope]
+    elif code in ("408","504","524"):
+        tip="请求或上游响应超时。请先核对送达状态，避免重复发送。"
+    elif code=="429":
+        tip="请求受到限流，请稍后再检查。"
+    elif scope=="site" and code in ("502","503"):
+        tip="检查站点是否休眠或上游不可用。仅凭此状态码无法确认休眠。"
+    else:
+        tip="核对接口配置及服务状态。"
+    return label+" HTTP "+code,tip
+
+
 def connection(record):
+    def row(status,code,value,hint):
+        level={"ready":"ok","idle":"info"}.get(status,"warn")
+        return dict(item("连接记录",level,value,hint),status=status,code=code)
     if record is None:
-        return item("连接记录","info","暂无记录","无法判断在线状态。")
+        return row("idle","no_record","暂无记录","尚未确认连接，无法判断在线状态。")
     try:
         checked=record["checked"]
         state=record["state"]
@@ -38,19 +87,35 @@ def connection(record):
             raise ValueError()
         age=int(time.time())-checked
         if age<0:
-            return item("连接记录","warn","时间异常","核对本机时间，再查看新记录。")
+            return row("invalid","clock","时间异常","核对本机时间，再查看新记录。")
+        detail=reason(state)
+        code=state if detail or state=="ready" else "unknown"
         if age>90 and state!="stopped":
-            prev=REASONS.get(state)
-            hint=("上次记录为"+prev[0]+"。"+prev[1]) if prev else "检查休眠和网关运行状态。"
-            return item("连接记录","warn","记录过期",f"{age} 秒前更新。"+hint)
+            hint=("上次记录为"+detail[0]+"。"+detail[1]) if detail else "核对网关进程和云电脑是否休眠，无法据此判断站点状态。"
+            return row("stale",code,"记录过期",f"{age} 秒前更新。"+hint)
         if state=="ready":
-            return item("连接记录","ok","上次正常",f"{age} 秒前更新，未验证实际送达。")
-        if state in ("site_http_401","site_http_403"):
-            return item("连接记录","warn","站点拒绝访问","在站点核对设备授权，勿分享令牌。")
-        value,hint=REASONS.get(state,("原因未明","请在本机检查适配器和站点状态。"))
-        return item("连接记录","warn",value,hint)
+            return row("ready",code,"上次正常",f"{age} 秒前更新，未验证实际送达。")
+        value,hint=detail or ("原因未明","请在本机检查适配器和站点状态。")
+        return row("stopped" if state=="stopped" else "error",code,value,hint)
     except BAD:
-        return item("连接记录","warn","格式异常","检查本机状态文件是否完整。")
+        return row("invalid","invalid_record","格式异常","检查本机状态文件是否完整。")
+
+
+def safe_download(sample,accounts):
+    # Only use enums produced above. Never serialize account rows or original records.
+    states=set()
+    for account in accounts:
+        last=account["checks"][-1]
+        status,code=last.get("status"),last.get("code")
+        if status not in ("invalid","ready","idle","stale","stopped","error"):
+            status="invalid"
+        if not isinstance(code,str) or not (code in ("no_record","clock","ready","unknown","invalid_record")
+                                           or reason(code)):
+            code="unavailable"
+        states.add((status,code))
+    return dict(version="1.0.0-rc.10",generated_utc=datetime.now(timezone.utc).isoformat(timespec="seconds"),
+                mode="sample" if sample else "local",
+                connections=[dict(status=status,code=code) for status,code in sorted(states)])
 
 
 def isolation(record, mode):
@@ -137,7 +202,7 @@ def report(app):
             if row["paused"]:
                 rows.append(item("收件","info","已暂停"))
             checked = int(time.time()) - row["age"]
-            record = dict(checked=checked, health_at=checked, state=row["state"], accountReceipts=True)
+            record = dict(checked=checked, health_at=checked, state="stream_http_404" if row["state"]=="stale" else row["state"], accountReceipts=True)
             rows.append(isolation(record, "confirm"))
             rows.append(connection(record))
             accounts.append(dict(id=row["id"],checks=rows))
@@ -154,4 +219,4 @@ def report(app):
                     accounts.append(dict(id=key,checks=inspect_account(app,root)))
         except BAD:
             checks.append(item("数据目录","warn","读取失败","检查目录权限和磁盘状态。"))
-    return dict(sample=app.sample,checks=checks,accounts=accounts)
+    return dict(sample=app.sample,checks=checks,accounts=accounts,download=safe_download(app.sample,accounts))

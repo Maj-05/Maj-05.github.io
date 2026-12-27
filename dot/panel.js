@@ -23,6 +23,9 @@ for(const b of document.querySelectorAll('[data-tab]')) b.onclick=()=>{
 let healthTicket=0
 async function diagnose(){
   const ticket=++healthTicket
+  const download=el('downloadHealth')
+  download.disabled=true
+  download.onclick=null
   const status=el('healthSummary'), cards=el('healthCards')
   status.textContent='正在读取本机记录…'
   cards.replaceChildren()
@@ -46,6 +49,17 @@ async function diagnose(){
     for(const account of report.accounts)block(account.id,account.checks)
     status.replaceChildren(node('span',(report.sample?'演示模式':'本机模式')+' · '+report.accounts.length+' 个账号 · '+warnings+' 项需检查'),
       node('small','读取于 '+new Date().toLocaleTimeString('zh-CN',{hour12:false})))
+    if(report.download){
+      const payload=JSON.stringify(report.download,null,2)
+      download.onclick=()=>{
+        const link=document.createElement('a')
+        link.href=URL.createObjectURL(new Blob([payload],{type:'application/json'}))
+        link.download='luce-diagnostics.json'
+        link.click()
+        setTimeout(()=>URL.revokeObjectURL(link.href),1000)
+      }
+      download.disabled=false
+    }
   }catch{
     if(ticket!==healthTicket)return
     cards.replaceChildren()

@@ -64,6 +64,7 @@ class StreamPeer:
         self.events = deque()
         self.incoming = queue.Queue(100)
         self.closed = threading.Event()
+        self.failure = "stream_closed"
 
     def pump(self, response):
         try:
@@ -71,6 +72,14 @@ class StreamPeer:
                 if self.closed.is_set():
                     break
                 self.incoming.put_nowait(item)
+        except queue.Full:
+            self.failure = "onebot_busy"
+        except TimeoutError:
+            self.failure = "stream_timeout"
+        except Offline as err:
+            self.failure = str(err)
+        except (ValueError, RecursionError):
+            self.failure = "invalid_event"
         except Exception:
             pass
         finally:
@@ -83,7 +92,9 @@ class StreamPeer:
             conn.request("GET", self.path + "/_events", headers={**self.headers, "Accept": "text/event-stream"})
             sock = conn.sock
             with conn.getresponse() as response:
-                if response.status != 200 or response.headers.get_content_type() != "text/event-stream":
+                if response.status != 200:
+                    raise Offline(f"stream_http_{response.status}")
+                if response.headers.get_content_type() != "text/event-stream":
                     raise Offline("stream_rejected")
                 sock.settimeout(45)
                 reader = threading.Thread(target=self.pump, args=(response,), daemon=True)
@@ -100,21 +111,23 @@ class StreamPeer:
 
     def read(self, timeout):
         if self.closed.is_set():
-            raise Offline("stream_closed")
+            raise Offline(self.failure)
         try:
             return self.incoming.get(timeout=timeout)
         except queue.Empty:
             raise TimeoutError from None
 
     def call(self, action, **params):
-        if self.closed.is_set() or action not in ACTIONS:
+        if self.closed.is_set():
+            raise Offline(self.failure)
+        if action not in ACTIONS:
             raise Offline("action_unavailable")
         with closing(http.client.HTTPConnection("127.0.0.1", self.port, timeout=8)) as conn:
             conn.request("POST", self.path + "/" + action, json.dumps(params).encode(),
                          {**self.headers, "Content-Type":"application/json"})
             with conn.getresponse() as response:
                 if response.status != 200:
-                    raise Offline("action_rejected")
+                    raise Offline(f"action_http_{response.status}")
                 raw = response.read(LIMIT + 1)
                 if len(raw) > LIMIT:
                     raise Offline("response_limit")
@@ -127,12 +140,25 @@ class StreamPeer:
                 raise Offline("onebot_busy")
             self.events.append(self.incoming.get_nowait())
         if self.closed.is_set():
-            raise Offline("stream_closed")
+            raise Offline(self.failure)
         return item.get("data") or {}
 
 
 @contextmanager
 def connect(cfg):
+    try:
+        with adapter(cfg) as peer:
+            yield peer
+    except ConnectionRefusedError:
+        raise Offline("adapter_refused") from None
+    except TimeoutError:
+        raise Offline("adapter_timeout") from None
+    except (ConnectionResetError, BrokenPipeError, http.client.RemoteDisconnected):
+        raise Offline("adapter_closed") from None
+
+
+@contextmanager
+def adapter(cfg):
     token = cfg["token"]
     if not isinstance(token, str) or not re.fullmatch(r"[!-~]{32,10000}", token):
         raise ValueError("需要至少 32 位本机令牌")
@@ -143,9 +169,17 @@ def connect(cfg):
     else:
         from websockets.sync.client import connect as websocket
         url = "ws://127.0.0.1:" + str(target["port"]) + (target["path"] or "/")
-        with websocket(url, proxy=None, compression=None, max_size=LIMIT, open_timeout=6, close_timeout=3,
-                       additional_headers={"Authorization":"Bearer "+cfg["token"]}) as ws:
-            yield SocketPeer(ws)
+        from websockets.exceptions import InvalidStatus, ConnectionClosed, InvalidHandshake
+        try:
+            with websocket(url, proxy=None, compression=None, max_size=LIMIT, open_timeout=6, close_timeout=3,
+                           additional_headers={"Authorization":"Bearer "+cfg["token"]}) as ws:
+                yield SocketPeer(ws)
+        except InvalidStatus as err:
+            raise Offline(f"ws_http_{err.response.status_code}") from None
+        except InvalidHandshake:
+            raise Offline("ws_handshake_invalid") from None
+        except ConnectionClosed:
+            raise Offline("adapter_closed") from None
 
 
 @contextmanager
@@ -265,7 +299,7 @@ def demo():
 def main():
     os.umask(0o077)
     logging.disable(logging.CRITICAL)
-    parser = argparse.ArgumentParser(description="Luce Link 1.0.0-rc.9 · 本机 QQ 接入")
+    parser = argparse.ArgumentParser(description="Luce Link 1.0.0-rc.10 · 本机 QQ 接入")
     parser.add_argument("action", choices=["init","switch","probe","check","run","status","demo","panel","mcp","setup","adapters"])
     parser.add_argument("bot", nargs="?", help="机器人 QQ 号")
     parser.add_argument("--protocol", choices=["ws","sse"], default="ws")

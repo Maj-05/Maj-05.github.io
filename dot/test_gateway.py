@@ -15,6 +15,66 @@ from test_relay import CFG, MockSite, event, DRAFT, REF
 
 
 class GatewayTests(unittest.TestCase):
+    def test_http_diagnostic_sources(self):
+        from gateway import StreamPeer
+        class Handler(BaseHTTPRequestHandler):
+            protocol_version="HTTP/1.1"
+            def log_message(self,*args):
+                pass
+            def do_GET(self):
+                self.send_error(401 if self.path.startswith("/auth") else 404)
+            def do_POST(self):
+                self.send_error(403)
+        with ThreadingHTTPServer(("127.0.0.1",0),Handler) as server:
+            threading.Thread(target=server.serve_forever,kwargs=dict(poll_interval=.02),daemon=True).start()
+            try:
+                cfg=dict(CFG,port=server.server_port,protocol="sse",path="/missing")
+                for path,protocol,code in [("/missing","sse","stream_http_404"),("/auth","sse","stream_http_401"),
+                                           ("/auth","ws","ws_http_401"),("/missing","ws","ws_http_404")]:
+                    with self.assertRaisesRegex(Offline,"^"+code+"$"),connect(dict(cfg,protocol=protocol,path=path)):
+                        self.fail()
+                Handler.protocol_version="HTTP/1.0"
+                with self.assertRaisesRegex(Offline,"ws_handshake_invalid"),connect(dict(cfg,protocol="ws")):
+                    self.fail()
+                with self.assertRaisesRegex(Offline,"action_http_403"):
+                    StreamPeer(cfg).call("get_status")
+            finally:
+                server.shutdown()
+
+    def test_queue_overflow_and_stream_idle(self):
+        from gateway import StreamPeer
+        from unittest.mock import Mock
+        cfg=dict(CFG,port=12345,path="")
+        for stream,code in [(io.BytesIO(b'data: {"post_type":"message"}\n\n'*101),"onebot_busy"),
+                            (io.BytesIO(b""),"stream_closed")]:
+            peer=StreamPeer(cfg)
+            peer.pump(stream)
+            for operation in (lambda:peer.read(0),lambda:peer.call("get_status")):
+                with self.assertRaisesRegex(Offline,code):
+                    operation()
+        peer=StreamPeer(cfg)
+        stream=Mock()
+        stream.readline.side_effect=TimeoutError()
+        peer.pump(stream)
+        with self.assertRaisesRegex(Offline,"stream_timeout"):
+            peer.read(0)
+
+    def test_adapter_and_site_network_errors(self):
+        from unittest.mock import patch
+        from urllib.error import URLError, HTTPError
+        from relay import Site
+        cfg=dict(CFG,port=12345,protocol="sse",path="",origin="https://demo.invalid")
+        for err,code in [(ConnectionRefusedError(),"adapter_refused"),(TimeoutError(),"adapter_timeout"),
+                         (ConnectionResetError(),"adapter_closed")]:
+            with patch("http.client.HTTPConnection.request",side_effect=err), self.assertRaisesRegex(Offline,code),connect(cfg):
+                self.fail()
+        site=Site(cfg)
+        for err,code in [(TimeoutError(),"site_timeout"),(URLError(TimeoutError()),"site_timeout"),
+                         (URLError("private"),"site_unreachable"),
+                         (HTTPError(cfg["origin"],502,"private",{},io.BytesIO(b'bad gateway')),"site_http_502")]:
+            with patch.object(site.opener,"open",side_effect=err), self.assertRaisesRegex(Offline,code):
+                site("v2/inbox",{})
+
     def test_parser(self):
         sample = b': ping\r\n\r\nid: 13\ndata: {"post_type":"message",\ndata: "x":1}\n\ndata: {"post_type":"notice"}'
         self.assertEqual(list(frames(io.BytesIO(sample))), [{"post_type":"message","x":1}])

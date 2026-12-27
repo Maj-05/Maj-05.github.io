@@ -65,12 +65,21 @@ class Site:
         except urllib.error.HTTPError as e:
             with e:
                 if path == "v2/inbox" and e.code == 502:
-                    result = json.loads(e.read(1024))
-                    if result.get("ref"):
+                    try:
+                        result = json.loads(e.read(1024))
+                    except (ValueError, RecursionError, OSError):
+                        result = None
+                    if isinstance(result, dict) and result.get("ref"):
                         return result
                 if e.code == 409 and path in ("v2/inbox", "qq-inbox", "v2/retract"):
                     return {}
                 raise Offline("site_http_" + str(e.code)) from None
+        except urllib.error.URLError as e:
+            raise Offline("site_timeout" if isinstance(e.reason, TimeoutError) else "site_unreachable") from None
+        except TimeoutError:
+            raise Offline("site_timeout") from None
+        except OSError:
+            raise Offline("site_unreachable") from None
         return result
 
 

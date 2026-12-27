@@ -45,6 +45,15 @@ with subprocess.Popen([sys.executable,"-B",str(root/"dot/gateway.py"),"panel","-
                 expect(page.locator('#healthCards')).to_contain_text('站点声明支持')
                 expect(page.locator('#healthCards')).to_contain_text('尚未确认')
                 expect(page.locator('#healthCards')).to_contain_text('演示内存')
+                expect(page.locator('#healthCards')).to_contain_text('SSE 事件流 HTTP 404')
+                before=len(posts)
+                with page.expect_download() as report:
+                    page.click('#downloadHealth')
+                data=json.loads(report.value.path().read_text())
+                assert set(data)=={'generated_utc','version','mode','connections'}
+                assert data['mode']=='sample' and data['version']==(root/'VERSION').read_text().strip()
+                assert data['connections']==[dict(status='ready',code='ready'),dict(status='stale',code='stream_http_404')]
+                assert len(posts)==before
                 assert page.evaluate("document.documentElement.scrollWidth")<=width
                 if "--screens" in sys.argv:
                     page.screenshot(path=str(root.parent/f"diagnostics-{width}.png"),full_page=True)
@@ -54,6 +63,7 @@ with subprocess.Popen([sys.executable,"-B",str(root/"dot/gateway.py"),"panel","-
                 page.click('#recheck')
                 expect(page.locator('#healthSummary')).to_contain_text('不可用')
                 expect(page.locator('#healthCards article')).to_have_count(0)
+                expect(page.locator('#downloadHealth')).to_be_disabled()
                 page.click('#recheck')
                 expect(page.locator('#healthCards article')).to_have_count(3)
                 page.click('[data-tab="home"]')

@@ -208,6 +208,36 @@ class ConsoleTests(unittest.TestCase):
             peer.read.assert_called_once()
         self.assertNotIn("accountReceipts",json.loads((self.root/"status.json").read_text()))
 
+    def test_redacted_download(self):
+        from datetime import datetime
+        profile=self.configure()
+        alias=self.app.snapshot()["accounts"][0]["id"]
+        for state,expected in [("stream_http_404","stream_http_404"),("site_http_401","site_http_401"),
+                               ("onebot_busy","onebot_busy"),("site_http_404?token=unsafe","unknown"),
+                               ("https://private.invalid/path?auth=unsafe","unknown")]:
+            record=dict(checked=int(time.time()),state=state,message="private words",account=CFG["bot"],
+                        token=profile["token"],path=str(self.root),url="https://private.invalid/?auth=unsafe")
+            (self.root/"status.json").write_text(json.dumps(record))
+            out=self.diagnose()["download"]
+            self.assertEqual(set(out),{"generated_utc","version","mode","connections"})
+            self.assertTrue(datetime.fromisoformat(out["generated_utc"]).tzinfo)
+            self.assertEqual(out["mode"],"local")
+            self.assertEqual(out["version"],(Path(__file__).resolve().parents[1]/"VERSION").read_text().strip())
+            self.assertEqual(out["connections"],[dict(status="error",code=expected)])
+            for value in [alias,profile["token"],profile["credential"],"private","unsafe",str(self.root)]:
+                self.assertNotIn(value,json.dumps(out))
+
+    def test_diagnostic_stale_and_ambiguous(self):
+        from diagnostics import connection
+        self.assertEqual(connection(None)["status"],"idle")
+        for code,label in [("stream_http_404","SSE"),("ws_http_401","拒绝访问"),("site_http_503","无法确认休眠"),
+                           ("adapter_timeout","超时"),("onebot_busy","积压"),("adapter_refused","未连接")]:
+            row=connection(dict(checked=int(time.time()),state=code))
+            self.assertIn(label,row["value"]+row["hint"])
+        stale=connection(dict(checked=int(time.time())-91,state="action_http_404"))
+        self.assertEqual(stale["status"],"stale")
+        self.assertIn("OneBot 动作 HTTP 404",stale["hint"])
+
     def test_diagnostic_records(self):
         self.configure()
         for age,state,expected in [(2,"ready","上次正常"),(100,"ready","记录过期"),

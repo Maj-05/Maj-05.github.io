@@ -86,6 +86,7 @@ class Console:
         rows = []
         for key,root in self.roots().items():
             state,age,wake = "idle",None,"idle"
+            detail=None
             mode,transport,groups,count = "-", "-",0,0
             if self.sample:
                 ok = key=="demo-01"
@@ -106,7 +107,10 @@ class Console:
                         if not isinstance(record,dict):
                             raise ValueError()
                         age = int(time.time())-int(record["checked"])
+                        from diagnostics import reason
                         state = record["state"] if record["state"] in TIPS else "error"
+                        if state=="error" and isinstance(record["state"],str):
+                            detail=reason(record["state"])
                         if age<0 or age>90 and state!="stopped":
                             state="stale"
                         if record.get("wake") in ("accepted","unconfirmed"):
@@ -122,7 +126,7 @@ class Console:
             if key.startswith("invalid-"):
                 state="invalid"
             rows.append(dict(id=key,mode=mode,transport=transport,groups=groups,rules=count,
-                             state=state,age=age,wake=wake,paused=paused,tip=TIPS[state]))
+                             state=state,age=age,wake=wake,paused=paused,tip=" · ".join(detail) if state=="error" and detail else TIPS[state]))
         return {"sample":self.sample,"accounts":rows}
 
     def validate_catalog(self, sources, rules):
@@ -427,7 +431,7 @@ def rpc(app,msg):
         if method=="initialize":
             v=params.get("protocolVersion")
             result=dict(protocolVersion=v if v in ("2024-11-05","2025-03-26","2025-06-18","2025-11-25") else "2025-06-18",
-                        capabilities={"tools":{}},serverInfo=dict(name="luce-link",version="1.0.0-rc.9"))
+                        capabilities={"tools":{}},serverInfo=dict(name="luce-link",version="1.0.0-rc.10"))
         elif method=="ping":
             result={}
         elif method=="tools/list":
