@@ -353,7 +353,8 @@ def server(app,port=0):
         def do_GET(self):
             if self.headers.get("Host")!=host:
                 return self.reply(403)
-            files={"/":("panel.html","text/html"),"/panel.js":("panel.js","text/javascript"),"/media.js":("media.js","text/javascript"),"/panel.css":("panel.css","text/css")}
+            files={"/":("panel.html","text/html"),"/panel.js":("panel.js","text/javascript"),"/media.js":("media.js","text/javascript"),
+                   "/gif-maker.js":("gif-maker.js","text/javascript"),"/panel.css":("panel.css","text/css")}
             if wizard:
                 files={"/":("setup.html","text/html"),"/setup.js":("setup.js","text/javascript"),
                        "/panel.css":("panel.css","text/css")}
@@ -426,7 +427,7 @@ def rpc(app,msg):
         if method=="initialize":
             v=params.get("protocolVersion")
             result=dict(protocolVersion=v if v in ("2024-11-05","2025-03-26","2025-06-18","2025-11-25") else "2025-06-18",
-                        capabilities={"tools":{}},serverInfo=dict(name="luce-link",version="1.0.0-rc.5"))
+                        capabilities={"tools":{}},serverInfo=dict(name="luce-link",version="1.0.0-rc.6"))
         elif method=="ping":
             result={}
         elif method=="tools/list":
