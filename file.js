@@ -30,6 +30,20 @@ if (i < 0) {
       link.before(action)
     }
   }
+  if (p.slug === 'pocket-tools' || p.slug === 'memewiki') {
+    const pocket = p.slug === 'pocket-tools'
+    const commit = pocket
+      ? 'c3cb0a40ada0c640b27121ea88197bfa7bba75a2'
+      : '14a575290e56c1ab9de498abdc6a7630070791ef'
+    document.querySelector('#detail-desc').textContent += pocket
+      ? ' 三个服务保持不变。公开模板 bundle/ 不能直接安装。构建后在项目根目录运行 node .\\generate-bundle.cjs . ，再在 DSH 的「插件 → 添加插件」中选择 bundle.local/。Windows 真实构建和 DSH 宿主加载尚待验证。'
+      : ' 现在发送「#梗百科统计」会进入统计处理流程。插件禁用时不响应。'
+    const source = link.cloneNode(false)
+    source.id = p.slug + '-source'
+    source.href = p.url + '/archive/' + commit + '.zip'
+    source.textContent = '下载源码 ZIP（' + commit.slice(0, 7) + '）↗'
+    link.before(source)
+  }
   if (p.slug === 'dsh-insights') {
     document.querySelector('#detail-desc').textContent += ' 可检索从会话中提取的决策、待办和问题。原始事件日志仍是唯一数据来源。本次仅修复查看器高亮，19 项 Node.js 测试全部通过。'
     const source = link.cloneNode(false)
