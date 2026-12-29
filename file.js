@@ -49,8 +49,8 @@ if (i < 0) {
     }
   }
   if (p.slug === 'workshop') {
-    const commit = '587da217cc87846a1505c02482ea168b98490d27'
-    document.querySelector('#detail-desc').textContent += ' 工具先在临时目录构建归档，预览图下载、格式检查或文件复制失败时会清理临时目录。只有指定 --push 才会上传，范围仅限本次清单中的文件。使用合成数据的 11 项测试全部通过，Node.js 18 和 24 的 CI 均通过。尚未验证真实 Steam 访问、真实上传、Windows 环境及并发修改目录的情况。'
+    const commit = 'd0cb3d1ff57c9da0920d4c2604af47cb13502935'
+    document.querySelector('#detail-desc').textContent += ' 工具先在临时目录构建归档，预览图下载、格式检查或文件复制失败时会清理临时目录。只有指定 --push 才会上传，范围仅限本次清单中的文件。使用合成数据运行 CLI，在 Node.js 18 和 24 下，Windows Server 2025 各通过 14 项测试，均无跳过，Linux 各通过 12 项。Windows 测试覆盖含中文和空格的路径、仅大小写不同的重叠路径、目录联接（junction）、符号链接及失败清理。尚未验证 Windows 10/11 桌面环境、并发修改目录、真实 Steam 访问或真实上传。'
     const source = link.cloneNode(false)
     source.id = 'workshop-source'
     source.href = p.url + '/archive/' + commit + '.zip'
