@@ -13,6 +13,19 @@ if (i < 0) {
   const link = document.querySelector('#detail-link')
   if (p.url) { link.href = p.url; link.style.display = '' }
   else { link.href = '#'; link.style.display = 'none' }
+  if (p.slug === 'workflow-studio') {
+    document.querySelector('#detail-desc').textContent += ' 导入时会检查重复节点 ID、无效连线和循环依赖。若本地草稿损坏，编辑器会暂停自动保存，保留原数据。可导入有效的 JSON 备份恢复。安装时请解压 GitHub 自动生成的源码 ZIP，在 DSH 的「插件 → 添加插件」中选择 bundle/ 目录并重启。'
+    for (const [id, path, title] of [
+      ['release', '/releases/tag/v1.0.0', '查看 v1.0.0 发布说明 ↗'],
+      ['source', '/archive/refs/tags/v1.0.0.zip', '下载 v1.0.0 源码 ZIP ↗'],
+    ]) {
+      const action = link.cloneNode(false)
+      action.id = p.slug + '-' + id
+      action.href = p.url + path
+      action.textContent = title
+      link.before(action)
+    }
+  }
   if (p.slug === 'limbus' || p.slug === 'astrbot-limbus') {
     const download = link.cloneNode(false)
     download.id = p.slug + '-release'
