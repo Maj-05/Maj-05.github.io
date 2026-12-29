@@ -30,6 +30,15 @@ if (i < 0) {
       link.before(action)
     }
   }
+  if (p.slug === 'workshop') {
+    const commit = '587da217cc87846a1505c02482ea168b98490d27'
+    document.querySelector('#detail-desc').textContent += ' 工具先在临时目录构建归档，预览图下载、格式检查或文件复制失败时会清理临时目录。只有指定 --push 才会上传，范围仅限本次清单中的文件。使用合成数据的 11 项测试全部通过，Node.js 18 和 24 的 CI 均通过。尚未验证真实 Steam 访问、真实上传、Windows 环境及并发修改目录的情况。'
+    const source = link.cloneNode(false)
+    source.id = 'workshop-source'
+    source.href = p.url + '/archive/' + commit + '.zip'
+    source.textContent = '下载源码 ZIP（' + commit.slice(0, 7) + '）↗'
+    link.before(source)
+  }
   if (p.slug === 'hunt') {
     const commit = '5f60d87760e287ee5856ac344a1e9d6b2fa400a8'
     document.querySelector('#detail-desc').textContent += ' 服务会校验端口和空白查询，错误响应不再暴露内部异常。三组回归测试均通过，测试使用合成上游数据，实际启动本地 HTTP 服务并调用 CLI。主分支 CI 已通过，尚未验证真实上游服务。'
