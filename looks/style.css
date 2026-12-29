@@ -44,3 +44,10 @@ section,.tools,footer{justify-content:space-between}section{padding:56px 0 32px;
 .art:has(> img.cover[src^="qili/"]){background:#19383a url("qili/railway.svg") center/100% 100% no-repeat}
 .art:has(> img.cover[src^="qili/"]) small{color:#ffe2a4}
 @media(max-width:650px){article .art:has(> img.cover[src^="qili/"]) small{background:#19383a}}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.actions button{flex:1 0 auto;justify-content:center;padding:12px;border-radius:4px}
+.actions #flip{width:auto}
+#share,#share-url{border:1px solid var(--line);background:var(--panel);color:inherit}
+#share:hover,#share-url:focus{border-color:var(--accent)}
+#manual{margin-top:12px;font-size:14px}
+#share-url{display:block;width:100%;margin-top:6px;padding:10px;font-size:16px}
