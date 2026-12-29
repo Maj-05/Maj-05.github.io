@@ -33,10 +33,10 @@ if (i < 0) {
   if (p.slug === 'pocket-tools' || p.slug === 'memewiki') {
     const pocket = p.slug === 'pocket-tools'
     const commit = pocket
-      ? 'c3cb0a40ada0c640b27121ea88197bfa7bba75a2'
+      ? '5b029bc030b85e334f46df3fe915e74ffa421a77'
       : '14a575290e56c1ab9de498abdc6a7630070791ef'
     document.querySelector('#detail-desc').textContent += pocket
-      ? ' 三个服务保持不变。公开模板 bundle/ 不能直接安装。构建后在项目根目录运行 node .\\generate-bundle.cjs . ，再在 DSH 的「插件 → 添加插件」中选择 bundle.local/。Windows 真实构建和 DSH 宿主加载尚待验证。'
+      ? ' 在 Windows Server 2025 上，三个工具均用 MinGW GCC 15.2 编译成功并完成 MCP 初始化。在含中文、空格和单引号的目录中也成功生成了配置。公开模板 bundle/ 不能直接安装。构建后在项目根目录运行 node .\\generate-bundle.cjs . ，再在 DSH 的「插件 → 添加插件」中选择 bundle.local/。尚未验证真实 DSH 宿主加载、在中文路径下编译源码，以及使用 WinGet 安装的 GCC 16.2 构建。'
       : ' 现在发送「#梗百科统计」会进入统计处理流程。插件禁用时不响应。'
     const source = link.cloneNode(false)
     source.id = p.slug + '-source'
