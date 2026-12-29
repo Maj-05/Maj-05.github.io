@@ -89,10 +89,10 @@ if (i < 0) {
     link.before(source)
   }
   if (p.slug === 'workflow-studio') {
-    document.querySelector('#detail-desc').textContent += ' 导入时会检查重复节点 ID、无效连线和循环依赖。若本地草稿损坏，编辑器会暂停自动保存，保留原数据。可导入有效的 JSON 备份恢复。安装时请解压 GitHub 自动生成的源码 ZIP，在 DSH 的「插件 → 添加插件」中选择 bundle/ 目录并重启。'
+    document.querySelector('#detail-desc').textContent += ' 旧草稿可继续编辑。跨条件合流、组内 Agent 有多个前置节点或 Return 后还有连线时，编辑器会指出冲突节点，修正后即可复制脚本。草稿自动保存在本地，重开时保留空画布，导入覆盖前需确认。导入时会检查重复节点 ID、无效连线和循环依赖。若本地草稿损坏，编辑器会暂停自动保存，保留原数据。可导入有效的 JSON 备份恢复。本版通过 16 项 Node 测试、离线 Chromium 编辑与预览测试及 Windows 和 Ubuntu CI。测试使用模拟宿主，未验证真实 DSH，也未运行真实 Agent 或 Shell 命令。安装时请解压 GitHub 自动生成的源码 ZIP，在 DSH 的「插件 → 添加插件」中选择 bundle/ 目录并重启。'
     for (const [id, path, title] of [
-      ['release', '/releases/tag/v1.0.0', '查看 v1.0.0 发布说明 ↗'],
-      ['source', '/archive/refs/tags/v1.0.0.zip', '下载 v1.0.0 源码 ZIP ↗'],
+      ['release', '/releases/tag/v1.0.1', '查看 v1.0.1 发布说明 ↗'],
+      ['source', '/archive/refs/tags/v1.0.1.zip', '下载 v1.0.1 源码 ZIP ↗'],
     ]) {
       const action = link.cloneNode(false)
       action.id = p.slug + '-' + id
