@@ -30,6 +30,14 @@ if (i < 0) {
       link.before(action)
     }
   }
+  if (p.slug === 'dsh-insights') {
+    document.querySelector('#detail-desc').textContent += ' 可检索从会话中提取的决策、待办和问题。原始事件日志仍是唯一数据来源。本次仅修复查看器高亮，19 项 Node.js 测试全部通过。'
+    const source = link.cloneNode(false)
+    source.id = 'dsh-insights-source'
+    source.href = p.url + '/archive/db69cf8a03d836f8e39e1d19e7bff1cc04d86d10.zip'
+    source.textContent = '下载源码 ZIP（db69cf8）↗'
+    link.before(source)
+  }
   if (p.slug === 'workflow-studio') {
     document.querySelector('#detail-desc').textContent += ' 导入时会检查重复节点 ID、无效连线和循环依赖。若本地草稿损坏，编辑器会暂停自动保存，保留原数据。可导入有效的 JSON 备份恢复。安装时请解压 GitHub 自动生成的源码 ZIP，在 DSH 的「插件 → 添加插件」中选择 bundle/ 目录并重启。'
     for (const [id, path, title] of [
