@@ -70,10 +70,10 @@ if (i < 0) {
   if (p.slug === 'pocket-tools' || p.slug === 'memewiki') {
     const pocket = p.slug === 'pocket-tools'
     const commit = pocket
-      ? '5b029bc030b85e334f46df3fe915e74ffa421a77'
+      ? '38f477fb299ea4900854c8d7baa85c3a4eecd774'
       : 'f6da3a7346b936c4fe22fa3755e4aeb8e14029e6'
     document.querySelector('#detail-desc').textContent += pocket
-      ? ' 在 Windows Server 2025 上，三个工具均用 MinGW GCC 15.2 编译成功并完成 MCP 初始化。在含中文、空格和单引号的目录中也成功生成了配置。公开模板 bundle/ 不能直接安装。构建后在项目根目录运行 node .\\generate-bundle.cjs . ，再在 DSH 的「插件 → 添加插件」中选择 bundle.local/。尚未验证真实 DSH 宿主加载、在中文路径下编译源码，以及使用 WinGet 安装的 GCC 16.2 构建。'
+      ? ' Search 重启时恢复指定索引，按目录和扩展名刷新时会清除旧词和已删除文件的记录，重复刷新不会累加词频。含相对路径的旧索引只能查询，请另选索引文件重建。Convert 保留匹配的开头和连续空行，转义表格中的反斜杠、竖线、尖括号和 &，将换行转换为 <br>。Binaria 按块比较文件，complete=false 表示只比较了部分内容，前缀相同也不会返回 identical=true。三个工具均通过 Windows 和 Ubuntu 的 MCP stdio 测试。在 Windows Server 2025 上，三个工具均用 MinGW GCC 15.2 编译成功并完成 MCP 初始化。在含中文、空格和单引号的目录中也成功生成了配置。公开模板 bundle/ 不能直接安装。构建后在项目根目录运行 node .\\generate-bundle.cjs . ，再在 DSH 的「插件 → 添加插件」中选择 bundle.local/。尚未验证真实 DSH 宿主加载、在中文路径下编译源码，以及使用 WinGet 安装的 GCC 16.2 构建。'
       : ' 查询优先级不变，同分时按标题排序。并发查询共享一次词库初始化，连续加载失败只警告一次。截断回复时会保留完整的 Unicode 码点。仍可用「#梗百科统计」查看词库信息，插件禁用时不响应。使用模拟 SQLite 词库和合成消息，在 Node.js 22.24.0 和 24.22.3 下各通过 11 项测试，未接入真实 QQ 或云崽宿主。'
     const source = link.cloneNode(false)
     source.id = p.slug + '-source'
