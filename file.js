@@ -30,6 +30,23 @@ if (i < 0) {
       link.before(action)
     }
   }
+  if (p.slug === 'moss-image') {
+    const commit = '73e17c8a578770372ebd4c8750bbef3fc48755be'
+    document.querySelector('#detail-desc').textContent += ' 官方 Base 管线支持文生图及每条提示生成多张图。FastAPI 的 /generate 是本方案拟议的接口，图生图、多 LoRA 叠加和批量参数矩阵尚未验证。建议默认仅监听本机，用环境变量 MOSS_API_KEY 注入密钥。远程调用会经网络传输提示词、可选输入图和生成结果，未经授权不得公开。JSON、Python 和 Bash 示例已通过静态检查，实际显存需求与推理性能尚未实测。'
+    for (const [id, path, title] of [
+      ['readme', 'README.md', '部署方案'],
+      ['usage', 'API_USAGE.md', '调用示例'],
+      ['api', 'API_CALL.md', '接口提案'],
+      ['source', null, '下载源码 ZIP（73e17c8）'],
+    ]) {
+      const action = link.cloneNode(false)
+      action.id = 'moss-image-' + id
+      action.className = 'ghost-button'
+      action.href = p.url + (path ? '/blob/' + commit + '/' + path : '/archive/' + commit + '.zip')
+      action.textContent = title + ' ↗'
+      link.before(action)
+    }
+  }
   if (p.slug === 'workshop') {
     const commit = '587da217cc87846a1505c02482ea168b98490d27'
     document.querySelector('#detail-desc').textContent += ' 工具先在临时目录构建归档，预览图下载、格式检查或文件复制失败时会清理临时目录。只有指定 --push 才会上传，范围仅限本次清单中的文件。使用合成数据的 11 项测试全部通过，Node.js 18 和 24 的 CI 均通过。尚未验证真实 Steam 访问、真实上传、Windows 环境及并发修改目录的情况。'
