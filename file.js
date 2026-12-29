@@ -30,6 +30,15 @@ if (i < 0) {
       link.before(action)
     }
   }
+  if (p.slug === 'hunt') {
+    const commit = '5f60d87760e287ee5856ac344a1e9d6b2fa400a8'
+    document.querySelector('#detail-desc').textContent += ' 服务会校验端口和空白查询，错误响应不再暴露内部异常。三组回归测试均通过，测试使用合成上游数据，实际启动本地 HTTP 服务并调用 CLI。主分支 CI 已通过，尚未验证真实上游服务。'
+    const source = link.cloneNode(false)
+    source.id = 'hunt-source'
+    source.href = p.url + '/archive/' + commit + '.zip'
+    source.textContent = '下载源码 ZIP（' + commit.slice(0, 7) + '）↗'
+    link.before(source)
+  }
   if (p.slug === 'pocket-tools' || p.slug === 'memewiki') {
     const pocket = p.slug === 'pocket-tools'
     const commit = pocket
