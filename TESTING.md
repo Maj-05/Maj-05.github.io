@@ -37,7 +37,7 @@ python3 -B tests/adapter_panel.py
 python3 -B tests/center_panel.py
 ```
 
-未验证 Windows 批处理、macOS 环境、真实登录、云端订阅续期、实际消息投递或长期在线能力。不要把合成测试结果视作客户环境的上线验收。
+除下文离线包的 `install.cmd` 和 `diagnose.cmd` 外，其他 Windows 批处理尚未验证。未验证 macOS 环境、真实登录、云端订阅续期、实际消息投递或长期在线能力。不要把合成测试结果视作客户环境的上线验收。
 
 ## 历史版本升级验收
 
@@ -71,7 +71,7 @@ python3 -B tests/upgrade_check.py ARCHIVE_DIRECTORY
 
 同一账号的读取与编辑通过 editor.sqlite3 串行化。写入前的 .rules-undo 包含两份规则原文及版本号，含敏感信息，不要上传或手工删除。下次读取配置或处理收件时，根据数据库已提交的版本判断是否还原，未提交则恢复旧文件，已提交则保留新文件。只读概览不会代为恢复。若恢复记录损坏或版本不匹配，停止处理收件，保留现场。不要混用旧版进程或外部编辑器写入同一目录。
 
-覆盖进程异常退出，未验证断电、磁盘损坏、Windows 文件锁或实际 QQ 收发。
+覆盖进程异常退出，未验证断电、磁盘损坏、Windows 文件锁对配置恢复的影响或实际 QQ 收发。
 
 ## 离线包复验
 
@@ -81,4 +81,8 @@ python3 -B tests/upgrade_check.py ARCHIVE_DIRECTORY
 python -B tests/kit_check.py
 ```
 
-Linux 验证 install.py、依赖缺失或损坏时阻止安装、拒绝重复安装、样例插件和仅监听本机的演示面板。Windows 分支待验收，使用 install.cmd、diagnose.cmd 和 Windows PowerShell FileStream 的 FileShare.Read 验证替换受阻，再释放文件并重读、重试和检查过期版本。Linux 的模拟权限错误不能证明 Windows 文件共享行为。
+Linux 验证 install.py、依赖缺失或损坏时阻止安装、拒绝重复安装、样例插件和仅监听本机的演示面板。
+
+[rc.17 离线包验收记录](https://github.com/Maj-05/Maj-05.github.io/actions/runs/52453134455)　Windows Server 2022（Python 3.15.3）在含中文和空格的临时目录中使用模拟账号。独占依赖 wheel（`FileShare.None`）时，`install.cmd` 停止且未创建 `.venv`。解锁后安装和 `diagnose.cmd` 诊断通过。再次安装时拒绝覆盖，标记文件和 `pyvenv.cfg` 保持不变。移走示例插件后诊断失败，还原后复查通过。
+
+本次未运行 `tests/kit_check.py` 的 Windows 分支。其中用 `FileShare.Read` 阻止文件替换、释放后重读和重试、检查过期版本的场景仍待验收。
