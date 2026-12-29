@@ -81,11 +81,11 @@ if (i < 0) {
     link.before(source)
   }
   if (p.slug === 'dsh-insights') {
-    document.querySelector('#detail-desc').textContent += ' 可检索从会话中提取的决策、待办和问题。原始事件日志仍是唯一数据来源。本次仅修复查看器高亮，19 项 Node.js 测试全部通过。'
+    document.querySelector('#detail-desc').textContent += ' 可检索从会话中提取的决策、待办和问题。原始事件日志仍是唯一数据来源。请求 /api/data 也会重新读取快照，文件恢复后即可获取新数据。已修复 Windows 文件路径解析问题。「查看来源」只高亮命中的一条事件，缺少序号时可按文本定位。20 项 Node.js 测试、bundle 校验、Chromium 实测及 Windows 和 Ubuntu CI 均通过。测试使用合成数据，未验证真实 DSH 宿主或 Windows 浏览器。'
     const source = link.cloneNode(false)
     source.id = 'dsh-insights-source'
-    source.href = p.url + '/archive/db69cf8a03d836f8e39e1d19e7bff1cc04d86d10.zip'
-    source.textContent = '下载源码 ZIP（db69cf8）↗'
+    source.href = p.url + '/archive/782880d59801c1eb9ac565e515bb08d8c039a3cc.zip'
+    source.textContent = '下载源码 ZIP（782880d）↗'
     link.before(source)
   }
   if (p.slug === 'workflow-studio') {
