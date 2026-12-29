@@ -1,0 +1,44 @@
+name: Luce rc17 offline Windows acceptance
+on:
+  push:
+    branches: [verify/luce-win-rc17]
+    paths: [.github/workflows/luce-win.yml]
+permissions: {}
+jobs:
+  offline:
+    runs-on: windows-2022
+    timeout-minutes: 8
+    steps:
+      - shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $false
+          $root = Join-Path $env:RUNNER_TEMP "云端 安装 $([guid]::NewGuid())"
+          New-Item -ItemType Directory $root | Out-Null
+          Set-Location $root
+          py -3 -I -c "import sys; print(sys.version); sys.exit(sys.version_info < (3,10))"
+          if ($LASTEXITCODE) { throw 'Python prerequisite' }
+          $kit = 'Luce-Link-1.0.0-rc.17'
+          Invoke-WebRequest "https://maj-05.github.io/projects/luce-qq/downloads/$kit-offline.zip" -OutFile kit.zip
+          if ((Get-FileHash kit.zip).Hash -ne '991652712b507b28ae5e6157050171584f0e494f40920cb6f22e664e1ed1078b') { throw 'Unexpected ZIP' }
+          Expand-Archive kit.zip -DestinationPath .
+          Set-Location $kit
+          function Test-Entry($file, $code, $expected) {
+            $log = cmd.exe /d /c ".\$file <nul 2>&1"
+            $actual = $LASTEXITCODE
+            if ($actual -ne $code -or ($log -join ' ') -notlike "*$expected*") { throw "$file ($actual) $log" }
+            Write-Host "PASS $file $expected"
+          }
+          $wheel = (Resolve-Path wheels/websockets-16.0-py3-none-any.whl).Path
+          $lock = [IO.File]::Open($wheel,'Open','Read','None')
+          try { Test-Entry install.cmd 1 'Cannot read the package' } finally { $lock.Dispose() }
+          if (Test-Path .venv) { throw 'Partial installation' }
+          Test-Entry install.cmd 0 'Installed. No live gateway started.'
+          Test-Entry diagnose.cmd 0 'Offline checks passed'
+          Set-Content .venv/marker 'synthetic'
+          $before = (Get-FileHash .venv/pyvenv.cfg).Hash
+          Test-Entry install.cmd 1 'will not be overwritten'
+          if ((Get-Content .venv/marker) -ne 'synthetic' -or (Get-FileHash .venv/pyvenv.cfg).Hash -ne $before) { throw 'Overwrite' }
+          Rename-Item dot/sample.link.json sample.saved
+          try { Test-Entry diagnose.cmd 1 'Offline checks failed' } finally { Rename-Item dot/sample.saved sample.link.json }
+          Test-Entry diagnose.cmd 0 'Offline checks passed'
