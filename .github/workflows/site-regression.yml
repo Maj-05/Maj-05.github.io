@@ -32,6 +32,6 @@ jobs:
         with:
           python-version: '3.12.12'
       - name: Install Python bindings for the runner's preinstalled Chrome
-        run: python -m pip install --only-binary=:all: playwright==1.62.0
+        run: python -m pip install --only-binary=':all:' playwright==1.62.0
       - name: Check local site offline
         run: python _checks/site.py
