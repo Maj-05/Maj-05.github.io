@@ -13,6 +13,13 @@ if (i < 0) {
   const link = document.querySelector('#detail-link')
   if (p.url) { link.href = p.url; link.style.display = '' }
   else { link.href = '#'; link.style.display = 'none' }
+  if (p.slug === 'limbus' || p.slug === 'astrbot-limbus') {
+    const download = link.cloneNode(false)
+    download.id = p.slug + '-release'
+    download.href = p.url + '/releases/tag/v2.4.1'
+    download.textContent = '下载 v2.4.1 正式版 ↗'
+    link.before(download)
+  }
   if (p.slug === 'r1999') {
     document.querySelector('#detail-desc').textContent += ' 本版修复了图片翻页和图文回复序号错位。重建双语图鉴时，缺少数据源会保留原快照。新增的爱丝琳、诺格青枝和波泽蒂在英文源中标为未实装，各地区开放情况以游戏内为准。'
     const download = link.cloneNode(false)
