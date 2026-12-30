@@ -15,12 +15,12 @@ if (i < 0) {
   else { link.href = '#'; link.style.display = 'none' }
   if (p.slug === 'pocket-reader' || p.slug === 'update-radar') {
     const reader = p.slug === 'pocket-reader'
-    const version = reader ? 'v0.1.3' : 'v0.2.2'
+    const version = reader ? 'v0.1.3' : 'v0.2.3'
     document.querySelector('#detail-desc').textContent += reader
       ? ' 阅读器只重建支持的标题、段落、换行和本地图片，忽略不支持的标签与属性，不改写原章节。使用自制内容通过了 4 组 Chromium 回归测试（旧书架、备份恢复、EPUB 图片、双路径离线升级）和 5 项 Node.js 测试。尚未在实体手机或 Safari 上验证。'
         + ' 自 v0.1.2 起，Service Worker 按注册路径仅预缓存 14 项应用外壳资源，跳过书源、OPDS 和带查询参数的请求。新版保留旧共享缓存，但不再读取。已在 Chromium 中实测同一站点下两个路径的升级和离线重载，书架、图片、书签和进度保持不变。同源部署仍共用 IndexedDB 书架。'
         + ' JSON 备份包含进度、书签、书源规则和新导入的 EPUB 图片。导入前会校验整份备份，书籍、书签和规则在同一事务中写入，失败时全部回滚。兼容旧备份，同 ID 时保留本机记录并跳过冲突书籍的备份书签。图片随书保存可能增大备份体积。旧图片链接若已失效，需重新导入原 EPUB，原进度和书签仍在旧记录中。'
-      : ' 停止调度后，旧队列中尚未发送的更新会被跳过。抓取期间取消订阅，也不会再推送该次结果。已交给宿主的消息无法撤回。命令和存储格式不变。两种存储均已用模拟宿主和合成订阅源测试，未验证真实 QQ 送达。'
+      : ' 按订阅地址和常见层级的 xml:base 补全文章链接。沿用原有去重 ID、首轮基线和存储格式，无需迁移。JSON 和 SQLite 各通过 56 项合成检查，两种存储中的 5 条历史样本均未重发。Node.js 20、22、24、26 四组 CI 均通过，未连接真实 QQ 或订阅源。'
     for (const [id, path, title] of [
       ['release', '/releases/tag/' + version, '查看 ' + version + ' 发布说明 ↗'],
       ['source', '/archive/refs/tags/' + version + '.zip', '下载 ' + version + ' 源码 ZIP ↗'],
@@ -30,6 +30,19 @@ if (i < 0) {
       action.href = p.url + path
       action.textContent = title
       link.before(action)
+    }
+    if (!reader) {
+      for (const [path, label] of [
+        ['/releases/tag/v0.2.2', '历史版 v0.2.2 发布说明 ↗'],
+        ['/archive/refs/tags/v0.2.2.zip', '历史版 v0.2.2 源码 ZIP ↗'],
+      ]) {
+        const previous = link.cloneNode(false)
+        previous.removeAttribute('id')
+        previous.className = 'ghost-button'
+        previous.href = p.url + path
+        previous.textContent = label
+        link.before(previous)
+      }
     }
   }
   if (p.slug === 'plugin-doctor' || p.slug === 'release-audit') {
