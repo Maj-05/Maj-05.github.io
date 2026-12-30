@@ -37,4 +37,5 @@ const projects = [
   { slug: 'release-audit', name: 'Release Audit · 发布包体检', type: 'tools', label: 'STANDALONE CLI', icon: '▣', desc: '用 Python 标准库只读检查本地 ZIP 的路径冲突、SHA-256 和 CRC。v0.2.0 可按完整路径指定必需和禁止打包的文件。', tech: 'Python 3.10+ · CLI · MIT', status: '正式版 v0.2.0', url: 'https://github.com/Maj-05/release-audit' },
   { slug: 'json-lens', name: 'JSON Lens · JSON 对比工具', type: 'tools', label: 'LOCAL WEB TOOL', icon: '≠', desc: '在浏览器中导入、编辑和对比两份 JSON，按 JSON Pointer 路径查看新增、删除和修改。可复制或下载差异报告。', tech: 'JavaScript · JSON Pointer', status: '正式版 v0.1.0', url: 'https://github.com/Maj-05/json-lens-local' },
   { slug: 'sprite-sheet-lab', name: 'Sprite Sheet Lab · 像素图集工坊', type: 'tools', label: 'LOCAL WEB TOOL', icon: '▦', desc: '将多张等尺寸 PNG 拼成图集，或按格号切出单张图片。可调整格宽、格高、外边距和间隙，在本地预览并下载。', tech: 'JavaScript · PNG · RGBA', status: '正式版 v0.1.0', url: 'https://github.com/Maj-05/sprite-sheet-lab' },
+  { slug: 'frameflow', name: 'FrameFlow · PNG 序列动画', type: 'tools', label: 'LOCAL WEB TOOL', icon: '▷', desc: '导入等尺寸的静态 PNG，调整帧顺序、逐帧时长和循环播放。可在本地预览，导出透明 APNG、当前帧或连续编号的 PNG 压缩包。', tech: 'JavaScript · Canvas · APNG', status: '正式版 v0.1.0', url: 'https://github.com/Maj-05/frameflow-local' },
 ];
