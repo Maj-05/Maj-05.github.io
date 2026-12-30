@@ -41,3 +41,10 @@ details .tools{flex-wrap:wrap}
 details hr{margin:16px 0}
 @media(max-width:960px){.library{grid-template-columns:minmax(0,1fr) auto}}
 @media(max-width:570px){.library{grid-template-columns:100%}details{padding:14px}details small{margin:0}}
+#guide{margin:0 0 12px;padding:12px;background:#f6f9ff}
+#definitions label{display:block;margin-top:12px;font-weight:600}
+#definitions small{margin-left:8px}
+#fields span:not(:empty){display:block;white-space:pre-wrap;color:#475c7a;font:14px/1.6 system-ui}
+#original{min-height:0;max-height:180px;padding:12px;margin:0}
+#required{overflow-wrap:anywhere}
+#locate{color:#244cb1}

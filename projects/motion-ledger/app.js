@@ -5,7 +5,7 @@ const examples = [
     arm:{rotation:{0:[0,0,0],0.5:[30,0,0],1:{pre:[0,0,0],post:[-5,0,0]},2:[0,0,0]}},
     base:{position:{0:[0,0,0],1:[0,1,0],2:[0,0,0]},scale:1}
   }},hold:{animation_length:1,bones:{arm:{rotation:[20,0,0]}}}},
-  {offset:{animation_length:1,bones:{tip:{position:{'-0.1':0,'0.5':1,'0.50':2,1.2:3,Infinity:4}}}}},
+  {offset:{animation_length:1,bones:{tip:{position:{'-0.1':0,'0.5':1,'0.50':2,1.2:3,Infinity:4,unknownKey:5}}}}},
   {dynamic:{bones:{hub:{rotation:['query.time',0,0]}}},empty:{}}
 ]
 function add(parent,tag,text,cls='') {
@@ -32,8 +32,8 @@ function clearView() {
   current = null
   data = []
   $('work').hidden = true
-  for (const id of ['rows','issues','detail','animation','result','stats','axis','warnings']) $(id).replaceChildren()
-  $('filter').value = $('sample').value = $('file').value = ''
+  for (const id of ['rows','issues','detail','animation','result','stats','axis','warnings','bars','counts']) $(id).replaceChildren()
+  $('track').value = $('filter').value = $('sample').value = $('file').value = ''
   $('status').textContent = '每份最多 1 MiB · 不上传，不自动保存'
 }
 function showSlot(i) {
@@ -82,12 +82,11 @@ $('sample').onchange = () => {
 }
 function choose() {
   current = data[$('animation').selectedIndex]
-  $('filter').value = $('result').textContent = ''
+  $('track').value = $('filter').value = $('result').textContent = ''
   $('stats').textContent = summary(current).split('\n').slice(2,5).join(' · ')
   $('warnings').textContent = '检查提示 · '+current.issues.length
   $('issues').replaceChildren()
   for (const msg of current.issues) add($('issues'),'p',msg)
-  $('axis').textContent = '0 — '+current.end+' s　◆ 关键帧　橙色为异常，越界或非有限值靠边显示'
   draw()
 }
 function draw() {
@@ -95,21 +94,35 @@ function draw() {
   rows.replaceChildren()
   $('detail').textContent = '选择时间标记或下方秒数'
   const query = $('filter').value.toLowerCase()
-  for (const r of current.rows) {
-    if (!r.bone.toLowerCase().includes(query)) continue
+  const visible = current.rows.filter(r=>r.bone.toLowerCase().includes(query) &&
+    (!$('track').value || r.type===$('track').value))
+  const {end,bins,early,late,invalid,fields} = distribution(current,visible)
+  $('axis').textContent = (current.seconds===null?'参考范围':'声明范围')+' 0 — '+end+
+    ' s · 筛选内帧数分布。橙色表示异常，越界帧靠边，非有限时间仅列在按钮中。'
+  $('bars').replaceChildren()
+  const peak = Math.max(1,...bins)
+  bins.slice(0,end?10:1).forEach((count,i)=>{
+    const bar = add($('bars'),'div',count)
+    bar.style.height = (22+48*count/peak)+'px'
+    bar.title = end*i/10+' — '+end*(i+1)/10+' s'
+    bar.setAttribute('aria-label',bar.title+' · '+count+' 帧')
+  })
+  $('counts').textContent = '负时间 '+early+' · 超时 '+late+' · 非有限 '+invalid+' · 非数字字段 '+fields
+  for (const r of visible) {
     const row = add(rows,'div','','row')
     add(row,'strong',r.bone+' / '+r.type+' · '+r.frames.length+' 帧')
-    if (r.constant!==null) add(row,'pre','静态 · '+r.constant)
-    if (r.unknown) add(row,'p','未解析字段 '+r.unknown)
+    if (r.constant!==null) add(row,'pre',r.constant==='未解析'?'值或结构未解析':'静态 · '+r.constant)
+    if (r.unknown) add(row,'p','非数字字段 '+r.unknown+' · 可能是元数据，未当作时间键')
     if (!r.frames.length) continue
     const lane = add(row,'div','','lane')
     const list = add(row,'div','','times')
     for (const f of r.frames) {
       const dot = add(lane,'button','◆',f.bad?'bad':'')
-      dot.style.left = (Number.isFinite(f.t)?Math.max(0,f.t/current.end*100):100)+'%'
+      dot.style.left = (end?Math.min(100,Math.max(0,f.t/end*100)):Number(f.t>0)*100)+'%'
+      dot.hidden = !Number.isFinite(f.t)
       dot.tabIndex = -1
       dot.setAttribute('aria-label',f.key+' 秒')
-      const btn = add(list,'button',f.key+' s'+(f.bad?' !':''),f.bad?'bad':'')
+      const btn = add(list,'button',f.key+' s'+(f.bad?' ! '+f.reason:''),f.bad?'bad':'')
       dot.onclick = btn.onclick = () => {
         for (const el of rows.querySelectorAll('.selected')) el.classList.remove('selected')
         btn.classList.add('selected')
@@ -125,6 +138,7 @@ function draw() {
   if (!rows.childElementCount) add(rows,'p','没有匹配的受支持轨道')
 }
 $('animation').onchange = choose
+$('track').onchange = draw
 $('filter').oninput = draw
 $('copy').onclick = async () => {
   const a = current
