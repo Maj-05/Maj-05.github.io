@@ -1,0 +1,29 @@
+*{box-sizing:border-box}
+body{margin:0;color:#e1f6fb;background:radial-gradient(ellipse at top,#164763,#06172b 76%) fixed;font:16px system-ui,sans-serif}
+main{width:min(94%,480px);margin:auto;padding:3vh 0}
+header,footer,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:5px}
+small,#stats,.lit{color:#ffd67e}
+small{letter-spacing:.26em;font-weight:bold;font-size:11px}
+h1,h2{margin:0;letter-spacing:.08em}
+h1{font-size:29px}
+h2{font-size:18px}
+nav{margin:16px 0}
+button{cursor:pointer;color:inherit;background:#153852;border:1px solid #34617a;border-radius:10px;font:inherit;min-height:44px;padding:0;flex:1;touch-action:manipulation}
+button:focus-visible,.mark{outline:3px solid white;outline-offset:-4px}
+button:disabled{opacity:.55;cursor:default}
+[aria-current=true],#next:enabled{background:#ffd380;color:#092239;font-weight:bold}
+section{padding:3%;background:#081f34;border:1px solid #356281;border-radius:20px;box-shadow:0 20px 60px #020e1d66}
+#sea{display:grid;gap:4px;margin-top:14px}
+#sea button{aspect-ratio:1;min-width:0;overflow:hidden;background:linear-gradient(145deg,#194b68,#10314e);color:#82bcce}
+#sea button.lit{background:radial-gradient(#825d36,#28475a);color:#ffd67e}
+#sea [aria-disabled=true]{cursor:default}
+svg{display:block;width:100%}
+.lit svg{filter:drop-shadow(0 0 5px #ffb73388);animation:light .45s ease-out}
+@keyframes light{from{opacity:.48}}
+@media(prefers-reduced-motion:reduce){.lit svg{animation:none}}
+p,aside,footer,#score,#stats,nav{font-size:14px}
+p{color:#ffe1a1;text-align:center}
+aside,footer{color:#aad0de;line-height:1.8}
+aside{margin:16px 4px 6px}
+footer button{flex:none;background:none;border:none;text-decoration:underline;font-size:14px}
+@media(hover:hover){button:enabled:hover{border-color:#fff}}

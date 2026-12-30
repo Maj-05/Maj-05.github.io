@@ -40,4 +40,5 @@ const projects = [
   { slug: 'frameflow', name: 'FrameFlow · PNG 序列动画', type: 'tools', label: 'LOCAL WEB TOOL', icon: '▷', desc: '导入等尺寸的静态 PNG，调整帧顺序、逐帧时长和循环播放。可在本地预览，导出透明 APNG、当前帧或连续编号的 PNG 压缩包。', tech: 'JavaScript · Canvas · APNG', status: '正式版 v0.1.0', url: 'https://github.com/Maj-05/frameflow-local' },
   { slug: 'palette-lab', name: 'Palette Lab · 像素配色室', type: 'tools', label: 'LOCAL WEB TOOL', icon: '◩', desc: '从 PNG 提取高频色，编辑色板后将像素映射到最近的颜色，保留原有透明度。换图时可沿用同一套配色，导出原尺寸 PNG 或色板 JSON。', tech: 'JavaScript · PNG · JSON', status: '正式版 v0.1.0', url: 'https://github.com/Maj-05/palette-lab-local' },
   { slug: 'prompt-blueprint', name: 'Prompt Blueprint · 文本模板工作台', type: 'tools', label: 'LOCAL WEB TOOL', icon: '❏', desc: '用变量复用发布文案、问题描述和 API 文档。提示缺失值和重复引用，可复制预览，导入或导出 TXT、JSON 模板。', tech: 'JavaScript · Node.js · JSON', status: '正式版 v0.1.0', url: 'https://github.com/Maj-05/prompt-blueprint-local' },
+  { slug: 'lantern-route', name: '灯塔航路 · Lantern Route', type: 'games', label: 'PUZZLE GAME', icon: '⚓', desc: '旋转航道，让灯光从灯塔出发，经过所有星标再抵达锚港。六关原创解谜游戏，可直接在浏览器里玩。', tech: 'HTML · CSS · JavaScript', status: '正式版 v0.1.0', url: 'https://github.com/Maj-05/lantern-route' },
 ];

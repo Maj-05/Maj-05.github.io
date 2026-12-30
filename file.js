@@ -111,6 +111,20 @@ if (i < 0) {
     source.textContent = '下载 v0.1.0 源码 ZIP ↗'
     link.before(source)
   }
+  // https://github.com/Maj-05/lantern-route/tree/71c5a5f6c70c85b39d5fc18bdea5437ba6cbcf4c (v0.1.0, MIT)
+  if (p.slug === 'lantern-route') {
+    document.querySelector('#detail-desc').textContent += ' 点击或轻触航道，顺时针旋转 90°。键盘用 Tab 进入航图，方向键移动，空格或回车旋转。浏览器只保存通关数，不保存未完成的布局。用浏览器返回即可回到档案。'
+    const play = document.createElement('a')
+    play.className = link.className
+    play.href = 'projects/lantern-route/'
+    play.textContent = '开始游戏 →'
+    link.before(play)
+    const source = link.cloneNode(false)
+    source.id = 'lantern-route-source'
+    source.href = p.url + '/archive/refs/tags/v0.1.0.zip'
+    source.textContent = '下载 v0.1.0 源码 ZIP ↗'
+    link.before(source)
+  }
   if (p.slug === 'moss-image') {
     const commit = '73e17c8a578770372ebd4c8750bbef3fc48755be'
     document.querySelector('#detail-desc').textContent += ' 官方 Base 管线支持文生图及每条提示生成多张图。FastAPI 的 /generate 是本方案拟议的接口，图生图、多 LoRA 叠加和批量参数矩阵尚未验证。建议默认仅监听本机，用环境变量 MOSS_API_KEY 注入密钥。远程调用会经网络传输提示词、可选输入图和生成结果，未经授权不得公开。JSON、Python 和 Bash 示例已通过静态检查，实际显存需求与推理性能尚未实测。'
