@@ -2,7 +2,7 @@ const totalFiles = String(projects.length).padStart(2, '0') + ' FILES'
 document.querySelectorAll('[data-total-files]').forEach(el => { el.textContent = totalFiles })
 document.querySelector('#status-count').textContent = totalFiles
 
-const labels = { mods: '游戏模组', plugins: '机器人插件', tools: '工具与方案' }
+const labels = { mods: '游戏模组', plugins: '机器人插件', tools: '工具与方案', games: '原创游戏' }
 function code(i) { return 'FILE–' + String(i + 1).padStart(2, '0') }
 
 const themeToggle = document.querySelector('#theme-toggle')
