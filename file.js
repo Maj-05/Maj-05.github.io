@@ -121,9 +121,9 @@ if (i < 0) {
   if (p.slug === 'prompt-blueprint') {
     document.querySelector('#detail-desc').textContent += ' 解压后运行 node serve.js，打开 http://127.0.0.1:8173/。本地静态服务器仅监听回环地址，提供四个公开静态文件。用 {{project}} 标记变量，同名变量只需填写一次。仅做单次纯文本替换，不解析表达式或执行输入，不连接 AI，无需账号，不自动上传或保存。本页模板集最多保存 32 条，导入文件和紧凑导出各限 256 KiB。刷新或关闭页面会清空集合。集合 JSON 只含名称和模板原文，不含变量值。打开条目会清空变量值。导入集合会替换整个集合，保留当前草稿。单模板 TXT 和默认 JSON 只导出模板，勾选包含变量值后，单模板 JSON 会写入明文值。断网 Chromium 在 320、390 和 1440 像素宽度下用合成数据验证了剪贴板和导出。未验证直接打开本地文件。'
   }
-  // https://github.com/Maj-05/lantern-route/tree/71c5a5f6c70c85b39d5fc18bdea5437ba6cbcf4c (v0.1.0, MIT)
+  // https://github.com/Maj-05/lantern-route/tree/1392dced0938aa68f2c30bab54ba36ebf256f999 (v0.2.0, MIT)
   if (p.slug === 'lantern-route') {
-    document.querySelector('#detail-desc').textContent += ' 点击或轻触航道，顺时针旋转 90°。键盘用 Tab 进入航图，方向键移动，空格或回车旋转。浏览器只保存通关数，不保存未完成的布局。用浏览器返回即可回到档案。'
+    document.querySelector('#detail-desc').textContent += ' 点击或轻触航道，顺时针旋转 90°。键盘用 Tab 进入航图，方向键移动，空格或回车旋转。每次旋转计一步，提示不计步。撤销会扣回步数，已解锁的关卡仍可进入。重开、切关或刷新会清空操作记录。兼容旧存档，浏览器只保存通关数，不保存未完成的布局。用浏览器返回即可回到档案。'
     const play = document.createElement('a')
     play.className = link.className
     play.href = 'projects/lantern-route/'
@@ -131,9 +131,15 @@ if (i < 0) {
     link.before(play)
     const source = link.cloneNode(false)
     source.id = 'lantern-route-source'
-    source.href = p.url + '/archive/refs/tags/v0.1.0.zip'
-    source.textContent = '下载 v0.1.0 源码 ZIP ↗'
+    source.href = p.url + '/archive/refs/tags/v0.2.0.zip'
+    source.textContent = '下载 v0.2.0 源码 ZIP ↗'
     link.before(source)
+    const previous = link.cloneNode(false)
+    previous.id = 'lantern-route-history'
+    previous.className = 'ghost-button'
+    previous.href = p.url + '/archive/refs/tags/v0.1.0.zip'
+    previous.textContent = '历史版 v0.1.0 源码 ZIP ↗'
+    link.after(previous)
   }
   if (p.slug === 'motion-ledger') {
     document.querySelector('#detail-desc').textContent += ' 解压后在项目目录运行 python3 -m http.server 8000 --bind 127.0.0.1 启动本地静态服务器，打开 http://127.0.0.1:8000/。单文件可独立预检，筛选不影响当前动画的摘要。导入基线和候选后，按名称区分大小写，对比全部动画的结构、轨道时间、声明时长和静态状态。对比报告不含文件路径或帧值，动画和骨骼名称仍可能敏感，分享前请检查。只比较结构与时间，不比较帧值或插值。仅支持部分 Bedrock 风格 JSON，不执行表达式，无法判断实际动作效果或模型穿模。Windows 和 Ubuntu 上的 Node.js 22、24 四组逻辑测试均通过。断网 Chromium 在 320、390 和 1440 像素宽度下用合成数据验证了导入、动画切换、筛选、时间轴、异常提示、复制和下载。未验证真实模型、直接打开本地文件或实体手机。'
@@ -202,18 +208,23 @@ if (i < 0) {
     }
   }
   if (p.slug === 'dsh-insights') {
-    document.querySelector('#detail-desc').textContent += ' 可检索从会话中提取的决策、待办和问题。原始事件日志仍是唯一数据来源。刷新页面或请求 /api/data 时会重新读取快照，文件恢复后即可获取新数据。快照损坏时保留最近一次有效数据。脚本标签等特殊文本按原文显示。查看器仅监听本机回环地址，只接受对首页（/ 或 /index.html）和 /api/data 的 GET、HEAD 请求，不再提供通用静态文件读取。数据格式不变。已修复 Windows 文件路径解析问题。「查看来源」只高亮命中的一条事件，缺少序号时可按文本定位。Windows 和 Ubuntu CI 均通过 21 项 Node.js 测试和 bundle 校验。已在 Chromium 中验证切换会话后重新溯源。测试使用合成数据，未验证真实 DSH 宿主或 Windows 浏览器。'
+    document.querySelector('#detail-desc').textContent += ' 筛选和搜索可叠加，页面显示匹配数量，无结果时可重置。切换会话或查看来源会清空筛选。工具结果含 error 或 fail 时会被标为错误，不区分大小写，可能误判。可检索从会话中提取的决策、待办和问题。原始事件日志仍是唯一数据来源。刷新页面或请求 /api/data 时会重新读取快照，文件恢复后即可获取新数据。快照损坏时保留最近一次有效数据。脚本标签等特殊文本按原文显示。查看器仅监听本机回环地址，只接受对首页（/ 或 /index.html）和 /api/data 的 GET、HEAD 请求，不再提供通用静态文件读取。数据格式不变。已修复 Windows 文件路径解析问题。「查看来源」只高亮命中的一条事件，缺少序号时可按文本定位。Windows 和 Ubuntu CI 均通过 22 项 Node.js 测试和 bundle 校验。已在 Chromium 中验证时间线筛选、重置及切换会话后重新溯源。测试使用合成数据，未验证真实 DSH 宿主或 Windows 浏览器。'
     const source = link.cloneNode(false)
     source.id = 'dsh-insights-source'
-    source.href = p.url + '/archive/225227dae0b5773b0b86d3c3525fbdc5f4fade84.zip'
-    source.textContent = '下载源码 ZIP（225227d）↗'
+    source.href = p.url + '/archive/b430b177483295b26ac25a90f62ad0b21cbcdaae.zip'
+    source.textContent = '下载源码 ZIP（b430b17）↗'
     link.before(source)
+    const prior = link.cloneNode(false)
+    prior.id = 'dsh-insights-history-225227d'
+    prior.className = 'ghost-button'
+    prior.href = p.url + '/archive/225227dae0b5773b0b86d3c3525fbdc5f4fade84.zip'
+    prior.textContent = '历史源码 ZIP（225227d）↗'
     const previous = link.cloneNode(false)
     previous.id = 'dsh-insights-history'
     previous.className = 'ghost-button'
     previous.href = p.url + '/archive/782880d59801c1eb9ac565e515bb08d8c039a3cc.zip'
     previous.textContent = '历史源码 ZIP（782880d）↗'
-    link.after(previous)
+    link.after(prior, previous)
   }
   if (p.slug === 'workflow-studio') {
     document.querySelector('#detail-desc').textContent += ' 删除节点及关联连线算一步，同一输入框连续编辑合并为一步。输入框保留原生快捷键。撤销后再编辑会清空重做记录。历史只在内存中保留，刷新、重新挂载面板或成功导入后清空，取消或导入失败则保留。旧草稿可继续编辑。DAG 合流节点等待所有前置节点完成后执行一次，组内 Agent 保留 schema。跨条件合流、组内 Agent 有多个前置节点或 Return 后还有连线时，编辑器会指出冲突节点，修正后即可复制脚本。草稿自动保存在本地，重开时保留空画布，导入覆盖前需确认。导入时会检查重复节点 ID、无效连线和循环依赖。若本地草稿损坏，编辑器会暂停自动保存，保留原数据。可导入有效的 JSON 备份恢复。本版通过 16 项 Node 测试、离线 Chromium 编辑与预览测试及 Windows 和 Ubuntu CI。测试使用模拟宿主，未验证真实 DSH，也未运行真实 Agent 或 Shell 命令。安装时请解压 GitHub 自动生成的源码 ZIP，在 DSH 的「插件 → 添加插件」中选择 bundle/ 目录并重启。'

@@ -1,6 +1,6 @@
 const $=s=>document.querySelector(s)
 const key='lantern-route.v1'
-let done=0, level, game, moves, tiles, marked
+let done=0, level, game, tiles, marked
 function storage(action){
   try{action(localStorage)}
   catch{$('#save').textContent='存储不可用，进度仅在本页更新'}
@@ -12,7 +12,6 @@ const reef='<path fill="#345570" d="M10 62L38 22L62 62M45 68L67 36L90 68"/><path
 function load(i){
   level=i
   game=chart(i)
-  moves=0
   marked=null
   $('h2').textContent='0'+(i+1)+'  '+game.name
   const sea=$('#sea')
@@ -22,7 +21,6 @@ function load(i){
     const b=document.createElement('button')
     b.onclick=()=>{
       if(!game.turn(j))return
-      moves++
       marked=null
       draw()
     }
@@ -66,7 +64,8 @@ function draw(){
     b.innerHTML='<svg aria-hidden="true" viewBox="0 0 100 100"><g stroke="currentColor" stroke-width="10" stroke-linecap="round">'+paths+'</g>'+
       (i===start?tower:i===end?'<circle cx="50" cy="50" r="39" fill="#10314e"/>'+port:!m?reef:star?'<circle cx="50" cy="50" r="25" fill="#09233a"/><path fill="#ffcb62" d="M50 28L56 43L73 44L60 55L64 72L50 62L36 72L40 55L27 44L44 43Z"/>':'')+'</svg>'
   })
-  $('#stats').textContent='★ '+count+'/'+stars.length+'　'+moves+' 步'
+  $('#stats').textContent='★ '+count+'/'+stars.length+'　'+game.moves+' 步'
+  $('#undo').disabled=!game.moves
   $('#next').disabled=!won
   $('#next').textContent=level===5?'再航一轮':'下一关 →'
   $('#hint').disabled=won
@@ -76,6 +75,12 @@ function draw(){
 }
 function position(i){return (Math.floor(i/game.n)+1)+' 行 '+(i%game.n+1)+' 列 '}
 $('#hint').onclick=()=>{marked=game.hint();draw();tiles[marked].focus()}
+$('#undo').onclick=()=>{
+  if(!game.undo())return
+  marked=null
+  draw()
+  if(!game.moves)$('#again').focus()
+}
 $('#again').onclick=()=>load(level)
 $('#next').onclick=()=>{load((level+1)%6);tiles[game.start].focus()}
 $('#reset').onclick=()=>{
