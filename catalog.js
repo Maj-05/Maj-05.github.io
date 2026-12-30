@@ -1,14 +1,21 @@
-const params = new URLSearchParams(location.search)
 const filters = [...document.querySelectorAll('[data-filter]')]
 const input = document.querySelector('#search')
-input.value = params.get('q') || ''
-let category = filters.some(b => b.dataset.filter === params.get('category')) ? params.get('category') : 'all'
-let page = Number(params.get('page')) || 1
+const sort = document.querySelector('#sort')
+let category, page
+function restore() {
+  const params = new URLSearchParams(location.search)
+  input.value = params.get('q') || ''
+  category = filters.some(b => b.dataset.filter === params.get('category')) ? params.get('category') : 'all'
+  sort.value = params.get('sort') === 'recent' ? 'recent' : 'archive'
+  page = Number(params.get('page')) || 1
+  render()
+}
 const size = 6
 function url(n) {
   const query = new URLSearchParams()
   if (category !== 'all') query.set('category', category)
   if (input.value) query.set('q', input.value)
+  if (sort.value === 'recent') query.set('sort', 'recent')
   if (n > 1) query.set('page', n)
   return 'catalog.html' + (query.size ? '?' + query : '')
 }
@@ -17,6 +24,7 @@ function render() {
   const matches = projects.map((p,i) => ({p,i})).filter(({p,i}) =>
     (category === 'all' || p.type === category) &&
     [code(i),p.name,p.tech,p.desc,labels[p.type]].join(' ').toLowerCase().includes(search))
+  if (sort.value === 'recent') matches.reverse()
   const pages = Math.max(1, Math.ceil(matches.length / size))
   page = Math.min(pages, Math.max(1, Math.floor(page)))
   filters.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.filter === category)))
@@ -27,11 +35,19 @@ function render() {
   document.querySelector('#pager').innerHTML = pages > 1 ? Array.from({length:pages},(_,i) =>
     `<a href="${url(i+1).replaceAll('&','&amp;').replaceAll('"','&quot;')}" aria-label="第 ${i+1} 页" ${page===i+1?'aria-current="page"':''}>${i+1}</a>`).join('') : ''
 }
-function refresh() {
-  page=1
-  history.replaceState(null,'',url(page))
+function refresh(push) {
+  page = 1
+  if (push) history.pushState(null, '', url(page))
+  else history.replaceState(null, '', url(page))
   render()
 }
-filters.forEach(b => b.onclick=()=>{category=b.dataset.filter;refresh()})
-input.oninput=refresh
-render()
+filters.forEach(b => b.onclick = () => {
+  if (category === b.dataset.filter && page === 1) return
+  category = b.dataset.filter
+  refresh(true)
+})
+sort.onchange = () => refresh(true)
+input.oninput = () => refresh(false)
+window.addEventListener('popstate', restore)
+window.addEventListener('pageshow', event => { if (event.persisted) restore() })
+restore()

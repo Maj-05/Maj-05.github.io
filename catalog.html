@@ -53,7 +53,7 @@
           <p class="section-kicker">02 / ARCHIVE INDEX</p>
           <h1>项目目录</h1>
         </div>
-        <p class="section-note">按分类筛选，或直接检索编号 / 标题 / 关键词。</p>
+        <p class="section-note" id="sort-note">“最近收录”按档案编号降序排列，不代表更新时间。</p>
       </div>
 
       <div class="toolbar">
@@ -63,10 +63,16 @@
           <button type="button" data-filter="plugins" aria-pressed="false">机器人插件 <span>PLUGINS</span></button>
           <button type="button" data-filter="tools" aria-pressed="false">工具与方案 <span>TOOLS</span></button>
         </div>
-        <label class="search">
-          <span aria-hidden="true">⌕</span>
-          <input id="search" type="search" placeholder="检索档案…" autocomplete="off" aria-label="检索项目">
-        </label>
+        <div class="catalog-controls">
+          <label class="search">
+            <span aria-hidden="true">⌕</span>
+            <input id="search" type="search" placeholder="编号 / 标题 / 关键词" autocomplete="off" aria-label="检索项目">
+          </label>
+          <select id="sort" aria-label="目录排序" aria-describedby="sort-note" autocomplete="off">
+            <option value="archive">编号升序</option>
+            <option value="recent">最近收录</option>
+          </select>
+        </div>
       </div>
 
       <p class="sr" id="result-count" role="status"></p>

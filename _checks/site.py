@@ -120,6 +120,15 @@ def audit(browser):
     require(len(cards) == len(expected), f'catalog: {len(cards)} cards for {len(ids)} slugs')
     for card, target in zip(cards, expected):
         require(card == target, f'catalog mismatch: {card} vs {target}')
+    page.goto(SITE + 'catalog.html')
+    page.select_option('#sort', 'recent')
+    recent = []
+    for url in page.eval_on_selector_all('#pager a', 'as=>as.map(a=>a.href)') or [page.url]:
+        require(parse_qs(urlsplit(url).query).get('sort') == ['recent'], f'lost sort: {url}')
+        page.goto(url)
+        recent.extend(page.eval_on_selector_all('#project-grid .card',
+            "as=>as.map(a=>a.getAttribute('href'))"))
+    require(recent == [href for href, _ in reversed(expected)], 'recent catalog order mismatch')
     for p in projects:
         detail(page, p, ids)
 
