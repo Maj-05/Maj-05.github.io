@@ -1,5 +1,5 @@
 """Run python _checks/site.py with Python 3.10+, Playwright and Chromium installed.
-No server or network needed. Uses local pages, scripts, the harbor font and project README metadata.
+No server or network needed. Uses local pages, CSS, scripts, the harbor font and project README metadata.
 """
 import re
 import shutil
@@ -87,8 +87,8 @@ def detail(page, p, ids):
 
 
 def audit(browser):
-    # Fulfill only these local page scripts. No styles, images, packs or external URLs.
-    allowed = {'catalog.html', 'project.html', 'projects.js', 'catalog.js', 'shared.js',
+    # Use real layout for pagination, without fetching external resources.
+    allowed = {'style.css', 'catalog.html', 'project.html', 'projects.js', 'catalog.js', 'shared.js',
                'file.js', 'looks/index.html', 'looks/models.js', 'looks/app.js'}
     context = browser.new_context(offline=True, service_workers='block')
 
@@ -97,7 +97,7 @@ def audit(browser):
         name = url.path.lstrip('/')
         if route.request.url.startswith(SITE) and name in allowed:
             route.fulfill(path=ROOT / name, headers={'Content-Security-Policy':
-                "default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; base-uri 'none'"})
+                "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; base-uri 'none'"})
         else:
             route.abort()
 
@@ -111,6 +111,16 @@ def audit(browser):
     ids = [p['slug'] for p in projects]
     require(ids and all(ids) and len(ids) == len(set(ids)), 'empty or duplicate slug')
     pages = page.eval_on_selector_all('#pager a', 'as=>as.map(a=>a.href)') or [page.url]
+    for width in (320, 390, 1440):
+        page.set_viewport_size({'width': width, 'height': 840})
+        require(page.evaluate('document.documentElement.scrollWidth <= innerWidth'),
+                f'catalog overflow at {width}px')
+        for link in page.locator('#pager a').all():
+            link.click(trial=True)
+            rect = link.bounding_box()
+            require(rect and rect['width'] >= 42 and rect['height'] >= 42
+                    and rect['x'] >= 0 and rect['x'] + rect['width'] <= width,
+                    f'pager outside {width}px or too small: {rect}')
     cards = []
     for url in pages:
         require(url.startswith(SITE + 'catalog.html'), f'bad pager: {url}')
