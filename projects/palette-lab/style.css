@@ -1,0 +1,32 @@
+*{box-sizing:border-box}
+body{margin:auto;width:min(1180px,94%);background:#12141d;color:#f6f4ff;font:16px/1.6 system-ui}
+header,.bar,.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header{justify-content:space-between;padding:20px 0;border-bottom:1px solid #343747}
+strong{font: bold 23px monospace}
+i{display:inline-block;width:14px;height:14px;background:#c1ff75;box-shadow:7px -7px #af92ff;margin-right:10px}
+main{padding:24px 0}
+h1,h2,b{margin:0 auto 0 0;overflow-wrap:anywhere}
+h1{font-size:clamp(24px,4vw,40px)}
+h2{font-size:19px}
+small,p,label,summary{font-size:14px;color:#bcc1d5}
+#status{color:#d2baff;min-height:22px}
+.layout,.pair,#freq{display:grid;gap:16px}
+.layout{grid-template-columns:minmax(0,2fr) minmax(340px,1fr);align-items:start}
+section{background:#1e2130;border:1px solid #343747;border-radius:18px;padding:clamp(12px,2vw,24px);min-width:0}
+button,input,textarea{color:inherit;background:#323649;border:1px solid #494e64;font:inherit;border-radius:8px;padding:9px;min-width:0}
+button,summary,input[type=color]{cursor:pointer}
+button:hover,:focus-visible{outline:2px solid #bf9aff;outline-offset:1px}
+.hot{background:#c1ff75;color:#171f12;font-weight:bold}
+.pair{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:20px;color:#c4b1ff}
+canvas{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:contain;image-rendering:pixelated;background:repeating-conic-gradient(#303448 0 25%,#292c3c 0 50%) 0/24px 24px;margin-top:8px;border-radius:10px}
+#freq{grid-template-columns:repeat(auto-fit,minmax(108px,1fr));gap:8px;margin-top:14px}
+#freq button{font:14px/1.6 monospace}
+span{display:block;height:32px;border-radius:5px;margin-bottom:5px}
+.row{margin:10px 0;flex-wrap:nowrap;gap:5px}
+.row input[type=color]{width:42px;height:42px;padding:1px}
+.row input[type=text]{width:88px;flex:1;font:bold 15px monospace}
+.row button{font-size:14px}
+label,summary{display:block;margin:14px 0}
+textarea{width:100%;height:130px}
+@media(max-width:850px){.layout{grid-template-columns:100%}}
+@media(max-width:520px){h1{width:100%}.pair{gap:8px}button{padding:8px}}

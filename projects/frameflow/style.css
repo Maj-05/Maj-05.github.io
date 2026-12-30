@@ -1,0 +1,50 @@
+*{box-sizing:border-box}
+body{margin:0;background:#eff1e9;color:#172e2b;font:15px system-ui,sans-serif}
+main,header{width:min(980px,94%);margin:auto}
+header,.bar,.row,.pick{display:flex;align-items:center;gap:8px}
+header,.bar{justify-content:space-between}
+header{padding:20px 0;border-bottom:1px solid #bcc9bc}
+strong{font-size:23px;letter-spacing:-1px}
+i{background:#c2fc63;padding:1px 6px;border-radius:7px;font-style:normal}
+h1{font-size:clamp(24px,4vw,36px)}
+fieldset{margin:0;padding:0;border:none;min-width:0}
+.grid{display:grid;grid-template-columns:1fr 1.06fr;gap:18px}
+section{min-width:0;padding:20px;border-radius:20px;background:#fff;box-shadow:0 3px 9px #192b2310}
+.bar{flex-wrap:wrap}
+.bar+.bar,.stage+.bar,button+.bar{margin-top:12px}
+button,input{color:inherit;font:inherit;border:none;border-radius:10px;background:#edf1ec;padding:9px;min-height:40px}
+button,label{cursor:pointer}
+button:hover:enabled{background:#c2fc63;color:#142724}
+:focus-visible{outline:3px solid #ae44ff;outline-offset:1px}
+button:disabled{opacity:.45;cursor:default}
+.hot,#play{background:#183b35;color:white;font-weight:bold}
+#animation{width:100%;padding:14px;background:#c2fc63;color:#172e2b}
+#play,#single,#batch{flex:1}
+#delay{width:80px}
+#loop{min-height:0;accent-color:#183b35}
+.stage{display:grid;place-items:center;height:clamp(195px,48vw,328px);background:repeating-conic-gradient(#273d3c 0 25%,#203634 0 50%) 0/24px 24px;margin:16px 0;border-radius:12px}
+#screen{width:90%;height:90%;object-fit:contain;min-width:0;min-height:0}
+.stage{grid-template:100% / 100%}
+output{font:14px monospace;color:#416760}
+hr{border:0;border-top:1px dashed #bac6bf;margin:18px 0}
+#rows{max-height:586px;overflow:auto;margin-top:12px;padding:4px}
+.row{border-bottom:1px solid #eee;padding:7px 4px;gap:5px}
+.pick{background:none;flex:1;min-width:0;text-align:left;padding:4px}
+.pick canvas{width:42px;height:42px;object-fit:contain;background:#dee5e0;border-radius:6px}
+span{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+small{color:#46605b}
+span small{display:block}
+.active{background:#e5fac5;border-radius:10px}
+.row>button:not(.pick){width:38px}
+footer{font-size:13px;line-height:1.9;padding:24px 0;color:#465e55}
+#status{font-size:14px;overflow-wrap:anywhere}
+.error{color:#a72720}
+@media(max-width:760px){
+.grid{grid-template-columns:100%}
+section{padding:12px}
+#rows{max-height:360px}
+body{font-size:14px}
+.row,.pick{gap:3px}
+.pick canvas{width:30px;height:30px}
+.row>button:not(.pick){width:33px}
+}
