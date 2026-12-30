@@ -1,13 +1,15 @@
 'use strict'
 const find = selector => document.querySelector(selector)
 const statusLine = find('p')
-const copyButton = find('#copy')
-const saveButton = find('#save')
+const buttons = document.querySelectorAll('.exports button')
+const pathFilter = find('#path')
+const operation = find('#op')
 const rows = find('#rows')
 let report
 function reset(message='编辑完成后，点击比较。') {
   report = null
-  copyButton.disabled = saveButton.disabled = true
+  buttons.forEach(button => button.disabled = true)
+  pathFilter.value = operation.value = ''
   rows.replaceChildren()
   statusLine.textContent = message
 }
@@ -82,11 +84,9 @@ function run() {
   const values = editors.map(editor=>editor.read())
   if (values.includes(undefined)) return
   try {
-    const changes = Lens.compare(...values)
-    changes.forEach(render)
-    report = JSON.stringify(changes)
-    statusLine.textContent = changes.length ? '共 ' + changes.length + ' 处差异' : '两份 JSON 一致'
-    copyButton.disabled = saveButton.disabled = false
+    report = Lens.compare(...values)
+    show()
+    buttons.forEach(button => button.disabled = false)
   } catch (issue) { reset(issue.message) }
 }
 find('#run').onclick = run
@@ -104,20 +104,41 @@ find('#example').onclick = () => {
   editors[1].set(JSON.stringify({route:'/v2',retry:'2',timeout:null,tags:['dev','api']},null,2))
   run()
 }
-copyButton.onclick = async () => {
-  const current = report
-  try {
-    await navigator.clipboard.writeText(current)
-    if (current === report) statusLine.textContent = '已复制报告'
-  } catch {
-    if (current === report) statusLine.textContent = '剪贴板不可用，请下载 JSON'
+function show() {
+  if (!report) return
+  const visible = Lens.filter(report,pathFilter.value,operation.value)
+  rows.replaceChildren()
+  visible.forEach(render)
+  statusLine.textContent = report.length
+    ? '显示 ' + visible.length + ' / ' + report.length + ' 处差异'
+    : '两份 JSON 一致'
+}
+pathFilter.oninput = operation.onchange = show
+find('#reset').onclick = () => {
+  pathFilter.value = operation.value = ''
+  show()
+}
+
+function bindExports(copy,save,onlyStructure) {
+  const title = onlyStructure ? '结构报告' : '完整报告'
+  const serialize = () => JSON.stringify(onlyStructure ? Lens.structure(report) : report)
+  copy.onclick = async () => {
+    const current = report
+    try {
+      await navigator.clipboard.writeText(serialize())
+      if (current === report) statusLine.textContent = '已复制' + title + '（全部 ' + report.length + ' 项）'
+    } catch {
+      if (current === report) statusLine.textContent = '剪贴板不可用，请下载 JSON'
+    }
+  }
+  save.onclick = () => {
+    const link = document.createElement('a')
+    link.href = URL.createObjectURL(new Blob([serialize()],{type:'application/json'}))
+    link.download = onlyStructure ? 'json-lens-structure.json' : 'json-lens.json'
+    link.click()
+    setTimeout(()=>URL.revokeObjectURL(link.href),30000)
   }
 }
-saveButton.onclick = () => {
-  const link = document.createElement('a')
-  link.href = URL.createObjectURL(new Blob([report],{type:'application/json'}))
-  link.download = 'json-lens.json'
-  link.click()
-  setTimeout(()=>URL.revokeObjectURL(link.href),30000)
-}
+bindExports(find('#copyStructure'),find('#saveStructure'),true)
+bindExports(find('#copy'),find('#save'),false)
 reset('粘贴两份 JSON，或载入示例体验。')

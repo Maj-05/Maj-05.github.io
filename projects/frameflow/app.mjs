@@ -1,3 +1,4 @@
+import {coverage,maskedPixels} from './circle.mjs'
 import {inspect,png,zip,filename} from './codec.mjs'
 
 const $=id=>document.getElementById(id)
@@ -116,7 +117,23 @@ function render(i,focus=false){
   select(i)
   if(focus) $('rows').children[i].firstChild.focus()
 }
+function updateMask(list){
+  const {width,height}=list[0].original
+  const mask=$('circle').checked ? coverage(width,height) : null
+  for(const frame of list){
+    frame.image=mask
+      ? new ImageData(maskedPixels(frame.original.data,mask),width,height)
+      : frame.original
+  }
+}
+$('circle').onchange=()=>{
+  updateMask(frames)
+  render(index)
+  message($('circle').checked?'已应用居中内接圆，画布尺寸不变。':'已恢复原图。')
+}
 function replace(next){
+  for(const frame of next) frame.original=frame.image
+  updateMask(next)
   frames=next
   render(0)
 }
@@ -198,7 +215,9 @@ function save(name,encode){
     a.download=name
     try{
       a.click()
-      message('已请求下载 '+name+' · '+blob.size+' 字节')
+      const size=blob.size+' 字节（'+(blob.size/1000).toFixed(2)+' KB）'
+      if(name==='frames.zip') $('zipSize').textContent='上次 ZIP · '+size
+      message('已请求下载 '+name+' · '+size)
     }finally{setTimeout(()=>URL.revokeObjectURL(a.href),30000)}
   })
 }

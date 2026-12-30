@@ -23,9 +23,11 @@
 <div class="stage"><canvas id="screen" aria-label="当前动画帧"></canvas></div>
 <div class="bar"><button id="prev" aria-label="上一帧">←</button><button id="play">播放</button><button id="next" aria-label="下一帧">→</button><label><input type="checkbox" checked id="loop"> 循环</label></div>
 <div class="bar"><output id="position"></output><label>时长 <input id="delay" type="number" min="20" max="5000" required> ms</label></div>
+<div class="bar"><label><input id="circle" type="checkbox" autocomplete="off"> 圆形遮罩</label><small>居中内接圆 · 圆外透明 · 保持原尺寸</small></div>
 <hr>
 <button class="hot" id="animation">导出 APNG ↓</button>
 <div class="bar"><button id="single">当前 PNG</button><button id="batch">全部 PNG · ZIP</button></div>
+<small id="zipSize"></small>
 </section>
 <section><div class="bar"><b>帧序列</b><output id="total"></output></div>
 <div id="rows"></div></section>
