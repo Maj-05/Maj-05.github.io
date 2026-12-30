@@ -95,6 +95,14 @@ if (i < 0) {
     source.textContent = '下载 v0.1.0 源码 ZIP ↗'
     link.before(source)
   }
+  if (p.slug === 'palette-lab') {
+    document.querySelector('#detail-desc').textContent += ' 解压源码后，在项目目录运行 python3 -m http.server 8000 --bind 127.0.0.1 启动本地静态服务器，用新版 Chromium 打开 http://127.0.0.1:8000/。文件只在本地处理。首版仅支持非交错的 8 位 RGB 或 RGBA 静态 PNG，不支持透明色键。可用十六进制输入纯黑、纯白等色值。Windows 和 Ubuntu 上的 Node.js 22、24 四组测试均通过，每组 3 项。使用合成图片在断网 Chromium 中验证了 320、390 和 1440 像素宽度下的导入、取色、键盘编辑、错误提示和复制，并逐像素核对导出的 PNG，包括全透明像素的 RGB。未验证真实模型贴图、直接打开本地文件或实体手机。'
+    const source = link.cloneNode(false)
+    source.id = 'palette-lab-source'
+    source.href = p.url + '/archive/refs/tags/v0.1.0.zip'
+    source.textContent = '下载 v0.1.0 源码 ZIP ↗'
+    link.before(source)
+  }
   if (p.slug === 'moss-image') {
     const commit = '73e17c8a578770372ebd4c8750bbef3fc48755be'
     document.querySelector('#detail-desc').textContent += ' 官方 Base 管线支持文生图及每条提示生成多张图。FastAPI 的 /generate 是本方案拟议的接口，图生图、多 LoRA 叠加和批量参数矩阵尚未验证。建议默认仅监听本机，用环境变量 MOSS_API_KEY 注入密钥。远程调用会经网络传输提示词、可选输入图和生成结果，未经授权不得公开。JSON、Python 和 Bash 示例已通过静态检查，实际显存需求与推理性能尚未实测。'
