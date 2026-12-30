@@ -20,10 +20,10 @@
 <div class="bar"><button id="baseView" disabled>查看基线</button><button id="nextView" disabled>查看候选</button></div>
 <article id="comparison" hidden><h2>全部动画对比</h2><p>内部名称可能敏感。仅比较结构与时间，无法判断真实穿模或插值效果。</p><pre id="diff" tabindex="0"></pre><button id="downloadDiff">下载对比 TXT</button></article>
 <section hidden id="work">
-<div class="bar"><select id="animation" aria-label="选择动画"></select><input id="filter" placeholder="筛选骨骼名称" aria-label="筛选骨骼名称" maxlength="128" autocomplete="off" spellcheck="false"></div>
+<div class="bar"><select id="animation" aria-label="选择动画"></select><select id="track" aria-label="筛选轨道"><option value="">全部轨道</option><option>rotation</option><option>position</option><option>scale</option></select><input id="filter" placeholder="筛选骨骼名称" aria-label="筛选骨骼名称" maxlength="128" autocomplete="off" spellcheck="false"></div>
 <p id="stats"></p>
 <div class="grid">
-<article><h2>轨道时间轴</h2><p id="axis"></p><div id="rows"></div></article>
+<article><h2>轨道时间轴</h2><p id="axis"></p><div id="bars"></div><p id="counts" aria-live="polite"></p><div id="rows"></div></article>
 <aside><article><h2>帧详情</h2><pre id="detail" aria-live="polite"></pre></article>
 <article><h2 id="warnings"></h2><div id="issues"></div></article>
 <article><h2>当前动画摘要</h2><p>包含内部名称与检查提示。分享前请核对。</p>

@@ -52,6 +52,11 @@ function inspectJSON(source) {
         const v = b[type], frames = [], seen = new Set()
         const row = {id,bone,type,frames,constant:null,unknown:0}
         rows.push(row)
+        if (object(v) && (Object.hasOwn(v,'pre') || Object.hasOwn(v,'post')) &&
+            Object.keys(v).some(k=>!['pre','post','lerp_mode'].includes(k))) {
+          row.constant = '未解析'
+          continue
+        }
         if (!object(v) || Object.hasOwn(v,'pre') || Object.hasOwn(v,'post')) {
           row.constant = frameText(v)
           continue
@@ -70,7 +75,7 @@ function inspectJSON(source) {
             seen.add(t)
           }
           if (flags.length) issues.push([bone,type,key+' s',...flags].join(' · '))
-          frames.push({key,t,text:frameText(val),bad:!!flags.length})
+          frames.push({key,t,reason:flags.join(" · "),text:frameText(val),bad:!!flags.length})
         }
         frames.sort((x,y)=>(Number.isFinite(x.t)?x.t:Infinity)-(Number.isFinite(y.t)?y.t:Infinity))
       }
@@ -145,4 +150,19 @@ function compare(base,candidate) {
   }
   return lines.join('\n')
 }
-if (typeof module !== 'undefined') module.exports = {inspectJSON,summary,compare,validateImport}
+function distribution(animation,rows) {
+  const end = animation.seconds ?? animation.end
+  const bins = Array(10).fill(0)
+  let early = 0, late = 0, invalid = 0, fields = 0
+  for (const row of rows) {
+    fields += row.unknown
+    for (const {t} of row.frames) {
+      if (!Number.isFinite(t)) invalid++
+      else if (t<0) early++
+      else if (t>end) late++
+      else bins[end ? Math.min(9,Math.floor(t/end*10)) : 0]++
+    }
+  }
+  return {end,bins,early,late,invalid,fields}
+}
+if (typeof module !== 'undefined') module.exports = {inspectJSON,summary,compare,validateImport,distribution}

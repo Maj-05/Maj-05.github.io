@@ -6,7 +6,7 @@ const examples = {
   接口文档: ['接口  {{method}} {{path}}\n用途  {{description}}\n示例响应\n{{response}}', {method:'GET',path:'/notes'}],
   空白模板: ['']
 }
-let doc, values, dirty = false, timer
+let doc, values, notes, dirty = false, timer
 function notify(message) {
   clearTimeout(timer)
   $('notice').textContent = message
@@ -15,8 +15,12 @@ function notify(message) {
 function update() {
   $('copy').disabled = true
   $('preview').textContent = ''
-  for (const [key] of doc.fields) {
-    const empty = !values.get(key)?.trim()
+  const fields = Blueprint.definitions(doc,values)
+  const missingCount = fields.filter(field => field.missing).length
+  $('locate').hidden = !missingCount
+  $('locate').textContent = '定位首个缺失项 · 共 ' + missingCount + ' 项'
+  for (const {name:key,missing:empty} of fields) {
+    $('status-' + key).textContent = empty ? '待填写' : '已填写'
     $('value-' + key).previousSibling.textContent = empty ? '待填写' : ''
   }
   try {
@@ -26,6 +30,33 @@ function update() {
       missing.length ? '待填写 · ' + missing.join('、') : text.length + ' 字符'
     $('copy').disabled = !!(doc.errors.length || missing.length || !text.trim())
   } catch (e) { $('state').textContent = e.message }
+}
+$('locate').onclick = () => {
+  const first = Blueprint.definitions(doc,values).find(field => field.missing)
+  if (first) $('value-' + first.name).focus()
+}
+function buildGuide() {
+  $('definitions').textContent = doc.fields.size ? '' : '当前没有变量'
+  for (const {name,count} of Blueprint.definitions(doc)) {
+    const label = document.createElement('label')
+    label.textContent = name + ' · 必填 · ' + count + ' 处引用'
+    const state = document.createElement('small')
+    state.id = 'status-' + name
+    const note = document.createElement('textarea')
+    note.id = 'note-' + name
+    note.rows = 1
+    note.maxLength = 200
+    note.autocomplete = 'off'
+    note.placeholder = '添加填写说明（可选）'
+    note.value = notes.get(name) ?? ''
+    note.oninput = () => {
+      dirty = true
+      notes.set(name,note.value)
+      $('help-' + name).textContent = note.value
+    }
+    label.append(state,note)
+    $('definitions').append(label)
+  }
 }
 function edit() {
   $('size').textContent = $('source').value.length + ' / 20000'
@@ -40,6 +71,7 @@ function edit() {
   $('issues').textContent = doc.errors.slice(0,5).join(' · ') +
     (doc.errors.length > 5 ? ' …共 ' + doc.errors.length + ' 处' : '')
   $('txt').disabled = $('json').disabled = !!doc.errors.length
+  buildGuide()
   $('count').textContent = doc.fields.size + ' 个变量'
   for (const [key,positions] of doc.fields) {
     const label = document.createElement('label')
@@ -56,14 +88,18 @@ function edit() {
       values.set(key,input.value)
       update()
     }
-    label.append(badge,input)
+    const help = document.createElement('span')
+    help.id = 'help-' + key
+    help.textContent = notes.get(key) ?? ''
+    label.append(help,badge,input)
     $('fields').append(label)
   }
   update()
 }
-function replace(template, initial, protect = false) {
+function replace(template, initial, protect = false, descriptions = new Map()) {
   if (dirty && !confirm('替换当前草稿和变量值？尚未另存的修改会丢失。')) return
   $('source').value = template
+  notes = new Map(descriptions)
   values = initial
   dirty = protect
   edit()
@@ -75,6 +111,7 @@ function example(name) {
 $('source').oninput = () => {
   dirty = true
   edit()
+  for (const k of notes.keys()) if (!doc.fields.has(k)) notes.delete(k)
   for (const k of values.keys()) if (!doc.fields.has(k)) values.delete(k)
 }
 $('sample').onchange = event => {
@@ -121,6 +158,16 @@ function download(text, filename) {
 }
 
 let library = []
+const savedNotes = new Map()
+function previewItem() {
+  const item = library[$('list').selectedIndex]
+  $('snapshot').hidden = !item
+  $('original').textContent = item?.template ?? ''
+  const fields = item ? Blueprint.definitions(Blueprint.parse(item.template)) : []
+  $('required').textContent = fields.length ?
+    '打开后需填写 · ' + fields.map(field => field.name).join('、') : '无需填写变量'
+}
+$('list').onchange = previewItem
 function showLibrary(items, index = 0) {
   library = items
   $('total').textContent = items.length + ' / 32'
@@ -129,18 +176,21 @@ function showLibrary(items, index = 0) {
   else $('list').append(new Option('尚无条目'))
   for (const id of ['list','open','rename','remove','exportAll'])
     $(id).disabled = !items.length
+  previewItem()
 }
 showLibrary([])
 $('add').onclick = () => {
   try {
     const items = Blueprint.collection([...library,{name:$('title').value,template:$('source').value}])
+    savedNotes.set(items.at(-1).name,new Map(notes))
     showLibrary(items,items.length - 1)
     $('title').value = ''
-    notify('已保存模板原文，未保存变量值')
+    notify('已保存原文和说明，未保存变量值')
   } catch (e) { notify(e.message) }
 }
 $('open').onclick = () => {
-  replace(library[$('list').selectedIndex].template,new Map())
+  const item = library[$('list').selectedIndex]
+  replace(item.template,new Map(),false,savedNotes.get(item.name))
 }
 $('rename').onclick = () => {
   const index = $('list').selectedIndex
@@ -149,13 +199,20 @@ $('rename').onclick = () => {
   try {
     const items = library.slice()
     items[index] = {...items[index],name}
-    showLibrary(Blueprint.collection(items),index)
+    const validated = Blueprint.collection(items)
+    const old = library[index].name
+    const descriptions = savedNotes.get(old)
+    savedNotes.delete(old)
+    if (descriptions) savedNotes.set(validated[index].name,descriptions)
+    showLibrary(validated,index)
   } catch (e) { notify(e.message) }
 }
 $('remove').onclick = () => {
   const index = $('list').selectedIndex
-  if (confirm('删除「' + library[index].name + '」？当前草稿会保留。'))
+  if (confirm('删除「' + library[index].name + '」？当前草稿会保留。')) {
+    savedNotes.delete(library[index].name)
     showLibrary(library.filter((_,i) => i !== index))
+  }
 }
 $('exportAll').onclick = () => download(Blueprint.saveCollection(library),'blueprint-collection.json')
 $('importAll').onclick = () => $('bundle').click()
@@ -168,7 +225,8 @@ $('bundle').onchange = async event => {
       throw Error('请选择 256 KiB 以内的集合 JSON')
     const text = new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer())
     const items = Blueprint.readCollection(text)
-    if (library.length && !confirm('用导入的 ' + items.length + ' 条模板替换整个集合？当前草稿会保留。')) return
+    if (library.length && !confirm('用导入的 ' + items.length + ' 条模板替换整个集合及其说明？当前草稿会保留。')) return
+    savedNotes.clear()
     showLibrary(items)
     notify('已导入 ' + items.length + ' 个模板')
   } catch (e) { notify(e instanceof SyntaxError ? 'JSON 格式错误' : e.message) }

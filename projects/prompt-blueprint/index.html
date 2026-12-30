@@ -16,15 +16,20 @@
 <button id="load">导入模板</button></div></div>
 <details>
 <summary>本页模板集 <span id="total">0 / 32</span></summary>
-<p>只保存名称和模板原文，刷新即清空。编辑器是独立草稿，打开条目会替换草稿并清空变量值。</p>
+<p>本页保存名称、原文和说明，刷新即清空。编辑器是独立草稿，打开条目会替换草稿并清空变量值。</p>
 <div class="library">
 <input id="title" autocomplete="off" placeholder="输入模板名称" aria-label="模板名称">
 <button id="add">保存为新条目</button>
 <select id="list" aria-label="已保存的模板"></select>
 <div class="tools"><button id="open">打开</button><button id="rename">重命名</button><button id="remove">删除</button></div>
 </div>
+<div id="snapshot" hidden>
+<p>所选条目预览 · 不使用草稿变量值</p>
+<pre id="original" tabindex="0"></pre>
+<p id="required"></p>
+</div>
 <hr>
-<div class="tools"><input id="bundle" type="file" hidden accept=".json"><button id="importAll">导入集合</button><button id="exportAll">导出集合</button><small>JSON · 最多 256 KiB · 不含变量值</small></div>
+<div class="tools"><input id="bundle" type="file" hidden accept=".json"><button id="importAll">导入集合</button><button id="exportAll">导出集合</button><small>JSON · 最多 256 KiB · 不含说明和变量值</small></div>
 </details>
 <div class="grid">
 <section><h2><em>01</em><label for="source">编辑模板</label><small id="size"></small></h2>
@@ -33,6 +38,12 @@
 <div id="issues" role="alert"></div>
 <hr>
 <h2><em>02</em>填写变量<small id="count"></small></h2>
+<details id="guide">
+<summary>变量定义与说明</summary>
+<p>在原文中用 {{name}} 定义必填变量。同名引用共用一条说明，最多 200 字。说明仅在本页保留，随新条目保存，不参与替换或导出。</p>
+<div id="definitions"></div>
+</details>
+<button id="locate">检查缺失项</button>
 <div id="fields"></div></section>
 <section class="right"><h2><em>03</em>实时预览<button class="primary" id="copy">复制预览</button></h2>
 <pre id="preview" tabindex="0"></pre>

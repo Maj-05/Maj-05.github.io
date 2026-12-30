@@ -33,8 +33,13 @@ const Blueprint = (() => {
     parts.push(template.slice(last))
     return {template, fields, parts, errors}
   }
+  function definitions(doc, values = new Map()) {
+    return Array.from(doc.fields, ([name, positions]) => ({
+      name, count: positions.length, missing: !values.get(name)?.trim()
+    }))
+  }
   function render(doc, values) {
-    const missing = [...doc.fields.keys()].filter(k => !values.get(k)?.trim())
+    const missing = definitions(doc,values).filter(field => field.missing).map(field => field.name)
     let text = ''
     for (const part of doc.parts) {
       text += typeof part === 'string' ? part :
@@ -49,6 +54,7 @@ const Blueprint = (() => {
     const record = x => x && typeof x === 'object' && !Array.isArray(x)
     check(record(data) && Object.keys(data).every(k => ['template','values'].includes(k)), '文档仅接受 template 和 values')
     const doc = parse(data.template)
+    check(!doc.errors.length, '导入失败 · ' + doc.errors[0])
     const {values = {}} = data
     check(record(values), 'values 必须是对象')
     for (const [k,v] of Object.entries(values))
@@ -93,6 +99,6 @@ const Blueprint = (() => {
   function saveCollection(items) {
     return JSON.stringify({templates:collection(items)})
   }
-  return {parse,render,read,save,collection,readCollection,saveCollection,limit}
+  return {parse,definitions,render,read,save,collection,readCollection,saveCollection,limit}
 })()
 if (typeof module !== 'undefined') module.exports = Blueprint
