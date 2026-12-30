@@ -113,12 +113,18 @@ if (i < 0) {
     link.before(source)
   }
   if (p.slug === 'dsh-insights') {
-    document.querySelector('#detail-desc').textContent += ' 可检索从会话中提取的决策、待办和问题。原始事件日志仍是唯一数据来源。请求 /api/data 也会重新读取快照，文件恢复后即可获取新数据。已修复 Windows 文件路径解析问题。「查看来源」只高亮命中的一条事件，缺少序号时可按文本定位。20 项 Node.js 测试、bundle 校验、Chromium 实测及 Windows 和 Ubuntu CI 均通过。测试使用合成数据，未验证真实 DSH 宿主或 Windows 浏览器。'
+    document.querySelector('#detail-desc').textContent += ' 可检索从会话中提取的决策、待办和问题。原始事件日志仍是唯一数据来源。刷新页面或请求 /api/data 时会重新读取快照，文件恢复后即可获取新数据。快照损坏时保留最近一次有效数据。脚本标签等特殊文本按原文显示。查看器仅监听本机回环地址，只接受对首页（/ 或 /index.html）和 /api/data 的 GET、HEAD 请求，不再提供通用静态文件读取。数据格式不变。已修复 Windows 文件路径解析问题。「查看来源」只高亮命中的一条事件，缺少序号时可按文本定位。Windows 和 Ubuntu CI 均通过 21 项 Node.js 测试和 bundle 校验。已在 Chromium 中验证切换会话后重新溯源。测试使用合成数据，未验证真实 DSH 宿主或 Windows 浏览器。'
     const source = link.cloneNode(false)
     source.id = 'dsh-insights-source'
-    source.href = p.url + '/archive/782880d59801c1eb9ac565e515bb08d8c039a3cc.zip'
-    source.textContent = '下载源码 ZIP（782880d）↗'
+    source.href = p.url + '/archive/225227dae0b5773b0b86d3c3525fbdc5f4fade84.zip'
+    source.textContent = '下载源码 ZIP（225227d）↗'
     link.before(source)
+    const previous = link.cloneNode(false)
+    previous.id = 'dsh-insights-history'
+    previous.className = 'ghost-button'
+    previous.href = p.url + '/archive/782880d59801c1eb9ac565e515bb08d8c039a3cc.zip'
+    previous.textContent = '历史源码 ZIP（782880d）↗'
+    link.after(previous)
   }
   if (p.slug === 'workflow-studio') {
     document.querySelector('#detail-desc').textContent += ' 旧草稿可继续编辑。跨条件合流、组内 Agent 有多个前置节点或 Return 后还有连线时，编辑器会指出冲突节点，修正后即可复制脚本。草稿自动保存在本地，重开时保留空画布，导入覆盖前需确认。导入时会检查重复节点 ID、无效连线和循环依赖。若本地草稿损坏，编辑器会暂停自动保存，保留原数据。可导入有效的 JSON 备份恢复。本版通过 16 项 Node 测试、离线 Chromium 编辑与预览测试及 Windows 和 Ubuntu CI。测试使用模拟宿主，未验证真实 DSH，也未运行真实 Agent 或 Shell 命令。安装时请解压 GitHub 自动生成的源码 ZIP，在 DSH 的「插件 → 添加插件」中选择 bundle/ 目录并重启。'
