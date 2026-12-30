@@ -9,7 +9,7 @@ function crc(bytes){
   return ~n>>>0
 }
 function check(ok){
-  if(!ok) throw Error('文件损坏或格式不支持，请使用非交错、每通道不超过 8 位的静态 PNG')
+  if(!ok) throw Error('文件损坏或格式不支持，请使用非交错、支持的位深的静态 PNG')
 }
 async function decode(file){
   if(file.size>8388608) throw Error('文件超过 8 MiB')
@@ -29,8 +29,8 @@ async function decode(file){
       depth=data[i+16]
       type=data[i+17]
       check(!data.slice(i+18,i+21).some(Boolean))
-      check(type===0||type===3 ? [1,2,4,8].includes(depth) : [2,4,6].includes(type)&&depth===8)
-      bpp=[1,0,3,1,2,0,4][type]
+      check(depth===16 ? [0,2,4,6].includes(type) : type===0||type===3 ? [1,2,4,8].includes(depth) : [2,4,6].includes(type)&&depth===8)
+      bpp=[1,0,3,1,2,0,4][type]*(depth===16?2:1)
     }else if(tag==='IDAT'){
       check(!closed && (type!==3||table))
       parts.push(data.subarray(i+8,stop))
@@ -39,7 +39,7 @@ async function decode(file){
       const bytes=data.subarray(i+8,stop)
       if(tag==='PLTE'){
         check(!closed&&!table&&!alpha&&[2,3,6].includes(type))
-        check(size>0&&size%3===0&&size<=3*(1<<depth))
+        check(size>0&&size%3===0&&size<=3*(1<<Math.min(depth,8)))
         table=bytes
       }else if(tag==='tRNS'){
         check(!closed&&!alpha)
@@ -55,7 +55,7 @@ async function decode(file){
     i=stop+4
   }
   check(end&&parts.length)
-  const stride=Math.ceil(w*bpp*depth/8)+1, raw=new Uint8Array(stride*h)
+  const stride=Math.ceil(w*bpp*Math.min(depth,8)/8)+1, raw=new Uint8Array(stride*h)
   const reader=new Blob(parts).stream().pipeThrough(new DecompressionStream('deflate')).getReader()
   let used=0
   while(true){
@@ -66,6 +66,8 @@ async function decode(file){
   }
   check(used===raw.length)
   const p=new Uint8ClampedArray(w*h*4)
+  const samples=new DataView(raw.buffer)
+  const narrow=value=>Math.round(value/257)
   let j=0
   for(let y=0;y<h;y++){
     const f=raw[y*stride]
@@ -81,7 +83,16 @@ async function decode(file){
     const row=y*stride+1, mask=(1<<depth)-1
     for(let x=0;x<w;x++){
       const i=row+x*bpp
-      if(type===0||type===3){
+      if(depth===16){
+        const gray=type===0||type===4
+        const r=samples.getUint16(i)
+        const g=gray?r:samples.getUint16(i+2)
+        const b=gray?r:samples.getUint16(i+4)
+        // Match the original big-endian bytes before rounding any channel.
+        const hidden=alpha&&alpha.every((v,k)=>raw[i+k]===v)
+        p[j++]=narrow(r);p[j++]=narrow(g);p[j++]=narrow(b)
+        p[j++]=type===4||type===6?narrow(samples.getUint16(i+bpp-2)):hidden?0:255
+      }else if(type===0||type===3){
         const sample=(raw[row+(x*depth>>3)]>>(8-depth-x*depth%8))&mask
         if(type===3){
           const t=sample*3

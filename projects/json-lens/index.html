@@ -30,6 +30,10 @@
 <nav><button id="copyStructure" disabled>复制结构</button><button id="saveStructure" disabled>下载结构 JSON</button></nav></section>
 <section class="exports"><div>完整报告 · 包含原始值</div>
 <nav><button id="copy" disabled>复制完整报告</button><button id="save" disabled>下载完整 JSON</button></nav></section>
+<section><div>本地验证 · 使用全部差异<br><small>预览包含原始值，不会改写 A 或 B。</small></div>
+<button id="replay" disabled>回放并验证</button></section>
+<div id="verdict" role="status"></div>
+<pre id="preview" hidden tabindex="0" aria-label="回放结果"></pre>
 <p role="status"></p>
 <div id="rows"></div>
 <footer>路径采用 JSON Pointer · ~1 表示 /，~0 表示 ~。</footer>

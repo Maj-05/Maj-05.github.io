@@ -87,6 +87,68 @@ const Lens = (() => {
     visit(left,right,'')
     return changes
   }
+  // Independent of the diff traversal and its ordering rules.
+  function equal(a,b) {
+    if (a === b) return true
+    if (a === null || typeof a !== 'object' || kind(a) !== kind(b)) return false
+    const keys = Object.keys(a)
+    return keys.length === Object.keys(b).length &&
+      keys.every(k => Object.hasOwn(b,k) && equal(a[k],b[k]))
+  }
+
+  function replay(leftText,rightText,fullReport) {
+    // Parse into a private working tree. Only accept our current exact serialization.
+    let result = parse(leftText)
+    const target = parse(rightText)
+    if (typeof fullReport !== 'string' || fullReport.length > 524288 ||
+        fullReport !== json(compare(result,target))) {
+      throw Error('需要本次比较生成的完整报告')
+    }
+    const changes = JSON.parse(fullReport)
+    function check(ok) {
+      if (!ok) throw Error('回放校验失败，未生成预览')
+    }
+    function apply({op,path,before,after}) {
+      const replace = op === 'type' || op === 'value'
+      check(replace || op === 'add' || op === 'remove')
+      if (path === '') {
+        check(replace && equal(result,before))
+        result = after
+        return
+      }
+      check(path.startsWith('/') && !/~(?![01])/.test(path))
+      const parts = path.slice(1).split('/').map(s => s.replaceAll('~1','/').replaceAll('~0','~'))
+      const key = parts.pop()
+      let parent = result
+      for (const part of parts) {
+        check(Object.hasOwn(parent,part))
+        parent = parent[part]
+      }
+      const array = Array.isArray(parent)
+      const exists = Object.hasOwn(parent,key)
+      if (array) check(/^(0|[1-9][0-9]*)$/.test(key))
+      if (op === 'add') check(!exists && (!array || Number(key) === parent.length))
+      else check(exists && equal(parent[key],before))
+      if (op === 'remove') {
+        if (array) {
+          check(Number(key) === parent.length - 1)
+          parent.pop()
+        } else delete parent[key]
+      } else {
+        Object.defineProperty(parent,key,{
+          value:after, enumerable:true, writable:true, configurable:true
+        })
+      }
+    }
+    // The comparator emits disjoint paths and ascending array suffixes.
+    for (const row of changes) if (row.op !== 'remove') apply(row)
+    for (const row of changes.reverse()) if (row.op === 'remove') apply(row)
+    check(equal(result,target))
+    const preview = json(result)
+    if (preview.length > limit) throw Error('回放结果超过预览长度上限')
+    return preview
+  }
+
   function structure(changes) {
     return changes.map(({op,path}) => ({op,path}))
   }
@@ -97,6 +159,6 @@ const Lens = (() => {
       (query === '""' ? path === '' : path.includes(query)))
   }
 
-  return {parse,format,compare,limit,structure,filter}
+  return {parse,format,compare,limit,structure,filter,replay}
 })()
 if (typeof module !== 'undefined') module.exports = Lens

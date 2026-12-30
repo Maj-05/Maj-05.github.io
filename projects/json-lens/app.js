@@ -1,13 +1,15 @@
 'use strict'
 const find = selector => document.querySelector(selector)
 const statusLine = find('p')
-const buttons = document.querySelectorAll('.exports button')
+const buttons = document.querySelectorAll('.exports button, #replay')
 const pathFilter = find('#path')
 const operation = find('#op')
 const rows = find('#rows')
 let report
 function reset(message='编辑完成后，点击比较。') {
   report = null
+  find('#preview').hidden = true
+  find('#preview').textContent = find('#verdict').textContent = ''
   buttons.forEach(button => button.disabled = true)
   pathFilter.value = operation.value = ''
   rows.replaceChildren()
@@ -142,3 +144,16 @@ function bindExports(copy,save,onlyStructure) {
 bindExports(find('#copyStructure'),find('#saveStructure'),true)
 bindExports(find('#copy'),find('#save'),false)
 reset('粘贴两份 JSON，或载入示例体验。')
+
+find('#replay').onclick = () => {
+  const preview = find('#preview')
+  preview.hidden = true
+  preview.textContent = ''
+  try {
+    preview.textContent = Lens.replay(find('#left').value,find('#right').value,JSON.stringify(report))
+    preview.hidden = false
+    find('#verdict').textContent = '验证通过 · 回放结果与 B 结构和值一致'
+  } catch (issue) {
+    find('#verdict').textContent = issue.message
+  }
+}
