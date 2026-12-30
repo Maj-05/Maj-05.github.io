@@ -1,0 +1,32 @@
+*{box-sizing:border-box}
+body{margin:0;background:#101617;color:#edf4ed;font:16px/1.6 system-ui,sans-serif;overflow-wrap:anywhere}
+header,main{width:min(1180px,92%);margin:auto}
+header{display:flex;align-items:center;justify-content:space-between;padding:22px 0;border-bottom:1px solid #344344;letter-spacing:.04em}
+small,pre,.lane button{color:#89edd0}
+main{padding:4vh 0 10vh}
+h1{font-size:clamp(27px,4vw,44px);margin:0}
+p{font-size:14px;color:#b8c9c7;margin:8px 0 18px}
+.bar,.times{display:flex;flex-wrap:wrap;gap:9px}
+button,input,select{max-width:100%;border:1px solid #435453;background:#203031;color:inherit;padding:10px 14px;border-radius:8px;font:inherit}
+button,select{cursor:pointer}
+#open,button.selected{background:#89edd0;color:#0b2421;font-weight:bold}
+button:hover{border-color:#89edd0}
+:focus-visible{outline:3px solid #ffe292;outline-offset:2px}
+section{margin-top:30px}
+#animation{flex:1 1 210px}
+.grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:16px;align-items:start}
+article{background:#192324;border:1px solid #304041;border-radius:14px;padding:clamp(14px,2vw,26px)}
+aside{display:grid;gap:14px;grid-template-columns:100%}
+h2{font-size:18px;margin:0}
+pre{white-space:pre-wrap;font:15px/1.8 monospace}
+.row{padding:20px 0;border-top:1px solid #364344}
+.lane{position:relative;margin:16px 15px;height:32px;background:linear-gradient(transparent 48%,#627676 48% 52%,transparent 52%),repeating-linear-gradient(90deg,#364444 0 1px,transparent 1px 10%)}
+.lane button{position:absolute;transform:translateX(-50%);width:30px;height:32px;padding:0;border:none;background:transparent;font-size:21px}
+.lane button.selected{color:white;text-shadow:0 0 9px #67ffd4}
+.times{max-height:180px;overflow:auto;padding:5px}
+.times button{font:14px monospace;overflow-wrap:anywhere}
+button.bad,#issues p{color:#ffb477}
+button.bad.selected{background:#ffb477;color:#161616}
+#issues{max-height:260px;overflow:auto}
+@media(max-width:760px){.grid{grid-template-columns:100%}header{letter-spacing:0}input{width:100%}}
+@media(min-width:761px){aside{position:sticky;top:12px}}
