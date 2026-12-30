@@ -78,7 +78,7 @@ if (i < 0) {
   // sprite-sheet-lab/ ← https://github.com/Maj-05/sprite-sheet-lab/tree/023fd00e8150b954c82055e1c2910cdf9246aacf (v0.2.0, MIT)
   // json-lens/ ← https://github.com/Maj-05/json-lens-local/tree/2bff9d83b06b7d4eee3e950bdd069e82200af343 (v0.2.0, MIT)
   // motion-ledger/ ← https://github.com/Maj-05/motion-ledger-local/tree/fda3c5a0eefc943b2941318bc3521b5d7b4f55cc (v0.1.0, MIT)
-  // prompt-blueprint/ ← https://github.com/Maj-05/prompt-blueprint-local/tree/970f6298dcda760ce431c9c9c328ae855bb1b301 (v0.1.0, MIT)
+  // prompt-blueprint/ ← https://github.com/Maj-05/prompt-blueprint-local/tree/7e70d1698ba6ff5beeec0dc528346d0ccacb8b67 (v0.2.0, MIT)
   const pixelTool = ['sprite-sheet-lab', 'frameflow', 'palette-lab'].includes(p.slug)
   if (pixelTool || ['json-lens', 'prompt-blueprint', 'motion-ledger'].includes(p.slug)) {
     document.querySelector('#detail-desc').textContent += pixelTool
@@ -90,7 +90,7 @@ if (i < 0) {
     openTool.textContent = '打开工具 →'
     link.before(openTool)
   }
-  if (['frameflow', 'json-lens', 'sprite-sheet-lab', 'palette-lab'].includes(p.slug)) {
+  if (['frameflow', 'json-lens', 'sprite-sheet-lab', 'palette-lab', 'prompt-blueprint'].includes(p.slug)) {
     const version = 'v0.2.0'
     const source = link.cloneNode(false)
     source.id = p.slug + '-source'
@@ -119,12 +119,7 @@ if (i < 0) {
     document.querySelector('#detail-desc').textContent += ' 解压源码后，在项目目录运行 python3 -m http.server 8000 --bind 127.0.0.1 启动本地静态服务器，用新版 Chromium 打开 http://127.0.0.1:8000/。文件只在本地处理。支持非交错静态 PNG，包括 1、2、4、8 位索引色和灰度，以及 8 位灰度加透明度、RGB 和 RGBA。支持 tRNS 透明信息，不支持全透明图片、16 位或 APNG。可用十六进制输入纯黑、纯白等色值。Windows 和 Ubuntu 上的 Node.js 22、24 四组测试均通过。使用合成图片在断网 Chromium 中验证了 320、390 和 1440 像素宽度下的导入、取色、键盘编辑、错误提示和复制，并逐像素核对导出的 PNG，包括全透明像素的 RGB。未验证真实模型贴图、直接打开本地文件或实体手机。'
   }
   if (p.slug === 'prompt-blueprint') {
-    document.querySelector('#detail-desc').textContent += ' 解压后运行 node serve.js，打开 http://127.0.0.1:8173/。本地静态服务器仅监听回环地址，提供四个公开静态文件。用 {{project}} 标记变量，同名变量只需填写一次。仅做单次纯文本替换，不解析表达式或执行输入，不连接 AI，无需账号，不自动上传或保存。TXT 和默认 JSON 只导出模板，勾选包含变量值后，JSON 会写入明文值。Windows 和 Ubuntu 上的 Node.js 22、24 均通过四组逻辑测试。断网 Chromium 在 320、390 和 1440 像素宽度下用合成数据验证了剪贴板和导出。未验证直接打开本地文件。'
-    const source = link.cloneNode(false)
-    source.id = 'prompt-blueprint-source'
-    source.href = p.url + '/archive/refs/tags/v0.1.0.zip'
-    source.textContent = '下载 v0.1.0 源码 ZIP ↗'
-    link.before(source)
+    document.querySelector('#detail-desc').textContent += ' 解压后运行 node serve.js，打开 http://127.0.0.1:8173/。本地静态服务器仅监听回环地址，提供四个公开静态文件。用 {{project}} 标记变量，同名变量只需填写一次。仅做单次纯文本替换，不解析表达式或执行输入，不连接 AI，无需账号，不自动上传或保存。本页模板集最多保存 32 条，导入文件和紧凑导出各限 256 KiB。刷新或关闭页面会清空集合。集合 JSON 只含名称和模板原文，不含变量值。打开条目会清空变量值。导入集合会替换整个集合，保留当前草稿。单模板 TXT 和默认 JSON 只导出模板，勾选包含变量值后，单模板 JSON 会写入明文值。断网 Chromium 在 320、390 和 1440 像素宽度下用合成数据验证了剪贴板和导出。未验证直接打开本地文件。'
   }
   // https://github.com/Maj-05/lantern-route/tree/71c5a5f6c70c85b39d5fc18bdea5437ba6cbcf4c (v0.1.0, MIT)
   if (p.slug === 'lantern-route') {

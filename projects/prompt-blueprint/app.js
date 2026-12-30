@@ -61,11 +61,11 @@ function edit() {
   }
   update()
 }
-function replace(template, initial) {
-  if (dirty && !confirm('替换当前模板和变量值？未导出的修改将丢失。')) return
+function replace(template, initial, protect = false) {
+  if (dirty && !confirm('替换当前草稿和变量值？尚未另存的修改会丢失。')) return
   $('source').value = template
   values = initial
-  dirty = false
+  dirty = protect
   edit()
 }
 function example(name) {
@@ -91,18 +91,14 @@ $('file').onchange = async event => {
       throw Error('请选择 256 KiB 以内的 TXT 或 JSON')
     const text = new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer())
     const data = Blueprint.read(text,/\.json$/i.test(file.name))
-    replace(data.doc.template,data.values)
+    replace(data.doc.template,data.values,true)
   } catch (e) { notify(e instanceof SyntaxError ? 'JSON 格式错误' : e.message) }
 }
 for (const type of ['txt','json']) $(type).onclick = () => {
   try {
     const text = Blueprint.save(doc,values,type === 'json',$('include').checked)
-    const link = document.createElement('a')
-    link.href = URL.createObjectURL(new Blob([text],{type:'text/plain'}))
-    link.download = 'blueprint.' + type
-    link.click()
+    download(text,'blueprint.' + type)
     $('include').checked = false
-    setTimeout(() => URL.revokeObjectURL(link.href),30000)
   } catch (e) { notify(e.message) }
 }
 $('copy').onclick = async () => {
@@ -115,3 +111,65 @@ $('copy').onclick = async () => {
   }
 }
 example('发布说明')
+
+function download(text, filename) {
+  const link = document.createElement('a')
+  link.href = URL.createObjectURL(new Blob([text],{type:'text/plain'}))
+  link.download = filename
+  link.click()
+  setTimeout(() => URL.revokeObjectURL(link.href),30000)
+}
+
+let library = []
+function showLibrary(items, index = 0) {
+  library = items
+  $('total').textContent = items.length + ' / 32'
+  $('list').replaceChildren(...items.map(({name}) => new Option(name)))
+  if (items.length) $('list').selectedIndex = index
+  else $('list').append(new Option('尚无条目'))
+  for (const id of ['list','open','rename','remove','exportAll'])
+    $(id).disabled = !items.length
+}
+showLibrary([])
+$('add').onclick = () => {
+  try {
+    const items = Blueprint.collection([...library,{name:$('title').value,template:$('source').value}])
+    showLibrary(items,items.length - 1)
+    $('title').value = ''
+    notify('已保存模板原文，未保存变量值')
+  } catch (e) { notify(e.message) }
+}
+$('open').onclick = () => {
+  replace(library[$('list').selectedIndex].template,new Map())
+}
+$('rename').onclick = () => {
+  const index = $('list').selectedIndex
+  const name = prompt('新的模板名称',library[index].name)
+  if (name === null) return
+  try {
+    const items = library.slice()
+    items[index] = {...items[index],name}
+    showLibrary(Blueprint.collection(items),index)
+  } catch (e) { notify(e.message) }
+}
+$('remove').onclick = () => {
+  const index = $('list').selectedIndex
+  if (confirm('删除「' + library[index].name + '」？当前草稿会保留。'))
+    showLibrary(library.filter((_,i) => i !== index))
+}
+$('exportAll').onclick = () => download(Blueprint.saveCollection(library),'blueprint-collection.json')
+$('importAll').onclick = () => $('bundle').click()
+$('bundle').onchange = async event => {
+  const file = event.target.files[0]
+  event.target.value = ''
+  if (!file) return
+  try {
+    if (!/\.json$/i.test(file.name) || file.size > Blueprint.limit)
+      throw Error('请选择 256 KiB 以内的集合 JSON')
+    const text = new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer())
+    const items = Blueprint.readCollection(text)
+    if (library.length && !confirm('用导入的 ' + items.length + ' 条模板替换整个集合？当前草稿会保留。')) return
+    showLibrary(items)
+    notify('已导入 ' + items.length + ' 个模板')
+  } catch (e) { notify(e instanceof SyntaxError ? 'JSON 格式错误' : e.message) }
+}

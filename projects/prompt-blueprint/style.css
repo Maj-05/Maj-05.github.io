@@ -31,3 +31,13 @@ pre{white-space:pre-wrap;overflow:auto;min-height:300px;max-height:55vh;backgrou
 #notice:not(:empty){position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#182942;color:white;border-radius:12px;padding:12px 18px;width:max-content;max-width:90%}
 @media(max-width:800px){.grid{grid-template-columns:100%}section{padding:16px}main{margin:18px auto}header{gap:4px}b{font-size:16px}header span{font-size:11px}pre{min-height:200px;padding:14px}button,select{padding:10px}h2{font-size:16px;gap:6px}}
 textarea{field-sizing:content;max-height:340px}
+details{padding:14px 20px;margin-bottom:18px;border:1px solid #d8e1ef;background:#fff;border-radius:14px}
+summary{cursor:pointer;color:#2148a6;font-weight:600}
+#total{margin-left:8px;font:13px monospace}
+.library{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto;gap:10px}
+#title{font:inherit;min-width:0;border:1px solid #c9d4e5;border-radius:9px;padding:8px}
+#list{min-width:0;width:100%}
+details .tools{flex-wrap:wrap}
+details hr{margin:16px 0}
+@media(max-width:960px){.library{grid-template-columns:minmax(0,1fr) auto}}
+@media(max-width:570px){.library{grid-template-columns:100%}details{padding:14px}details small{margin:0}}
