@@ -37,3 +37,4 @@ footer{font-size:13px;margin:24px 0 60px}
 .exports{background:#e5efe1;padding:12px;border-radius:12px;margin:10px 0}
 .exports+.exports{background:#f4e7d5}
 .exports button{padding:8px}
+#preview{overflow-wrap:anywhere;max-height:320px;border:1px solid #82978b;border-radius:8px}
