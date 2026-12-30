@@ -22,7 +22,9 @@
 <div class="bar"><b>预览</b><output id="size"></output></div>
 <div class="stage"><canvas id="screen" aria-label="当前动画帧"></canvas></div>
 <div class="bar"><button id="prev" aria-label="上一帧">←</button><button id="play">播放</button><button id="next" aria-label="下一帧">→</button><label><input type="checkbox" checked id="loop"> 循环</label></div>
-<div class="bar"><output id="position"></output><label>时长 <input id="delay" type="number" min="20" max="5000" required> ms</label></div>
+<div class="bar"><output id="position"></output><label>当前帧 <input id="delay" type="number" min="20" max="5000" required> ms</label></div>
+<div class="bar"><small id="mode"></small><button id="resetDelay">本帧恢复默认</button></div>
+<div class="bar"><label>默认时长 <input type="number" id="defaultDelay" value="100" min="20" max="5000" required autocomplete="off"> ms</label><small>仅更新跟随默认的帧</small></div>
 <div class="bar"><label><input id="circle" type="checkbox" autocomplete="off"> 圆形遮罩</label><small>居中内接圆 · 圆外透明 · 保持原尺寸</small></div>
 <hr>
 <button class="hot" id="animation">导出 APNG ↓</button>
