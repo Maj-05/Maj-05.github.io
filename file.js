@@ -51,9 +51,9 @@ if (i < 0) {
   if (p.slug === 'plugin-doctor' || p.slug === 'release-audit') {
     const doctor = p.slug === 'plugin-doctor'
     document.querySelector('#detail-desc').textContent += doctor
-      ? ' 在工具目录运行 node doctor.mjs "/path/to/plugin"。根包和 bundle 分别检查 files 的前 128 项，只核对明确列出的文件和目录，不展开通配符。缺失项可能由构建生成，仅提示复核。工具不执行插件或打包命令，也不推断 npm 最终会分发哪些文件。支持 JSON 报告。条件导出支持嵌套对象和数组。单个备选缺失只提示，能确认所有备选都缺失时才报错。静态检查不模拟 Node.js 的加载过程。Ubuntu 和 Windows 上的 Node.js 22、24 四组 CI 各通过 27 项合成测试，未在真实宿主或 QQ 上实测。'
-      : ' 例如，运行 python3 release_audit.py --require site/index.html --forbid site/source.psd release.zip，检查首页是否存在、设计源文件是否误入包中。两个选项都按 ZIP 内完整相对路径精确匹配，区分大小写。禁止目录记录不会排除其中的文件。不展开通配符，不扫描嵌套压缩包，也不能保证发现所有敏感信息。检查时不联网、不解压到磁盘、不执行包内文件。输入上限为 128 MiB，最多 10,000 个条目，累计解码上限为 512 MiB。不支持 ZIP64 或加密包。Ubuntu 和 Windows 上的 Python 3.10、3.12 四组 CI 各通过 15 项合成测试。未在 macOS 或实际用户包上验证。'
-    const version = doctor ? 'v0.3.0' : 'v0.2.0'
+      ? ' 在工具目录运行 node doctor.mjs "/path/to/plugin"。根包和 bundle 分别检查 bin 字符串或命令映射（最多 128 个命令），跳过 browser 替换映射。缺失入口提示复核，越界、符号链接或文件目标指向目录时报错。另检查 files 的前 128 项，只核对明确列出的文件和目录，不展开通配符。缺失项可能由构建生成，仅提示复核。工具不执行插件或打包命令，也不推断 npm 最终会分发哪些文件。支持 JSON 报告。条件导出支持嵌套对象和数组。单个备选缺失只提示，能确认所有备选都缺失时才报错。静态检查不模拟 Node.js 的加载过程。Ubuntu 和 Windows 上的 Node.js 22、24 四组 CI 各通过 34 项合成测试，未在真实宿主或 QQ 上实测。'
+      : ' 运行 python3 release_audit.py --require-tree site/ --forbid-tree site/src/ demo.zip，要求 site/ 下至少有一个后代条目，且 site/src/ 下没有后代条目。目录参数须以 / 结尾，目录自身不计，显式空子目录也算后代。--require 和 --forbid 仍按完整相对路径精确匹配。所有匹配均区分大小写。不展开通配符，不扫描嵌套压缩包，也不能保证发现所有敏感信息。检查时不联网、不解压到磁盘、不执行包内文件。输入上限为 128 MiB，最多 10,000 个条目，累计解码上限为 512 MiB。不支持 ZIP64 或加密包。Ubuntu 和 Windows 上的 Python 3.10、3.12 四组 CI 各通过 20 项合成测试。未在 macOS 或实际用户包上验证。'
+    const version = doctor ? 'v0.4.0' : 'v0.3.0'
     const source = link.cloneNode(false)
     source.id = p.slug + '-source'
     source.href = p.url + '/archive/refs/tags/' + version + '.zip'
@@ -65,11 +65,11 @@ if (i < 0) {
     previous.href = p.url + '/archive/refs/tags/v0.1.0.zip'
     previous.textContent = '历史版 v0.1.0 源码 ZIP ↗'
     link.after(previous)
-    if (doctor) {
+    for (const tag of doctor ? ['v0.3.0', 'v0.2.0'] : ['v0.2.0']) {
       const prior = previous.cloneNode(false)
-      prior.id = 'plugin-doctor-history-020'
-      prior.href = p.url + '/archive/refs/tags/v0.2.0.zip'
-      prior.textContent = '历史版 v0.2.0 源码 ZIP ↗'
+      prior.id = p.slug + '-history-' + tag.slice(1).replaceAll('.', '')
+      prior.href = p.url + '/archive/refs/tags/' + tag + '.zip'
+      prior.textContent = '历史版 ' + tag + ' 源码 ZIP ↗'
       previous.before(prior)
     }
   }
@@ -157,7 +157,7 @@ if (i < 0) {
   }
   if (p.slug === 'workshop') {
     const commit = '841f5a46c60ae9de6fb79ed902120363242f2c58'
-    document.querySelector('#detail-desc').textContent += ' 检查范围包括工具生成的路径。发现冲突时，工具会在创建输出目录和复制文件前停止。源文件与生成文件的路径及大小写完全相同时，仍优先保留生成版。源目录与输出目录重叠或输出目录非空时拒绝写入。工具先在临时目录构建归档，预览图下载、格式检查或文件复制失败时会清理临时目录。只有指定 --push 才会上传，范围仅限本次清单中的文件。使用合成数据运行 CLI，Node.js 18 和 24 在 Windows 上各通过 16 项测试，在 Ubuntu 上各通过 15 项。未验证真实 Steam 访问、实际上传、目录并发修改或 Windows 桌面环境，检查范围不涵盖所有文件系统。'
+    document.querySelector('#detail-desc').textContent += ' 检查范围包括工具生成的路径。发现冲突时，工具会在创建输出目录和复制文件前停止。源文件与生成文件的路径及大小写完全相同时，仍优先保留生成版。源目录与输出目录重叠或输出目录非空时拒绝写入。工具先在临时目录构建归档，预览图下载、格式检查或文件复制失败时会清理临时目录。只有指定 --push 才会上传，范围仅限本次清单中的文件。使用合成数据运行 CLI，Node.js 18 和 24 在 Windows 上各通过 16 项测试，在 Ubuntu 上各通过 20 项。未验证真实 Steam 访问、实际上传、目录并发修改或 Windows 桌面环境，检查范围不涵盖所有文件系统。'
     const source = link.cloneNode(false)
     source.id = 'workshop-source'
     source.href = p.url + '/archive/' + commit + '.zip'
