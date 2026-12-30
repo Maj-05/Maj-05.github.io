@@ -41,4 +41,5 @@ const projects = [
   { slug: 'palette-lab', name: 'Palette Lab · 像素配色室', type: 'tools', label: 'LOCAL WEB TOOL', icon: '◩', desc: '从 PNG 提取高频色，编辑色板后将像素映射到最近的颜色，保留原有透明度。换图时可沿用同一套配色，导出原尺寸 PNG 或色板 JSON。', tech: 'JavaScript · PNG · JSON', status: '正式版 v0.1.0', url: 'https://github.com/Maj-05/palette-lab-local' },
   { slug: 'prompt-blueprint', name: 'Prompt Blueprint · 文本模板工作台', type: 'tools', label: 'LOCAL WEB TOOL', icon: '❏', desc: '用变量复用发布文案、问题描述和 API 文档。提示缺失值和重复引用，可复制预览，导入或导出 TXT、JSON 模板。', tech: 'JavaScript · Node.js · JSON', status: '正式版 v0.1.0', url: 'https://github.com/Maj-05/prompt-blueprint-local' },
   { slug: 'lantern-route', name: '灯塔航路 · Lantern Route', type: 'games', label: 'PUZZLE GAME', icon: '⚓', desc: '旋转航道，让灯光从灯塔出发，经过所有星标再抵达锚港。六关原创解谜游戏，可直接在浏览器里玩。', tech: 'HTML · CSS · JavaScript', status: '正式版 v0.1.0', url: 'https://github.com/Maj-05/lantern-route' },
+  { slug: 'motion-ledger', name: 'Motion Ledger · 动画时间轴预检', type: 'tools', label: 'LOCAL WEB TOOL', icon: '◇', desc: '在本地打开动画 JSON，按骨骼名筛选旋转、位置和缩放轨道。沿时间轴查看关键帧，找出负时间、重复时间和超出声明时长的记录。', tech: 'JavaScript · JSON', status: '正式版 v0.1.0', url: 'https://github.com/Maj-05/motion-ledger-local' },
 ];
