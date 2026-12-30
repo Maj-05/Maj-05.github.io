@@ -74,8 +74,8 @@ if (i < 0) {
     }
   }
   // frameflow/ ← https://github.com/Maj-05/frameflow-local/tree/46ecd919a7dae5d2e709d8234d5dce79c94c48f8 (v0.1.0, MIT)
-  // palette-lab/ ← https://github.com/Maj-05/palette-lab-local/tree/57aa4ca9bf458863580148bc2936d5c8bb9ef345 (v0.1.0, MIT)
-  // sprite-sheet-lab/ ← https://github.com/Maj-05/sprite-sheet-lab/tree/f3648362c9ea4a7faac66748b949d950927dc634 (v0.1.0, MIT)
+  // palette-lab/ ← https://github.com/Maj-05/palette-lab-local/tree/196f3b2090d327cb6bf4951280b2d26718c7cb8d (v0.2.0, MIT)
+  // sprite-sheet-lab/ ← https://github.com/Maj-05/sprite-sheet-lab/tree/023fd00e8150b954c82055e1c2910cdf9246aacf (v0.2.0, MIT)
   // json-lens/ ← https://github.com/Maj-05/json-lens-local/tree/5d2811fddbd433615514452a205f31116910904b (v0.1.0, MIT)
   // motion-ledger/ ← https://github.com/Maj-05/motion-ledger-local/tree/fda3c5a0eefc943b2941318bc3521b5d7b4f55cc (v0.1.0, MIT)
   // prompt-blueprint/ ← https://github.com/Maj-05/prompt-blueprint-local/tree/970f6298dcda760ce431c9c9c328ae855bb1b301 (v0.1.0, MIT)
@@ -90,19 +90,29 @@ if (i < 0) {
     openTool.textContent = '打开工具 →'
     link.before(openTool)
   }
+  if (['json-lens', 'sprite-sheet-lab', 'palette-lab'].includes(p.slug)) {
+    const version = p.slug === 'json-lens' ? 'v0.1.0' : 'v0.2.0'
+    const source = link.cloneNode(false)
+    source.id = p.slug + '-source'
+    source.href = p.url + '/archive/refs/tags/' + version + '.zip'
+    source.textContent = '下载 ' + version + ' 源码 ZIP ↗'
+    link.before(source)
+    if (version === 'v0.2.0') {
+      const previous = link.cloneNode(false)
+      previous.id = p.slug + '-history'
+      previous.href = p.url + '/archive/refs/tags/v0.1.0.zip'
+      previous.textContent = '历史版 v0.1.0 源码 ZIP ↗'
+      link.before(previous)
+    }
+  }
   if (p.slug === 'json-lens' || p.slug === 'sprite-sheet-lab') {
     const json = p.slug === 'json-lens'
     document.querySelector('#detail-desc').textContent +=
       ' 下载并解压源码，在项目目录启动本地静态服务器，用浏览器打开 index.html。'
       + (json
         ? ' 对象按键比较，数组按位置比较。解析器提供错误位置时，可定位到对应行列。输入不会上传或自动保存，分享报告前请检查敏感值。5 项 Node.js 测试通过。断网环境下用合成数据验证了导入、编辑、错误定位、结构对比、复制和下载。'
-        : ' 静态非交错 8 位 RGBA PNG 可保留透明像素的四通道原值。其他静态 PNG 经 Canvas 转换时可能有色差或舍入。图片只在本地处理，不上传。使用合成 PNG 验证了导入、拼接和切格，并逐字节核对 RGBA 数据。')
+        : ' 拼接和切分时可下载帧坐标 JSON。坐标从左上角 (0, 0) 起算，序号从 1 开始。切分时可指定前几格为有效帧。分享前请检查文件名。静态非交错 8 位 RGBA PNG 可保留透明像素的四通道原值。其他静态 PNG 经 Canvas 转换时可能有色差或舍入。图片只在本地处理，不上传。使用合成 PNG 验证了导入、拼接和切格，并逐字节核对 RGBA 数据。')
       + ' Windows 和 Ubuntu 上的 Node.js 22、24 四组 CI 均通过。浏览器测试使用 320、390 和 1440 像素宽的 Chromium，未验证 file:// 直接打开或实体触屏设备。'
-    const source = link.cloneNode(false)
-    source.id = p.slug + '-source'
-    source.href = p.url + '/archive/refs/tags/v0.1.0.zip'
-    source.textContent = '下载 v0.1.0 源码 ZIP ↗'
-    link.before(source)
   }
   if (p.slug === 'frameflow') {
     document.querySelector('#detail-desc').textContent += ' 下载并解压源码，在项目目录运行 python -m http.server 8000 --bind 127.0.0.1 启动本地静态服务器，用 Chromium 打开 http://127.0.0.1:8000/ 即可试播内置的几何风轮示例。文件只在本地处理。至少两帧才能导出动画，序列 ZIP 不记录时长。部分平台只显示首帧。Windows 和 Ubuntu 上的 Node.js 22、24 四组编码测试均通过。断网环境下使用合成 PNG，在 320、390 和 1440 像素宽的 Chromium 中验证了导入、排序、删除和预览，并独立核对了导出文件的 CRC、帧时长、循环、逐帧像素及 ZIP 内容。未验证实体手机或 QQ 转发。'
@@ -113,12 +123,7 @@ if (i < 0) {
     link.before(source)
   }
   if (p.slug === 'palette-lab') {
-    document.querySelector('#detail-desc').textContent += ' 解压源码后，在项目目录运行 python3 -m http.server 8000 --bind 127.0.0.1 启动本地静态服务器，用新版 Chromium 打开 http://127.0.0.1:8000/。文件只在本地处理。首版仅支持非交错的 8 位 RGB 或 RGBA 静态 PNG，不支持透明色键。可用十六进制输入纯黑、纯白等色值。Windows 和 Ubuntu 上的 Node.js 22、24 四组测试均通过，每组 3 项。使用合成图片在断网 Chromium 中验证了 320、390 和 1440 像素宽度下的导入、取色、键盘编辑、错误提示和复制，并逐像素核对导出的 PNG，包括全透明像素的 RGB。未验证真实模型贴图、直接打开本地文件或实体手机。'
-    const source = link.cloneNode(false)
-    source.id = 'palette-lab-source'
-    source.href = p.url + '/archive/refs/tags/v0.1.0.zip'
-    source.textContent = '下载 v0.1.0 源码 ZIP ↗'
-    link.before(source)
+    document.querySelector('#detail-desc').textContent += ' 解压源码后，在项目目录运行 python3 -m http.server 8000 --bind 127.0.0.1 启动本地静态服务器，用新版 Chromium 打开 http://127.0.0.1:8000/。文件只在本地处理。支持非交错静态 PNG，包括 1、2、4、8 位索引色和灰度，以及 8 位灰度加透明度、RGB 和 RGBA。支持 tRNS 透明信息，不支持全透明图片、16 位或 APNG。可用十六进制输入纯黑、纯白等色值。Windows 和 Ubuntu 上的 Node.js 22、24 四组测试均通过。使用合成图片在断网 Chromium 中验证了 320、390 和 1440 像素宽度下的导入、取色、键盘编辑、错误提示和复制，并逐像素核对导出的 PNG，包括全透明像素的 RGB。未验证真实模型贴图、直接打开本地文件或实体手机。'
   }
   if (p.slug === 'prompt-blueprint') {
     document.querySelector('#detail-desc').textContent += ' 解压后运行 node serve.js，打开 http://127.0.0.1:8173/。本地静态服务器仅监听回环地址，提供四个公开静态文件。用 {{project}} 标记变量，同名变量只需填写一次。仅做单次纯文本替换，不解析表达式或执行输入，不连接 AI，无需账号，不自动上传或保存。TXT 和默认 JSON 只导出模板，勾选包含变量值后，JSON 会写入明文值。Windows 和 Ubuntu 上的 Node.js 22、24 均通过四组逻辑测试。断网 Chromium 在 320、390 和 1440 像素宽度下用合成数据验证了剪贴板和导出。未验证直接打开本地文件。'

@@ -48,10 +48,12 @@ function build(images,sample){
   })
   pending=null
   current={images,sample,split,out,k,grid}
+  $('countLabel').hidden=!split
+  $('mapError').textContent=''
   $('sheet').replaceChildren(fragment)
   $('info').textContent=(sample?'像素花园':'本地 PNG')+' · '+w+' × '+h+' px · '+c+' 列 '+r+' 行 · '+boxes.length+' 格 · 单格 '+x+' × '+y
   $('status').textContent=''
-  $('save').disabled=false
+  $('json').disabled=$('save').disabled=false
   $('save').textContent=split?'下载第 '+k+' 格 PNG ↓':'下载图集 PNG ↓'
   fit()
 }
@@ -65,7 +67,7 @@ function fit(){
 window.addEventListener('resize',fit)
 function fail(err){
   $('status').textContent=err.message+'。保留上次预览。'
-  $('save').disabled=true
+  $('json').disabled=$('save').disabled=true
 }
 function update(){
   try{
@@ -78,6 +80,7 @@ function mode(next){
   if(next===split)return update()
   pending=null
   split=next
+  $('count').value=''
   $('cut').setAttribute('aria-pressed',split)
   $('pack').setAttribute('aria-pressed',!split)
   $('columns').hidden=split
@@ -87,6 +90,7 @@ function mode(next){
   $('hint').textContent=split?'按行从左到右编号，格号从 1 开始。':'多选等尺寸图片，按文件名自然排序。'
   if(split&&!current.split){
     packed=current
+    $('count').value=current.images.length
     current.out.raw=assemble(current).raw
     const {x,y}=current.grid
     $('cw').value=x;$('ch').value=y;$('num').value=1
@@ -99,6 +103,7 @@ function buildSafe(images,sample){
   try{build(images,sample)}catch(err){fail(err)}
 }
 function example(){
+  $('count').value=''
   for(const [id,v] of Object.entries({cw:20,ch:20,num:1,margin:2,gap:2,cols:4})) $(id).value=v
   const cut=split
   split=false
@@ -116,10 +121,11 @@ document.querySelectorAll('.grid input').forEach(input=>{
 $('pick').onclick=()=>$('files').click()
 $('files').onchange=async()=>{
   pending=null
+  $('count').value=''
   const files=Array.from($('files').files)
   $('files').value=''
   if(!files.length)return
-  $('controls').disabled=$('save').disabled=true
+  $('controls').disabled=$('json').disabled=$('save').disabled=true
   $('status').textContent='读取中…'
   try{
     check(files.length<=(split?1:256)&&files.reduce((n,f)=>n+f.size,0)<=33554432,'文件数量或总大小超限')
@@ -138,6 +144,7 @@ $('files').onchange=async()=>{
         check(bitmap.width===w&&bitmap.height===h,'图像方向或尺寸异常')
         const frame=surface(w,h)
         frame.raw=raw
+        frame.sourceName=file.name
         ctx(frame).drawImage(bitmap,0,0)
         images.push(frame)
       }finally{bitmap.close()}
@@ -149,15 +156,38 @@ $('files').onchange=async()=>{
   finally{$('controls').disabled=false}
 }
 $('save').onclick=async()=>{
-  $('controls').disabled=$('save').disabled=true
+  $('controls').disabled=$('json').disabled=$('save').disabled=true
   try{
     const blob=await encode(current)
-    const link=document.createElement('a')
-    link.download=split?'frame-'+current.k+'.png':'spritesheet.png'
-    link.href=URL.createObjectURL(blob)
-    link.click()
-    setTimeout(()=>URL.revokeObjectURL(link.href),10000)
+    download(blob,split?'frame-'+current.k+'.png':'spritesheet.png')
   }catch{fail(Error('导出失败'))}
-  finally{$('controls').disabled=$('save').disabled=false}
+  finally{$('controls').disabled=$('json').disabled=$('save').disabled=false}
 }
 example()
+
+function download(blob,name){
+  const link=document.createElement('a')
+  link.download=name
+  link.href=URL.createObjectURL(blob)
+  link.click()
+  setTimeout(()=>URL.revokeObjectURL(link.href),10000)
+}
+
+function coordinates(){
+  const {images,grid,out,split}=current
+  const fromPack=split && packed?.out===out &&
+    ['x','y','margin','gap'].every(key=>packed.grid[key]===grid[key])
+  const sources=split?(fromPack?packed.images:[]):images
+  const total=grid.boxes.length
+  const count=split && $('count').value?value('count',1,total):total
+  const names=Array.from({length:count},(_,i)=>sources[i]?.sourceName || 'frame-'+(i+1)+'.png')
+  return frameMap(grid,split && out.sourceName || 'spritesheet.png',names)
+}
+$('count').oninput=()=>$('mapError').textContent=''
+$('json').onclick=()=>{
+  try{
+    const data=JSON.stringify(coordinates(),null,2)
+    download(new Blob([data],{type:'application/json'}),'spritesheet.json')
+    $('mapError').textContent=''
+  }catch(err){$('mapError').textContent=err.message}
+}
