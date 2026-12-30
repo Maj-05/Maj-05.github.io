@@ -33,4 +33,5 @@ const projects = [
   { slug: 'luce-desktop', name: 'Luce Desktop 桌宠助手', type: 'tools', label: 'WINDOWS DESKTOP APP', icon: '✦', desc: '会眨眼、挥手和跟随鼠标的 Windows 桌宠。先试离线演示，或连接自己的模型，聊截图、PDF 和 Word 正文。0.7 预览版换上本站配色，新增专注提醒、语音和本地存档。', tech: 'Windows x64 · Electron', status: '稳定版 0.6.0 / 预览版 0.7.0-beta.2', url: 'https://github.com/Maj-05/luce-desktop-public' },
   { slug: 'harbor', name: '岬灯镇', type: 'tools', label: '3D · FIELD STUDY', icon: '◒', desc: '一座可以转动的海边小镇。沿石阶走过陶瓦屋顶，看帆船归港，等岬角的灯亮起来。', tech: 'Three.js · WebGL', status: '交互作品', url: 'harbor.html' },
   { slug: 'soutu-jm', name: 'soutu-jm · 漫画检索工具（18+）', type: 'tools', label: 'STANDALONE CLI · 18+', icon: '⌕', desc: '面向成年用户的命令行项目，整合图像来源识别与漫画作品索引匹配，检索和下载操作相互独立。此处仅归档项目源码，不展示成人内容。', tech: 'Node.js 22+ · CLI · MIT', url: 'https://github.com/Maj-05/soutu-jm' },
+  { slug: 'plugin-doctor', name: 'Plugin Doctor · 插件体检器', type: 'tools', label: 'STANDALONE CLI', icon: '⌕', desc: '零依赖的插件静态元数据检查器。离线只读检查根目录和 bundle 下的 package.json，定位缺失的入口、导出和补丁文件，支持 JSON 报告。', tech: 'Node.js 22+ · CLI · MIT', status: '正式版 v0.1.0', url: 'https://github.com/Maj-05/plugin-doctor' },
 ];
