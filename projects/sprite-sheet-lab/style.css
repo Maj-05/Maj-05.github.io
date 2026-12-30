@@ -35,3 +35,8 @@ article:has(#marks:not(:checked)) em{display:none}
 #status{min-height:30px;color:#a93913;font-size:14px}
 #save{height:52px}
 @media(max-width:760px){section{grid-template-columns:100%}main{margin-top:18px}fieldset,article{padding:14px}header b{font-size:15px}small{font-size:11px}}
+#countLabel{margin-top:12px}
+#count{display:block;width:100%;font:16px monospace;padding:9px;border:1px solid #bbc9c2;border-radius:8px}
+#json{background:#e4ede7;margin:10px 0 4px}
+#mapError{color:#a93913}
+button:disabled{opacity:.6;cursor:default}

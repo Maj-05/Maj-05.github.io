@@ -16,6 +16,20 @@ function layout(split,w,h,n,c,x,y,m,g,k){
     w=span(c,x);h=span(r,y)
   }
   size(w,h)
-  return {w,h,x,y,c,r,boxes:Array.from({length:n},(_,i)=>[m+i%c*(x+g),m+Math.floor(i/c)*(y+g)])}
+  return {w,h,x,y,c,r,margin:m,gap:g,boxes:Array.from({length:n},(_,i)=>[m+i%c*(x+g),m+Math.floor(i/c)*(y+g)])}
 }
 if(typeof module!=='undefined') module.exports={layout,size}
+
+function frameMap(grid,atlas,names){
+  const {w,h,x,y,c,r,margin,gap,boxes}=grid
+  check(names.length>0 && names.length<=boxes.length,'有效帧数超出当前格数')
+  const frames=names.map((name,i)=>{
+    const [left,top]=boxes[i]
+    check(left>=0 && top>=0 && left+x<=w && top+y<=h,'帧坐标越界')
+    return {name,index:i+1,row:Math.floor(i/c)+1,column:i%c+1,
+      x:left,y:top,width:x,height:y,sourceSize:{width:x,height:y}}
+  })
+  return {version:1,atlas:{name:atlas,width:w,height:h},
+    grid:{columns:c,rows:r,margin,gap},frameCount:frames.length,frames}
+}
+if(typeof module!=='undefined') module.exports.frameMap=frameMap
