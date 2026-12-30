@@ -30,3 +30,7 @@ button.bad.selected{background:#ffb477;color:#161616}
 #issues{max-height:260px;overflow:auto}
 @media(max-width:760px){.grid{grid-template-columns:100%}header{letter-spacing:0}input{width:100%}}
 @media(min-width:761px){aside{position:sticky;top:12px}}
+button:disabled{opacity:.5;cursor:default}
+button[aria-pressed=true]{border-color:#89edd0;color:#89edd0}
+#comparison{margin-top:16px}
+#diff{max-height:38vh;overflow:auto}
