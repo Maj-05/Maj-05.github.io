@@ -1,0 +1,33 @@
+*{box-sizing:border-box}
+body{margin:0;background:#f2f5fa;color:#172944;font:15px/1.65 system-ui,sans-serif}
+header,.row,.tools,h2,b{display:flex;align-items:center;gap:10px}
+header,.row{justify-content:space-between;flex-wrap:wrap}
+header{padding:17px max(4%,(100% - 1140px)/2);background:white;border-bottom:1px solid #dde4ef}
+b{font-size:18px;letter-spacing:-.6px}
+i,em,code,#fields label,textarea,pre{font:15px/1.7 monospace}
+i,.primary{background:#2455da;color:white;border-color:#2455da}
+i,em,code{padding:3px 7px;border-radius:7px;font-weight:bold}
+header span,#state{color:#086954;font-size:13px}
+main{width:min(92%,1140px);margin:32px auto}
+h1{font-size:27px;margin:0}
+.row{margin-bottom:20px}
+.grid{display:grid;grid-template-columns:1.1fr 1fr;gap:20px;align-items:start}
+section{background:white;padding:26px;border:1px solid #dfe6f2;border-radius:18px;min-width:0;box-shadow:0 6px 18px #142b5806;overflow-wrap:anywhere}
+h2{font-size:17px;margin:0 0 15px;min-height:38px}
+em,code{color:#2455da;background:#edf3ff;font-size:13px}
+small,.primary{margin-left:auto}
+button,select,textarea{border:1px solid #c9d4e5;border-radius:9px;color:inherit;background:white;padding:9px 14px;font-size:14px}
+button,select{cursor:pointer;font-weight:600}
+button:hover,select:hover{border-color:#2455da;color:#2455da;background:#edf3ff}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid #6498ff;outline-offset:2px}
+textarea{width:100%;resize:vertical;display:block;background:#fafbfd;margin-top:6px;min-height:46px}
+#source{height:212px}
+#fields label{display:block;margin-top:14px;font-weight:bold}
+#fields small,#issues{color:#ab4119;margin-left:10px}
+p,small{font:13px/1.65 system-ui;color:#566782}
+hr{border:none;border-top:1px solid #e3e8f1;margin:23px 0}
+pre{white-space:pre-wrap;overflow:auto;min-height:300px;max-height:55vh;background:#142847;color:#eef6ff;padding:22px;border-radius:12px}
+#notice:not(:empty){position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#182942;color:white;border-radius:12px;padding:12px 18px;width:max-content;max-width:90%}
+@media(max-width:800px){.grid{grid-template-columns:100%}section{padding:16px}main{margin:18px auto}header{gap:4px}b{font-size:16px}header span{font-size:11px}pre{min-height:200px;padding:14px}button,select{padding:10px}h2{font-size:16px;gap:6px}}
+textarea{field-sizing:content;max-height:340px}

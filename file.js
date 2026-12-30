@@ -76,8 +76,14 @@ if (i < 0) {
   // frameflow/ ← https://github.com/Maj-05/frameflow-local/tree/46ecd919a7dae5d2e709d8234d5dce79c94c48f8 (v0.1.0, MIT)
   // palette-lab/ ← https://github.com/Maj-05/palette-lab-local/tree/57aa4ca9bf458863580148bc2936d5c8bb9ef345 (v0.1.0, MIT)
   // sprite-sheet-lab/ ← https://github.com/Maj-05/sprite-sheet-lab/tree/f3648362c9ea4a7faac66748b949d950927dc634 (v0.1.0, MIT)
-  if (['sprite-sheet-lab', 'frameflow', 'palette-lab'].includes(p.slug)) {
-    document.querySelector('#detail-desc').textContent += ' 可直接打开工具，所选图片只在当前浏览器内处理，不上传、不自动保存。用浏览器返回即可回到档案。也可在本机运行源码。'
+  // json-lens/ ← https://github.com/Maj-05/json-lens-local/tree/5d2811fddbd433615514452a205f31116910904b (v0.1.0, MIT)
+  // motion-ledger/ ← https://github.com/Maj-05/motion-ledger-local/tree/fda3c5a0eefc943b2941318bc3521b5d7b4f55cc (v0.1.0, MIT)
+  // prompt-blueprint/ ← https://github.com/Maj-05/prompt-blueprint-local/tree/970f6298dcda760ce431c9c9c328ae855bb1b301 (v0.1.0, MIT)
+  const pixelTool = ['sprite-sheet-lab', 'frameflow', 'palette-lab'].includes(p.slug)
+  if (pixelTool || ['json-lens', 'prompt-blueprint', 'motion-ledger'].includes(p.slug)) {
+    document.querySelector('#detail-desc').textContent += pixelTool
+      ? ' 可直接打开工具，所选图片只在当前浏览器内处理，不上传、不自动保存。用浏览器返回即可回到档案。也可在本机运行源码。'
+      : ' 可直接打开工具，输入内容只在浏览器本地处理，不上传、不自动保存。请勿输入密钥或敏感配置。用浏览器返回即可回到档案。也可在本机运行源码。'
     const openTool = document.createElement('a')
     openTool.className = link.className
     openTool.href = 'projects/' + p.slug + '/'

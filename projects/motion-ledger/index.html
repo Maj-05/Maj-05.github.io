@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Motion Ledger · 动画预检</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="ledger.js"></script><script defer src="app.js"></script>
+</head><body>
+<header><b>◈　Motion Ledger</b><small>●　本地处理</small></header>
+<main>
+<h1>动画轨道预检</h1>
+<p>核对 Bedrock 动画 JSON 的帧时间与数值。无法判断实际动作僵硬或穿模。</p>
+<div class="bar">
+<button id="open">＋ 选择 JSON</button><input type="file" hidden id="file" accept=".json,application/json">
+<select id="sample" aria-label="合成示例"><option value="">试用合成示例</option><option>摆动与停顿</option><option>时间错位</option><option>表达式与缺项</option></select>
+<button id="reset">清空</button></div>
+<p id="status" role="status">最多 1 MiB · 不上传，不自动保存</p>
+<section hidden id="work">
+<div class="bar"><select id="animation" aria-label="选择动画"></select><input id="filter" placeholder="筛选骨骼名称" aria-label="筛选骨骼名称" maxlength="128" autocomplete="off" spellcheck="false"></div>
+<p id="stats"></p>
+<div class="grid">
+<article><h2>轨道时间轴</h2><p id="axis"></p><div id="rows"></div></article>
+<aside><article><h2>帧详情</h2><pre id="detail" aria-live="polite"></pre></article>
+<article><h2 id="warnings"></h2><div id="issues"></div></article>
+<article><h2>当前动画摘要</h2><p>包含内部名称与检查提示。分享前请核对。</p>
+<div class="bar"><button id="copy">复制摘要</button><button id="save">下载 TXT</button></div><p id="result" role="status"></p></article></aside>
+</div></section></main></body></html>

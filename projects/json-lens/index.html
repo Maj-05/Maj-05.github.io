@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+<title>JSON Lens · 配置对比</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="lens.js"></script>
+<script defer src="app.js"></script>
+<main>
+<header><strong><i aria-hidden="true"></i>JSON Lens</strong><small>● 本地处理 · 无上传</small></header>
+<section><div><h1>配置对比</h1>对象忽略键顺序，数组按索引比较。</div>
+<nav><button id="example">载入示例</button><button id="clear">清空</button></nav></section>
+<div class="pair">
+<article><section><label for="left">A　原始</label><nav><button>导入</button><button>格式化</button></nav></section>
+<input hidden type="file" accept=".json,application/json"><textarea id="left" autocomplete="off" spellcheck="false" placeholder="粘贴原始 JSON"></textarea><aside role="alert"></aside></article>
+<article><section><label for="right">B　新版</label><nav><button>导入</button><button>格式化</button></nav></section>
+<input hidden type="file" accept=".json,application/json"><textarea id="right" autocomplete="off" spellcheck="false" placeholder="粘贴新版 JSON"></textarea><aside role="alert"></aside></article>
+</div>
+<section><small>Ctrl / ⌘ + Enter</small><button id="run">比较 A → B</button></section>
+<hr>
+<section><h2>差异报告</h2><nav><button id="copy" disabled>复制</button><button id="save" disabled>下载 JSON</button></nav></section>
+<p role="status"></p>
+<div id="rows"></div>
+<footer>路径采用 JSON Pointer · ~1 表示 /，~0 表示 ~。报告包含原始值，请谨慎分享。</footer>
+</main></html>

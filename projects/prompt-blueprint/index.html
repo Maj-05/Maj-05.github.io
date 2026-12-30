@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Prompt Blueprint · 模板工作台</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="engine.js"></script>
+<script defer src="app.js"></script>
+<body>
+<header><b><i>{{ }}</i> Prompt Blueprint</b><span>●　离线运行</span></header>
+<main>
+<div class="row"><h1>模板工作台</h1><div class="tools">
+<select id="sample" aria-label="载入示例"><option value="">载入示例</option><option>发布说明</option><option>测试问题</option><option>接口文档</option><option>空白模板</option></select>
+<input type="file" id="file" hidden accept=".txt,.json">
+<button id="load">导入模板</button></div></div>
+<div class="grid">
+<section><h2><em>01</em><label for="source">编辑模板</label><small id="size"></small></h2>
+<textarea id="source" spellcheck="false" aria-describedby="hint"></textarea>
+<p id="hint">用 <code>{{name}}</code> 标记变量。限英文、数字和下划线，数字不能开头，最长 64 字符。</p>
+<div id="issues" role="alert"></div>
+<hr>
+<h2><em>02</em>填写变量<small id="count"></small></h2>
+<div id="fields"></div></section>
+<section class="right"><h2><em>03</em>实时预览<button class="primary" id="copy">复制预览</button></h2>
+<pre id="preview" tabindex="0"></pre>
+<p id="state" role="status"></p>
+<hr>
+<h2>导出模板</h2>
+<label><input type="checkbox" id="include" autocomplete="off"> JSON 包含变量值（明文，请勿包含密钥）</label>
+<p>TXT 仅保存模板原文。页面不会自动保存。</p>
+<div class="tools"><button id="txt">下载 TXT</button><button id="json">下载 JSON</button></div>
+</section></div>
+<div id="notice" role="status"></div>
+</main>
+</body></html>
