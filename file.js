@@ -48,9 +48,9 @@ if (i < 0) {
   if (p.slug === 'plugin-doctor' || p.slug === 'release-audit') {
     const doctor = p.slug === 'plugin-doctor'
     document.querySelector('#detail-desc').textContent += doctor
-      ? ' 在工具目录运行 node doctor.mjs "/path/to/plugin"。条件导出支持嵌套对象和数组。单个备选缺失只提示，能确认所有备选都缺失时才报错。静态检查不执行插件，也不模拟 Node.js 的加载过程。Ubuntu 和 Windows 上的 Node.js 22、24 四组 CI 各通过 20 项合成测试，未在真实宿主或 QQ 上实测。'
+      ? ' 在工具目录运行 node doctor.mjs "/path/to/plugin"。根包和 bundle 分别检查 files 的前 128 项，只核对明确列出的文件和目录，不展开通配符。缺失项可能由构建生成，仅提示复核。工具不执行插件或打包命令，也不推断 npm 最终会分发哪些文件。支持 JSON 报告。条件导出支持嵌套对象和数组。单个备选缺失只提示，能确认所有备选都缺失时才报错。静态检查不模拟 Node.js 的加载过程。Ubuntu 和 Windows 上的 Node.js 22、24 四组 CI 各通过 27 项合成测试，未在真实宿主或 QQ 上实测。'
       : ' 例如，运行 python3 release_audit.py --require site/index.html --forbid site/source.psd release.zip，检查首页是否存在、设计源文件是否误入包中。两个选项都按 ZIP 内完整相对路径精确匹配，区分大小写。禁止目录记录不会排除其中的文件。不展开通配符，不扫描嵌套压缩包，也不能保证发现所有敏感信息。检查时不联网、不解压到磁盘、不执行包内文件。输入上限为 128 MiB，最多 10,000 个条目，累计解码上限为 512 MiB。不支持 ZIP64 或加密包。Ubuntu 和 Windows 上的 Python 3.10、3.12 四组 CI 各通过 15 项合成测试。未在 macOS 或实际用户包上验证。'
-    const version = 'v0.2.0'
+    const version = doctor ? 'v0.3.0' : 'v0.2.0'
     const source = link.cloneNode(false)
     source.id = p.slug + '-source'
     source.href = p.url + '/archive/refs/tags/' + version + '.zip'
@@ -62,6 +62,13 @@ if (i < 0) {
     previous.href = p.url + '/archive/refs/tags/v0.1.0.zip'
     previous.textContent = '历史版 v0.1.0 源码 ZIP ↗'
     link.after(previous)
+    if (doctor) {
+      const prior = previous.cloneNode(false)
+      prior.id = 'plugin-doctor-history-020'
+      prior.href = p.url + '/archive/refs/tags/v0.2.0.zip'
+      prior.textContent = '历史版 v0.2.0 源码 ZIP ↗'
+      previous.before(prior)
+    }
   }
   if (p.slug === 'moss-image') {
     const commit = '73e17c8a578770372ebd4c8750bbef3fc48755be'
@@ -101,16 +108,24 @@ if (i < 0) {
   if (p.slug === 'pocket-tools' || p.slug === 'memewiki') {
     const pocket = p.slug === 'pocket-tools'
     const commit = pocket
-      ? '38f477fb299ea4900854c8d7baa85c3a4eecd774'
+      ? '357dbaa30403ba537f0b67e4fe3d76c97459b085'
       : 'f6da3a7346b936c4fe22fa3755e4aeb8e14029e6'
     document.querySelector('#detail-desc').textContent += pocket
-      ? ' Search 重启时恢复指定索引，按目录和扩展名刷新时会清除旧词和已删除文件的记录，重复刷新不会累加词频。含相对路径的旧索引只能查询，请另选索引文件重建。Convert 保留匹配的开头和连续空行，转义表格中的反斜杠、竖线、尖括号和 &，将换行转换为 <br>。Binaria 按块比较文件，complete=false 表示只比较了部分内容，前缀相同也不会返回 identical=true。三个工具均通过 Windows 和 Ubuntu 的 MCP stdio 测试。在 Windows Server 2025 上，三个工具均用 MinGW GCC 15.2 编译成功并完成 MCP 初始化。在含中文、空格和单引号的目录中也成功生成了配置。公开模板 bundle/ 不能直接安装。构建后在项目根目录运行 node .\\generate-bundle.cjs . ，再在 DSH 的「插件 → 添加插件」中选择 bundle.local/。尚未验证真实 DSH 宿主加载、在中文路径下编译源码，以及使用 WinGet 安装的 GCC 16.2 构建。'
+      ? ' forget_dir 只接受明确的绝对目录路径，区分大小写，拒绝根目录、相对路径和含 .. 的路径。原目录已不存在时仍可使用。其他目录的索引和词频不变，重启后移除结果保留，保存失败时回滚。此操作不保证物理擦除，也不会清理旧备份。重新索引父目录后，文件可能再次出现。Search 重启时恢复指定索引，按目录和扩展名刷新时会清除旧词和已删除文件的记录，重复刷新不会累加词频。含相对路径的旧索引只能查询，请另选索引文件重建。Convert 保留匹配的开头和连续空行，转义表格中的反斜杠、竖线、尖括号和 &，将换行转换为 <br>。Binaria 按块比较文件，complete=false 表示只比较了部分内容，前缀相同也不会返回 identical=true。三个工具均通过 Windows 和 Ubuntu 的 MCP stdio 测试。在 Windows Server 2025 上，三个工具均用 MinGW GCC 15.2 编译成功并完成 MCP 初始化。在含中文、空格和单引号的目录中也成功生成了配置。公开模板 bundle/ 不能直接安装。构建后在项目根目录运行 node .\\generate-bundle.cjs . ，再在 DSH 的「插件 → 添加插件」中选择 bundle.local/。尚未验证真实 DSH 宿主加载、在中文路径下编译源码，以及使用 WinGet 安装的 GCC 16.2 构建。'
       : ' 查询优先级不变，同分时按标题排序。并发查询共享一次词库初始化，连续加载失败只警告一次。截断回复时会保留完整的 Unicode 码点。仍可用「#梗百科统计」查看词库信息，插件禁用时不响应。使用模拟 SQLite 词库和合成消息，在 Node.js 22.24.0 和 24.22.3 下各通过 11 项测试，未接入真实 QQ 或云崽宿主。'
     const source = link.cloneNode(false)
     source.id = p.slug + '-source'
     source.href = p.url + '/archive/' + commit + '.zip'
     source.textContent = '下载源码 ZIP（' + commit.slice(0, 7) + '）↗'
     link.before(source)
+    if (pocket) {
+      const previous = link.cloneNode(false)
+      previous.id = 'pocket-tools-history'
+      previous.className = 'ghost-button'
+      previous.href = p.url + '/archive/38f477fb299ea4900854c8d7baa85c3a4eecd774.zip'
+      previous.textContent = '历史源码 ZIP（38f477f）↗'
+      link.after(previous)
+    }
   }
   if (p.slug === 'dsh-insights') {
     document.querySelector('#detail-desc').textContent += ' 可检索从会话中提取的决策、待办和问题。原始事件日志仍是唯一数据来源。刷新页面或请求 /api/data 时会重新读取快照，文件恢复后即可获取新数据。快照损坏时保留最近一次有效数据。脚本标签等特殊文本按原文显示。查看器仅监听本机回环地址，只接受对首页（/ 或 /index.html）和 /api/data 的 GET、HEAD 请求，不再提供通用静态文件读取。数据格式不变。已修复 Windows 文件路径解析问题。「查看来源」只高亮命中的一条事件，缺少序号时可按文本定位。Windows 和 Ubuntu CI 均通过 21 项 Node.js 测试和 bundle 校验。已在 Chromium 中验证切换会话后重新溯源。测试使用合成数据，未验证真实 DSH 宿主或 Windows 浏览器。'
