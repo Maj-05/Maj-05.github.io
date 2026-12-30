@@ -15,12 +15,13 @@ if (i < 0) {
   else { link.href = '#'; link.style.display = 'none' }
   if (p.slug === 'pocket-reader' || p.slug === 'update-radar') {
     const reader = p.slug === 'pocket-reader'
-    const version = reader ? 'v0.1.4' : 'v0.2.3'
+    const version = reader ? 'v0.1.5' : 'v0.2.3'
     document.querySelector('#detail-desc').textContent += reader
-      ? ' 升级后请刷新所有已打开的阅读器标签页。其他标签页翻章或收藏时，若书籍已删除，阅读器会提示并返回书架，不会重新写入已删书籍。删除不影响其他书籍、书源规则或历史孤立书签。已通过 5 组 Chromium 回归和 5 项 Node.js 测试，并验证从 v0.1.3 升级后可离线使用。尚未在实体手机或 Safari 上验证。'
+      ? ' 导入时优先保留本机已有的阅读偏好并提示。若本机没有已保存的偏好，备份中的偏好会随书架一起恢复，导入成功后立即生效。旧备份仍可导入，其他设置不导出。偏好不合法时拒绝整份备份。'
+        + ' 升级后请刷新所有已打开的阅读器标签页。删除书籍时一并删除关联书签，任一步失败都会全部回滚。其他标签页翻章或收藏时，若书籍已删除，阅读器会提示并返回书架，不会重新写入已删书籍。删除不影响其他书籍、书源规则或历史孤立书签。已通过 6 组 Chromium 回归和 5 项 Node.js 测试，并验证从 v0.1.4 升级后可离线恢复备份。尚未在实体手机或 Safari 上验证。'
         + ' 重开旧书时只重建支持的标题、段落、换行和本地图片，不加载外部封面或正文图片，也不改写原章节。'
         + ' 自 v0.1.2 起，Service Worker 按注册路径仅预缓存 14 项应用外壳资源，跳过书源、OPDS 和带查询参数的请求。新版保留旧共享缓存，但不再读取。已在 Chromium 中实测同一站点下两个路径的升级和离线重载，书架、图片、书签和进度保持不变。同源部署仍共用 IndexedDB 书架。'
-        + ' JSON 备份包含进度、书签、书源规则和新导入的 EPUB 图片。导入前会校验整份备份，书籍、书签和规则在同一事务中写入，失败时全部回滚。兼容旧备份，同 ID 时保留本机记录并跳过冲突书籍的备份书签。图片随书保存可能增大备份体积。旧图片链接若已失效，需重新导入原 EPUB，原进度和书签仍在旧记录中。'
+        + ' JSON 备份包含进度、书签、书源规则和新导入的 EPUB 图片。导入前会校验整份备份，书籍、书签、规则和需要恢复的偏好在同一事务中写入，失败时全部回滚。同 ID 时保留本机记录并跳过冲突书籍的备份书签。图片随书保存可能增大备份体积。旧图片链接若已失效，需重新导入原 EPUB，原进度和书签仍在旧记录中。'
       : ' 按订阅地址和常见层级的 xml:base 补全文章链接。沿用原有去重 ID、首轮基线和存储格式，无需迁移。JSON 和 SQLite 各通过 56 项合成检查，两种存储中的 5 条历史样本均未重发。Node.js 20、22、24、26 四组 CI 均通过，未连接真实 QQ 或订阅源。'
     for (const [id, path, title] of [
       ['release', '/releases/tag/' + version, '查看 ' + version + ' 发布说明 ↗'],
@@ -32,17 +33,19 @@ if (i < 0) {
       action.textContent = title
       link.before(action)
     }
-    const historyVersion = reader ? 'v0.1.3' : 'v0.2.2'
-    for (const [path, label] of [
-      ['/releases/tag/' + historyVersion, '发布说明'],
-      ['/archive/refs/tags/' + historyVersion + '.zip', '源码 ZIP'],
-    ]) {
-      const previous = link.cloneNode(false)
-      previous.removeAttribute('id')
-      previous.className = 'ghost-button'
-      previous.href = p.url + path
-      previous.textContent = '历史版 ' + historyVersion + ' ' + label + ' ↗'
-      link.before(previous)
+    const historyVersions = reader ? ['v0.1.4', 'v0.1.3'] : ['v0.2.2']
+    for (const historyVersion of historyVersions) {
+      for (const [path, label] of [
+        ['/releases/tag/' + historyVersion, '发布说明'],
+        ['/archive/refs/tags/' + historyVersion + '.zip', '源码 ZIP'],
+      ]) {
+        const previous = link.cloneNode(false)
+        previous.removeAttribute('id')
+        previous.className = 'ghost-button'
+        previous.href = p.url + path
+        previous.textContent = '历史版 ' + historyVersion + ' ' + label + ' ↗'
+        link.before(previous)
+      }
     }
   }
   if (p.slug === 'plugin-doctor' || p.slug === 'release-audit') {
