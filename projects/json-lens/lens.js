@@ -87,6 +87,16 @@ const Lens = (() => {
     visit(left,right,'')
     return changes
   }
-  return {parse,format,compare,limit}
+  function structure(changes) {
+    return changes.map(({op,path}) => ({op,path}))
+  }
+
+  function filter(changes,query,operation) {
+    return changes.filter(({op,path}) =>
+      (!operation || operation === op) &&
+      (query === '""' ? path === '' : path.includes(query)))
+  }
+
+  return {parse,format,compare,limit,structure,filter}
 })()
 if (typeof module !== 'undefined') module.exports = Lens

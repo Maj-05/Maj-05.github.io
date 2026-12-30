@@ -19,8 +19,18 @@
 </div>
 <section><small>Ctrl / ⌘ + Enter</small><button id="run">比较 A → B</button></section>
 <hr>
-<section><h2>差异报告</h2><nav><button id="copy" disabled>复制</button><button id="save" disabled>下载 JSON</button></nav></section>
+<h2>差异报告</h2>
+<section class="filters">
+<input id="path" type="search" placeholder="路径片段，如 /tags" autocomplete="off" spellcheck="false" aria-label="JSON Pointer 路径片段">
+<select id="op" aria-label="变化类型"><option value="">全部类型</option><option value="add">新增</option><option value="remove">删除</option><option value="type">类型变化</option><option value="value">值变化</option></select>
+<button id="reset">重置筛选</button>
+</section>
+<small>根路径请输入 ""，空键路径为 /。筛选只改变视图，复制和下载均包含全部差异。</small>
+<section class="exports"><div>仅结构 · 仅含 op 和 path<br><small>路径和键名仍可能敏感，请检查后分享。</small></div>
+<nav><button id="copyStructure" disabled>复制结构</button><button id="saveStructure" disabled>下载结构 JSON</button></nav></section>
+<section class="exports"><div>完整报告 · 包含原始值</div>
+<nav><button id="copy" disabled>复制完整报告</button><button id="save" disabled>下载完整 JSON</button></nav></section>
 <p role="status"></p>
 <div id="rows"></div>
-<footer>路径采用 JSON Pointer · ~1 表示 /，~0 表示 ~。报告包含原始值，请谨慎分享。</footer>
+<footer>路径采用 JSON Pointer · ~1 表示 /，~0 表示 ~。</footer>
 </main></html>

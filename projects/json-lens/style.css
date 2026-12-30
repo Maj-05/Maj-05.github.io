@@ -32,3 +32,8 @@ code,pre{font:14px/1.55 monospace;white-space:pre-wrap;unicode-bidi:isolate}
 pre{padding:8px;background:#f6f8f5;margin:8px 0 0;max-height:180px;overflow:auto}
 footer{font-size:13px;margin:24px 0 60px}
 @media(max-width:720px){.pair{grid-template-columns:100%}textarea{height:180px}button{padding:8px 10px}header small{font-size:11px}}
+.filters input,.filters select{font:inherit;min-width:0;padding:8px;border:1px solid #82978b;border-radius:8px;background:white;color:#143c31}
+.filters input{flex:1 1 240px}
+.exports{background:#e5efe1;padding:12px;border-radius:12px;margin:10px 0}
+.exports+.exports{background:#f4e7d5}
+.exports button{padding:8px}
