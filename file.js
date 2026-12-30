@@ -32,6 +32,14 @@ if (i < 0) {
       link.before(action)
     }
   }
+  if (p.slug === 'plugin-doctor') {
+    document.querySelector('#detail-desc').textContent += ' 解压源码后，在工具目录运行 node doctor.mjs "/path/to/plugin" 即可检查本地插件，无需安装依赖。Node.js 22 和 24 各通过 13 项合成测试。检查过程不执行插件，未在真实宿主或 QQ 环境实测。Plugin Doctor 仓库尚未配置 GitHub Actions。'
+    const source = link.cloneNode(false)
+    source.id = 'plugin-doctor-source'
+    source.href = p.url + '/archive/refs/tags/v0.1.0.zip'
+    source.textContent = '下载 v0.1.0 源码 ZIP ↗'
+    link.before(source)
+  }
   if (p.slug === 'moss-image') {
     const commit = '73e17c8a578770372ebd4c8750bbef3fc48755be'
     document.querySelector('#detail-desc').textContent += ' 官方 Base 管线支持文生图及每条提示生成多张图。FastAPI 的 /generate 是本方案拟议的接口，图生图、多 LoRA 叠加和批量参数矩阵尚未验证。建议默认仅监听本机，用环境变量 MOSS_API_KEY 注入密钥。远程调用会经网络传输提示词、可选输入图和生成结果，未经授权不得公开。JSON、Python 和 Bash 示例已通过静态检查，实际显存需求与推理性能尚未实测。'
