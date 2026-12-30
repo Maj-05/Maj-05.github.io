@@ -753,6 +753,8 @@ function bridge(x,z,X,Z,rise,paint){
   }
   for(const sign of [-1,1]){
     const u=sign*.677
+    // The quay starts just before the end of each north-south bridge.
+    if(x===X)barrier(x+u,Z,.116,.116)
     for(let j=0;j<=12;j++){
       const t=j/12,v=arcHeight(t,rise),y=v+.392
       box(u,v+.18,t*len,.059,.447,.059,paint,p)
@@ -1033,6 +1035,8 @@ for(let j=0;j<8;j++){
   for(const side of [-1,1]){
     const railZ=z+side*.741
     const last=east-.24,first=west+.27,count=17
+    // Shore ground overlaps the ramp. Keep both rails solid through the landing.
+    barrier((first+last)/2,railZ,last-first+.082,.092)
     for(let i=0;i<=count;i++){
       const x=first+(last-first)*i/count,y=bridgeTop(x)
       box(x,y+.215,railZ,.082,.43,.092,wood)

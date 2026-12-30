@@ -1,5 +1,5 @@
 """Run python _checks/site.py with Python 3.10+, Playwright and Chromium installed.
-No server or network needed. Only HTML, JS and project README metadata are read.
+No server or network needed. Uses local pages, scripts, the harbor font and project README metadata.
 """
 import re
 import shutil
@@ -7,6 +7,7 @@ from pathlib import Path
 from urllib.parse import parse_qs, unquote, urljoin, urlsplit
 
 from playwright.sync_api import sync_playwright
+from harbor import audit_harbor
 
 ROOT = Path(__file__).resolve().parents[1]
 SITE = 'https://maj-05.github.io/'
@@ -165,3 +166,4 @@ if __name__ == '__main__':
     with sync_playwright() as pw:
         with pw.chromium.launch(executable_path=shutil.which('chromium') or shutil.which('google-chrome')) as browser:
             audit(browser)
+            audit_harbor(browser)
