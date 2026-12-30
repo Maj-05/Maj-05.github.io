@@ -77,7 +77,7 @@ if (i < 0) {
   // palette-lab/ ← https://github.com/Maj-05/palette-lab-local/tree/196f3b2090d327cb6bf4951280b2d26718c7cb8d (v0.2.0, MIT)
   // sprite-sheet-lab/ ← https://github.com/Maj-05/sprite-sheet-lab/tree/023fd00e8150b954c82055e1c2910cdf9246aacf (v0.2.0, MIT)
   // json-lens/ ← https://github.com/Maj-05/json-lens-local/tree/2bff9d83b06b7d4eee3e950bdd069e82200af343 (v0.2.0, MIT)
-  // motion-ledger/ ← https://github.com/Maj-05/motion-ledger-local/tree/fda3c5a0eefc943b2941318bc3521b5d7b4f55cc (v0.1.0, MIT)
+  // motion-ledger/ ← https://github.com/Maj-05/motion-ledger-local/tree/11056e04d8e76dee6bdd7672f05c503ef70f2fa1 (v0.2.0, MIT)
   // prompt-blueprint/ ← https://github.com/Maj-05/prompt-blueprint-local/tree/7e70d1698ba6ff5beeec0dc528346d0ccacb8b67 (v0.2.0, MIT)
   const pixelTool = ['sprite-sheet-lab', 'frameflow', 'palette-lab'].includes(p.slug)
   if (pixelTool || ['json-lens', 'prompt-blueprint', 'motion-ledger'].includes(p.slug)) {
@@ -90,7 +90,7 @@ if (i < 0) {
     openTool.textContent = '打开工具 →'
     link.before(openTool)
   }
-  if (['frameflow', 'json-lens', 'sprite-sheet-lab', 'palette-lab', 'prompt-blueprint'].includes(p.slug)) {
+  if (['frameflow', 'json-lens', 'sprite-sheet-lab', 'palette-lab', 'prompt-blueprint', 'motion-ledger'].includes(p.slug)) {
     const version = 'v0.2.0'
     const source = link.cloneNode(false)
     source.id = p.slug + '-source'
@@ -136,12 +136,7 @@ if (i < 0) {
     link.before(source)
   }
   if (p.slug === 'motion-ledger') {
-    document.querySelector('#detail-desc').textContent += ' 解压后在项目目录运行 python3 -m http.server 8000 --bind 127.0.0.1 启动本地静态服务器，打开 http://127.0.0.1:8000/。筛选只改变轨道列表，报告仍覆盖当前整段动画。仅支持部分 Bedrock 风格 JSON，不执行表达式，无法判断实际动作效果或模型穿模。Windows 和 Ubuntu 上的 Node.js 22、24 四组逻辑测试均通过。断网 Chromium 在 320、390 和 1440 像素宽度下用合成数据验证了导入、动画切换、筛选、时间轴、异常提示、复制和下载。未验证真实模型、直接打开本地文件或实体手机。'
-    const source = link.cloneNode(false)
-    source.id = 'motion-ledger-source'
-    source.href = p.url + '/archive/refs/tags/v0.1.0.zip'
-    source.textContent = '下载 v0.1.0 源码 ZIP ↗'
-    link.before(source)
+    document.querySelector('#detail-desc').textContent += ' 解压后在项目目录运行 python3 -m http.server 8000 --bind 127.0.0.1 启动本地静态服务器，打开 http://127.0.0.1:8000/。单文件可独立预检，筛选不影响当前动画的摘要。导入基线和候选后，按名称区分大小写，对比全部动画的结构、轨道时间、声明时长和静态状态。对比报告不含文件路径或帧值，动画和骨骼名称仍可能敏感，分享前请检查。只比较结构与时间，不比较帧值或插值。仅支持部分 Bedrock 风格 JSON，不执行表达式，无法判断实际动作效果或模型穿模。Windows 和 Ubuntu 上的 Node.js 22、24 四组逻辑测试均通过。断网 Chromium 在 320、390 和 1440 像素宽度下用合成数据验证了导入、动画切换、筛选、时间轴、异常提示、复制和下载。未验证真实模型、直接打开本地文件或实体手机。'
   }
   if (p.slug === 'moss-image') {
     const commit = '73e17c8a578770372ebd4c8750bbef3fc48755be'

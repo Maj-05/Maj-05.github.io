@@ -15,42 +15,70 @@ function add(parent,tag,text,cls='') {
   parent.append(el)
   return el
 }
-let data = [], current, version = 0
+let data = [], current
+const slots = [null,null], tickets = [0,0]
+const views = [$('baseView'),$('nextView')]
+const names = ['基线','候选']
 function clearView() {
-  version++
+  slots.fill(null)
+  views.forEach((btn,i)=>{
+    tickets[i]++
+    btn.disabled = true
+    btn.textContent = '查看'+names[i]
+    btn.removeAttribute('aria-pressed')
+  })
+  $('diff').textContent = $('candidate').value = ''
+  $('comparison').hidden = true
   current = null
   data = []
   $('work').hidden = true
   for (const id of ['rows','issues','detail','animation','result','stats','axis','warnings']) $(id).replaceChildren()
   $('filter').value = $('sample').value = $('file').value = ''
-  $('status').textContent = '最多 1 MiB · 不上传，不自动保存'
+  $('status').textContent = '每份最多 1 MiB · 不上传，不自动保存'
 }
-function loadSource(source,label) {
-  try {
-    data = inspectJSON(source)
-    data.forEach((a,i)=>add($('animation'),'option',a.name||'（空名称）').value=i)
-    $('status').textContent = label+' · '+data.length+' 个动画'
-    $('work').hidden = false
-    choose()
-  } catch(e) { $('status').textContent = e.message }
+function showSlot(i) {
+  data = slots[i]
+  views.forEach((btn,j)=>btn.setAttribute('aria-pressed',String(i===j)))
+  $('animation').replaceChildren()
+  data.forEach((a,j)=>add($('animation'),'option',a.name||'（空名称）').value=j)
+  $('work').hidden = false
+  choose()
+}
+function accept(i,parsed,label) {
+  slots[i] = parsed
+  views[i].disabled = false
+  views[i].textContent = names[i]+' · '+label+' · '+parsed.length+' 个动画'
+  $('status').textContent = names[i]+'已更新 · 不上传，不自动保存'
+  if (slots.every(Boolean)) {
+    $('diff').textContent = compare(...slots)
+    $('comparison').hidden = false
+  }
+  showSlot(i)
 }
 $('reset').onclick = clearView
-$('open').onclick = ()=>$('file').click()
-$('file').onchange = async () => {
-  const file = $('file').files[0]
-  if (!file) return
-  clearView()
-  const ticket = version
-  if (file.size>maxBytes) { $('status').textContent='文件超过 1 MiB'; return }
-  try {
-    const source = await file.text()
-    if (ticket===version) loadSource(source,'本地文件')
-  } catch { if (ticket===version) $('status').textContent='读取失败' }
-}
+;['file','candidate'].forEach((id,i)=>{
+  views[i].onclick = ()=>showSlot(i)
+  $(i?'next':'open').onclick = ()=>$(id).click()
+  $(id).onchange = async () => {
+    const file = $(id).files[0]
+    if (!file) return
+    $(id).value = ''
+    const ticket = ++tickets[i]
+    try {
+      if (file.size>maxBytes) throw Error('文件超过 1 MiB')
+      const source = await file.text()
+      if (ticket===tickets[i]) accept(i,validateImport(source),'本地')
+    } catch(e) {
+      if (ticket===tickets[i]) $('status').textContent = names[i]+'未更新 · '+(e instanceof DOMException?'读取失败':e.message)
+    }
+  }
+})
 $('sample').onchange = () => {
   const i = $('sample').selectedIndex-1
-  clearView()
-  if (i>=0) loadSource(JSON.stringify({animations:examples[i]}),'合成示例 '+(i+1))
+  $('sample').value = ''
+  if (i<0) return
+  tickets[0]++
+  accept(0,inspectJSON(JSON.stringify({animations:examples[i]})),'示例 '+(i+1))
 }
 function choose() {
   current = data[$('animation').selectedIndex]
@@ -105,10 +133,12 @@ $('copy').onclick = async () => {
     if (a===current) $('result').textContent='已复制'
   } catch { if (a===current) $('result').textContent='剪贴板不可用，请下载 TXT' }
 }
-$('save').onclick = () => {
+$('save').onclick = () => download(summary(current),'motion-ledger.txt')
+$('downloadDiff').onclick = () => download($('diff').textContent,'motion-diff.txt')
+function download(report,name) {
   const link = document.createElement('a')
-  link.href = URL.createObjectURL(new Blob([summary(current)],{type:'text/plain;charset=utf-8'}))
-  link.download = 'motion-ledger.txt'
+  link.href = URL.createObjectURL(new Blob([report],{type:'text/plain;charset=utf-8'}))
+  link.download = name
   link.click()
   setTimeout(()=>URL.revokeObjectURL(link.href),1000)
 }

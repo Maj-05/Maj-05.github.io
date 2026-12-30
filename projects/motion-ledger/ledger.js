@@ -50,7 +50,7 @@ function inspectJSON(source) {
       for (const type of ['rotation','position','scale']) {
         if (!Object.hasOwn(b,type)) continue
         const v = b[type], frames = [], seen = new Set()
-        const row = {bone,type,frames,constant:null,unknown:0}
+        const row = {id,bone,type,frames,constant:null,unknown:0}
         rows.push(row)
         if (!object(v) || Object.hasOwn(v,'pre') || Object.hasOwn(v,'post')) {
           row.constant = frameText(v)
@@ -76,7 +76,7 @@ function inspectJSON(source) {
       }
     }
     const all = rows.flatMap(r=>r.frames)
-    return {name:clean(name),duration:valid?length+' s':'未声明或未解析',bones:entries.length,
+    return {id:name,structuralError:!entries.length || entries.some(([,b])=>!object(b)),boneIds:entries.map(([id])=>id),seconds:valid?length:null,name:clean(name),duration:valid?length+' s':'未声明或未解析',bones:entries.length,
       rows,issues,count:all.length,end:Math.max(valid?length:0,...all.map(f=>Number.isFinite(f.t)?f.t:0))||1,
       unknown:rows.reduce((n,r)=>n+r.unknown+Number(!!r.constant?.includes('未解析'))+
         r.frames.filter(f=>f.text.includes('未解析')).length,0)}
@@ -89,4 +89,60 @@ function summary(a) {
     '未解析项 '+a.unknown,'检查提示 '+a.issues.length,...a.issues,
     '仅检查支持的 JSON 子集，未检查实际动作或碰撞。'].join('\n')
 }
-if (typeof module !== 'undefined') module.exports = {inspectJSON,summary}
+
+function validateImport(source) {
+  const animations = inspectJSON(source)
+  if (animations.some(a=>a.structuralError))
+    throw Error('缺少非空 bones 或骨骼对象。')
+  return animations
+}
+
+function compare(base,candidate) {
+  const lines = ['Motion Ledger / 基线 → 候选','仅比较结构与有限时间，忽略帧值、表达式与插值。']
+  function pairs(left,right,key) {
+    const a = new Map(left.map(x=>[key(x),x]))
+    const b = new Map(right.map(x=>[key(x),x]))
+    return Array.from(new Set([...a.keys(),...b.keys()]),k=>[a.get(k),b.get(k)])
+  }
+  function tracks(a) {
+    const map = new Map((a?.boneIds||[]).map(id=>[id,[]]))
+    for (const row of a?.rows||[]) map.get(row.id).push(row)
+    return [...map].map(([id,rows])=>({id,rows}))
+  }
+  function state(row) {
+    if (!row) return '无'
+    if (row.constant!==null) return row.constant.includes('未解析')?'静态（未解析）':'静态'
+    return row.frames.length?'关键帧':'未解析'
+  }
+  function times(row) {
+    return new Set((row?.frames||[]).map(f=>f.t).filter(Number.isFinite))
+  }
+  const minus = (a,b)=>[...a].filter(t=>!b.has(t))
+  const label = (a,b)=>!a?'新增 ':!b?'移除 ':''
+  for (const [a,b] of pairs(base,candidate,x=>x.id)) {
+    lines.push('',label(a,b)+'动画 '+JSON.stringify((a||b).name))
+    let duration = '时长 '+(a?.duration??'无')+' → '+(b?.duration??'无')
+    if (a?.seconds!=null && b?.seconds!=null) {
+      const diff = Number((b.seconds-a.seconds).toPrecision(12))
+      duration += '（差值 '+(diff>0?'+':'')+diff+' s）'
+    }
+    lines.push(duration,'提示 '+(a?.issues.length??0)+' → '+(b?.issues.length??0)+
+      ' · 未解析 '+(a?.unknown??0)+' → '+(b?.unknown??0))
+    const start = lines.length
+    for (const [x,y] of pairs(tracks(a),tracks(b),v=>v.id)) {
+      const bone = JSON.stringify(clean((x||y).id))
+      if (!x||!y) lines.push(label(x,y)+'骨骼 '+bone)
+      for (const [l,r] of pairs(x?.rows||[],y?.rows||[],v=>v.type)) {
+        const before = times(l), after = times(r)
+        const added = minus(after,before), removed = minus(before,after)
+        if (state(l)===state(r) && !added.length && !removed.length) continue
+        lines.push(bone+' / '+(l||r).type+' · '+state(l)+' → '+state(r))
+        if (added.length) lines.push('  新增时间 '+added.join(', ')+' s')
+        if (removed.length) lines.push('  移除时间 '+removed.join(', ')+' s')
+      }
+    }
+    if (start===lines.length) lines.push('骨骼、轨道状态与有限时间集合无变化')
+  }
+  return lines.join('\n')
+}
+if (typeof module !== 'undefined') module.exports = {inspectJSON,summary,compare,validateImport}

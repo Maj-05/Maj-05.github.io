@@ -12,10 +12,13 @@
 <h1>动画轨道预检</h1>
 <p>核对 Bedrock 动画 JSON 的帧时间与数值。无法判断实际动作僵硬或穿模。</p>
 <div class="bar">
-<button id="open">＋ 选择 JSON</button><input type="file" hidden id="file" accept=".json,application/json">
-<select id="sample" aria-label="合成示例"><option value="">试用合成示例</option><option>摆动与停顿</option><option>时间错位</option><option>表达式与缺项</option></select>
+<button id="open">＋ 基线 JSON</button><input type="file" hidden id="file" accept=".json,application/json">
+<button id="next">＋ 候选 JSON</button><input type="file" hidden id="candidate" accept=".json,application/json">
+<select id="sample" aria-label="合成示例"><option value="">基线合成示例</option><option>摆动与停顿</option><option>时间错位</option><option>表达式与缺项</option></select>
 <button id="reset">清空</button></div>
-<p id="status" role="status">最多 1 MiB · 不上传，不自动保存</p>
+<p id="status" role="status">每份最多 1 MiB · 不上传，不自动保存</p>
+<div class="bar"><button id="baseView" disabled>查看基线</button><button id="nextView" disabled>查看候选</button></div>
+<article id="comparison" hidden><h2>全部动画对比</h2><p>内部名称可能敏感。仅比较结构与时间，无法判断真实穿模或插值效果。</p><pre id="diff" tabindex="0"></pre><button id="downloadDiff">下载对比 TXT</button></article>
 <section hidden id="work">
 <div class="bar"><select id="animation" aria-label="选择动画"></select><input id="filter" placeholder="筛选骨骼名称" aria-label="筛选骨骼名称" maxlength="128" autocomplete="off" spellcheck="false"></div>
 <p id="stats"></p>
