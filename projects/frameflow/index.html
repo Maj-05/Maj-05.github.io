@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src data: blob:; base-uri 'none'; form-action 'none'">
+<title>FrameFlow · PNG 动画工作台</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.mjs"></script>
+<header><strong><i>◩</i> FrameFlow</strong><small>●　仅本机处理</small></header>
+<main>
+<h1>PNG 动画工作台</h1>
+<fieldset id="desk" aria-label="动画工作台">
+<div class="bar">
+<input type="file" multiple accept="image/png" hidden id="files">
+<button id="open" class="hot">＋ 选择 PNG 替换序列</button>
+<button id="sample">载入示例</button>
+</div>
+<p id="status" role="status"></p>
+<div class="grid">
+<section>
+<div class="bar"><b>预览</b><output id="size"></output></div>
+<div class="stage"><canvas id="screen" aria-label="当前动画帧"></canvas></div>
+<div class="bar"><button id="prev" aria-label="上一帧">←</button><button id="play">播放</button><button id="next" aria-label="下一帧">→</button><label><input type="checkbox" checked id="loop"> 循环</label></div>
+<div class="bar"><output id="position"></output><label>时长 <input id="delay" type="number" min="20" max="5000" required> ms</label></div>
+<hr>
+<button class="hot" id="animation">导出 APNG ↓</button>
+<div class="bar"><button id="single">当前 PNG</button><button id="batch">全部 PNG · ZIP</button></div>
+</section>
+<section><div class="bar"><b>帧序列</b><output id="total"></output></div>
+<div id="rows"></div></section>
+</div>
+</fieldset>
+<footer>等尺寸静态 PNG · 1–60 帧 · 边长 ≤ 2048 px · 合计 ≤ 1200 万像素<br>输入每帧 ≤ 8 MiB，合计 ≤ 32 MiB · 输出 ≤ 48 MiB · 每帧 20–5000 ms<br>刷新即清空编辑。发送动图请保留原文件，复制或转发可能只显示首帧。</footer>
+</main></html>

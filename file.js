@@ -73,6 +73,17 @@ if (i < 0) {
       previous.before(prior)
     }
   }
+  // frameflow/ ← https://github.com/Maj-05/frameflow-local/tree/46ecd919a7dae5d2e709d8234d5dce79c94c48f8 (v0.1.0, MIT)
+  // palette-lab/ ← https://github.com/Maj-05/palette-lab-local/tree/57aa4ca9bf458863580148bc2936d5c8bb9ef345 (v0.1.0, MIT)
+  // sprite-sheet-lab/ ← https://github.com/Maj-05/sprite-sheet-lab/tree/f3648362c9ea4a7faac66748b949d950927dc634 (v0.1.0, MIT)
+  if (['sprite-sheet-lab', 'frameflow', 'palette-lab'].includes(p.slug)) {
+    document.querySelector('#detail-desc').textContent += ' 可直接打开工具，所选图片只在当前浏览器内处理，不上传、不自动保存。用浏览器返回即可回到档案。也可在本机运行源码。'
+    const openTool = document.createElement('a')
+    openTool.className = link.className
+    openTool.href = 'projects/' + p.slug + '/'
+    openTool.textContent = '打开工具 →'
+    link.before(openTool)
+  }
   if (p.slug === 'json-lens' || p.slug === 'sprite-sheet-lab') {
     const json = p.slug === 'json-lens'
     document.querySelector('#detail-desc').textContent +=

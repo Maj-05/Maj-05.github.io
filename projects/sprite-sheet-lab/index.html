@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src blob:; base-uri 'none'; form-action 'none'">
+<title>Sprite Sheet Lab · 像素图集工坊</title>
+<link rel="stylesheet" href="style.css">
+<header><b><i></i> Sprite Sheet Lab</b><small>●　本地离线处理</small></header>
+<main>
+<h1>像素图集工坊<span>.</span></h1>
+<p>拼接动画帧，或从图集中取出单格。原始尺寸导出，文件只留在浏览器内存中。</p>
+<section>
+<fieldset id="controls" aria-label="图集设置">
+<nav><button id="pack" aria-pressed="true">拼接图集</button><button id="cut" aria-pressed="false">切分单格</button></nav>
+<h2>01　选择素材</h2>
+<input type="file" accept=".png" id="files" multiple hidden>
+<button id="pick">＋　选择 PNG 帧</button>
+<p id="hint">多选等尺寸图片，按文件名自然排序。</p>
+<button id="demo">加载像素花园示例</button>
+<h2>02　布局参数</h2>
+<div class="grid">
+<label id="columns">列数<input id="cols" value="4"></label>
+<label hidden>格宽 px<input id="cw" value="20"></label>
+<label hidden>格高 px<input id="ch" value="20"></label>
+<label>外边距 px<input id="margin" value="2"></label>
+<label>格间隙 px<input id="gap" value="2"></label>
+<label hidden>下载格号<input id="num" value="1"></label>
+</div>
+<button id="apply">更新预览</button>
+</fieldset>
+<article>
+<div class="bar"><strong>实时画布</strong><label><input type="checkbox" checked id="marks"> 格子编号</label></div>
+<div id="stage"><div id="sheet"></div></div>
+<p id="info"></p>
+<div id="status" role="status"></div>
+<button id="save">下载图集 PNG ↓</button>
+</article>
+</section>
+<footer>PNG　/　最多 256 帧　·　总计 32 MiB　·　最长边 4096 px　·　最多 800 万像素</footer>
+</main>
+<script src="core.js"></script><script src="png.js"></script><script src="app.js"></script></html>
