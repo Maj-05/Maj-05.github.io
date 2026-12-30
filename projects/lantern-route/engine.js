@@ -43,13 +43,21 @@ function chart(index){
     const count=stars.filter(s=>lit.has(s)).length
     return {lit,count,won:lit.has(end)&&count===stars.length}
   }
+  const history=[]
+  function undo(){
+    if(!history.length) return false
+    const i=history.pop()
+    cells[i]=rotate(rotate(rotate(cells[i])))
+    return true
+  }
   function turn(i){
     if(!Number.isInteger(i)||i<0||i>=cells.length||fixed(i)||trace().won) return false
+    history.push(i)
     cells[i]=rotate(cells[i])
     return true
   }
   const hint=()=>route.find(i=>cells[i]!==target[i])
-  return {name,n,start,end,stars,cells,trace,turn,hint,fixed}
+  return {name,n,start,end,stars,cells,trace,turn,hint,fixed,undo,get moves(){return history.length}}
 }
 const progress=s=>/^[0-6]$/.test(s)&&typeof s==='string'?Number(s):0
 if(typeof module!=='undefined') module.exports={chart,progress,charts}

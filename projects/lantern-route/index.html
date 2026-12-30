@@ -8,10 +8,10 @@
 <header><div><small>LANTERN ROUTE</small><h1>灯塔航路</h1></div><span id="score"></span></header>
 <nav aria-label="航区"></nav>
 <section>
-<div class="row"><h2></h2><span id="stats"></span></div>
+<div class="row"><h2></h2><span aria-live="polite" aria-atomic="true" id="stats"></span></div>
 <div id="sea" role="group" aria-label="航图"></div>
 <p role="status"></p>
-<div class="row"><button id="again">↻ 重开</button><button id="hint">提示</button><button id="next">下一关 →</button></div>
+<div class="row"><button id="again">↻ 重开</button><button id="undo" aria-label="撤销上一步">撤销</button><button id="hint">提示</button><button id="next">下一关 →</button></div>
 </section>
 <aside>点按航道顺时针转 90°，让灯光经过全部星标 ★ 到达锚港。多余航道可留空。方向键移动，空格或回车旋转。</aside>
 <footer><span id="save">仅本机保存通关数</span><button id="reset">清除进度</button></footer>
