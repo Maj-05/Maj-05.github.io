@@ -87,6 +87,14 @@ if (i < 0) {
     source.textContent = '下载 v0.1.0 源码 ZIP ↗'
     link.before(source)
   }
+  if (p.slug === 'frameflow') {
+    document.querySelector('#detail-desc').textContent += ' 下载并解压源码，在项目目录运行 python -m http.server 8000 --bind 127.0.0.1 启动本地静态服务器，用 Chromium 打开 http://127.0.0.1:8000/ 即可试播内置的几何风轮示例。文件只在本地处理。至少两帧才能导出动画，序列 ZIP 不记录时长。部分平台只显示首帧。Windows 和 Ubuntu 上的 Node.js 22、24 四组编码测试均通过。断网环境下使用合成 PNG，在 320、390 和 1440 像素宽的 Chromium 中验证了导入、排序、删除和预览，并独立核对了导出文件的 CRC、帧时长、循环、逐帧像素及 ZIP 内容。未验证实体手机或 QQ 转发。'
+    const source = link.cloneNode(false)
+    source.id = 'frameflow-source'
+    source.href = p.url + '/archive/refs/tags/v0.1.0.zip'
+    source.textContent = '下载 v0.1.0 源码 ZIP ↗'
+    link.before(source)
+  }
   if (p.slug === 'moss-image') {
     const commit = '73e17c8a578770372ebd4c8750bbef3fc48755be'
     document.querySelector('#detail-desc').textContent += ' 官方 Base 管线支持文生图及每条提示生成多张图。FastAPI 的 /generate 是本方案拟议的接口，图生图、多 LoRA 叠加和批量参数矩阵尚未验证。建议默认仅监听本机，用环境变量 MOSS_API_KEY 注入密钥。远程调用会经网络传输提示词、可选输入图和生成结果，未经授权不得公开。JSON、Python 和 Bash 示例已通过静态检查，实际显存需求与推理性能尚未实测。'
