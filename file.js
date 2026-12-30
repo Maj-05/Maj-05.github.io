@@ -32,13 +32,25 @@ if (i < 0) {
       link.before(action)
     }
   }
-  if (p.slug === 'plugin-doctor') {
-    document.querySelector('#detail-desc').textContent += ' 解压源码后，在工具目录运行 node doctor.mjs "/path/to/plugin" 即可检查本地插件，无需安装依赖。Node.js 22 和 24 各通过 13 项合成测试。检查过程不执行插件，未在真实宿主或 QQ 环境实测。Plugin Doctor 仓库尚未配置 GitHub Actions。'
+  if (p.slug === 'plugin-doctor' || p.slug === 'release-audit') {
+    const doctor = p.slug === 'plugin-doctor'
+    document.querySelector('#detail-desc').textContent += doctor
+      ? ' 在工具目录运行 node doctor.mjs "/path/to/plugin"。条件导出支持嵌套对象和数组。单个备选缺失只提示，能确认所有备选都缺失时才报错。静态检查不执行插件，也不模拟 Node.js 的加载过程。Ubuntu 和 Windows 上的 Node.js 22、24 四组 CI 各通过 20 项合成测试，未在真实宿主或 QQ 上实测。'
+      : ' 在源码目录运行 python3 release_audit.py release.zip。输入上限为 128 MiB，最多 10,000 个条目，累计解码上限为 512 MiB。不支持 ZIP64 或加密包。Ubuntu 和 Windows 上的 Python 3.10、3.12 四组 CI 各通过 10 项合成测试。未在 macOS 或实际用户包上验证，检查通过也不能保证包内内容安全。'
+    const version = doctor ? 'v0.2.0' : 'v0.1.0'
     const source = link.cloneNode(false)
-    source.id = 'plugin-doctor-source'
-    source.href = p.url + '/archive/refs/tags/v0.1.0.zip'
-    source.textContent = '下载 v0.1.0 源码 ZIP ↗'
+    source.id = p.slug + '-source'
+    source.href = p.url + '/archive/refs/tags/' + version + '.zip'
+    source.textContent = '下载 ' + version + ' 源码 ZIP ↗'
     link.before(source)
+    if (doctor) {
+      const previous = link.cloneNode(false)
+      previous.id = 'plugin-doctor-history'
+      previous.className = 'ghost-button'
+      previous.href = p.url + '/archive/refs/tags/v0.1.0.zip'
+      previous.textContent = '历史版 v0.1.0 源码 ZIP ↗'
+      link.after(previous)
+    }
   }
   if (p.slug === 'moss-image') {
     const commit = '73e17c8a578770372ebd4c8750bbef3fc48755be'
