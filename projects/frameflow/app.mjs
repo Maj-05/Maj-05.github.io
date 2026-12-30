@@ -1,3 +1,4 @@
+import {setDefault,setFrame} from './timing.mjs'
 import {coverage,maskedPixels} from './circle.mjs'
 import {inspect,png,zip,filename} from './codec.mjs'
 
@@ -21,43 +22,78 @@ function show(i){
   canvas.getContext('2d').putImageData(image,0,0)
   $('position').textContent=pad(i)+' / '+frames.length
   $('delay').value=ms
+  $('resetDelay').disabled=!current().custom
+  $('mode').textContent=current().custom?'独立时长':'跟随默认'
   Array.from($('rows').children).forEach((row,n)=>{
     row.classList.toggle('active',i===n)
     row.firstChild.setAttribute('aria-pressed',i===n)
   })
 }
+let defaultMs=100,deadline=0,remaining=null
 function stop(){
   clearTimeout(timer)
   timer=null
+  remaining=null
   $('play').textContent='播放'
+}
+function pause(){
+  if(timer===null) return
+  const left=Math.max(0,deadline-performance.now())
+  stop()
+  remaining=left
+  $('play').textContent='继续'
 }
 function tick(){
   timer=setTimeout(()=>{
     if(!$('loop').checked&&index===frames.length-1) return stop()
     show((index+1)%frames.length)
+    // Compensate for rendering overhead without skipping frames after a stall.
+    deadline+=current().ms
+    if(deadline<=performance.now()) deadline=performance.now()+current().ms
     tick()
-  },current().ms)
+  },Math.max(0,deadline-performance.now()))
 }
-$('play').onclick=()=>{
-  if(timer!==null) return stop()
-  if(index===frames.length-1) show(0)
+function resume(){
   $('play').textContent='暂停'
+  deadline=performance.now()+(remaining??current().ms)
+  remaining=null
   tick()
 }
-$('delay').onfocus=stop
-$('delay').onchange=()=>{
-  const field=$('delay')
-  if(!field.validity.valid){
-    field.value=current().ms
-    return message('请输入 20–5000 之间的整数毫秒，已恢复原值。',true)
-  }
-  current().ms=field.valueAsNumber
+$('play').onclick=()=>{
+  if(timer!==null) return pause()
+  if(remaining===null&&index===frames.length-1) show(0)
+  resume()
+}
+function timingChanged(){
+  stop()
   summary()
+  show(index)
   message('时长已更新')
+}
+for(const id of ['delay','defaultDelay']){
+  const field=$(id)
+  field.onfocus=pause
+  field.onchange=()=>{
+    if(!field.validity.valid){
+      field.value=id==='delay'?current().ms:defaultMs
+      return message('请输入 20–5000 之间的整数毫秒，已恢复原值。',true)
+    }
+    if(id==='delay') setFrame(current(),field.valueAsNumber,defaultMs)
+    else{
+      defaultMs=field.valueAsNumber
+      setDefault(frames,defaultMs)
+    }
+    timingChanged()
+  }
+}
+$('resetDelay').onclick=()=>{
+  setFrame(current(),null,defaultMs)
+  timingChanged()
+  $('delay').focus()
 }
 function summary(){
   $('total').textContent=frames.length+' 帧 · '+frames.reduce((n,f)=>n+f.ms,0)+' ms'
-  document.querySelectorAll('.row small').forEach((el,i)=>el.textContent=frames[i].ms+' ms')
+  document.querySelectorAll('.row small').forEach((el,i)=>el.textContent=frames[i].ms+' ms'+(frames[i].custom?' · 独立':''))
 }
 function select(i){
   stop()
@@ -153,7 +189,7 @@ function sample(){
       c.fill()
       c.rotate(Math.PI/4)
     }
-    return {image:c.getImageData(0,0,256,256),name:'风轮 '+pad(i),ms:100}
+    return {image:c.getImageData(0,0,256,256),name:'风轮 '+pad(i),ms:defaultMs}
   }))
   message('示例「风轮」已就绪。点击帧名可调整该帧时长。')
 }
@@ -164,17 +200,14 @@ sample()
 async function run(work){
   if(busy) return
   const playing=timer!==null
-  stop()
+  pause()
   busy=$('desk').disabled=true
   message('正在本机处理…')
   try{
     await work()
   }catch(err){
     message('操作失败，序列保留。'+err.message,true)
-    if(playing){
-      $('play').textContent='暂停'
-      tick()
-    }
+    if(playing) resume()
   }finally{
     busy=$('desk').disabled=false
   }
@@ -200,7 +233,7 @@ $('files').onchange=()=>{
       try{
         if(bitmap.width!==w||bitmap.height!==h) throw Error('解码尺寸异常')
         c.drawImage(bitmap,0,0)
-        next.push({image:c.getImageData(0,0,w,h),name:file.name,ms:100})
+        next.push({image:c.getImageData(0,0,w,h),name:file.name,ms:defaultMs})
       }finally{bitmap.close()}
     }
     replace(next)

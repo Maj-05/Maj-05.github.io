@@ -33,3 +33,20 @@ function frameMap(grid,atlas,names){
     grid:{columns:c,rows:r,margin,gap},frameCount:frames.length,frames}
 }
 if(typeof module!=='undefined') module.exports.frameMap=frameMap
+
+// Alpha bounds within a single cell. Keep a 1x1 placeholder for empty frames.
+function alphaBounds(bytes,stride,start,width,height){
+  let left=width,top=height,right=-1,bottom=-1
+  for(let y=0;y<height;y++){
+    for(let x=0;x<width;x++){
+      if(bytes[start+y*stride+x*4+3]===0)continue
+      left=Math.min(left,x)
+      top=Math.min(top,y)
+      right=Math.max(right,x)
+      bottom=y
+    }
+  }
+  if(right<0)return {x:0,y:0,width:1,height:1,empty:true}
+  return {x:left,y:top,width:right-left+1,height:bottom-top+1,empty:false}
+}
+if(typeof module!=='undefined') module.exports.alphaBounds=alphaBounds

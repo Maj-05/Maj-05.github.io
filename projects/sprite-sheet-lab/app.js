@@ -49,6 +49,7 @@ function build(images,sample){
   pending=null
   current={images,sample,split,out,k,grid}
   $('countLabel').hidden=!split
+  $('trimLabel').hidden=!split
   $('mapError').textContent=''
   $('sheet').replaceChildren(fragment)
   $('info').textContent=(sample?'像素花园':'本地 PNG')+' · '+w+' × '+h+' px · '+c+' 列 '+r+' 行 · '+boxes.length+' 格 · 单格 '+x+' × '+y
@@ -158,7 +159,7 @@ $('files').onchange=async()=>{
 $('save').onclick=async()=>{
   $('controls').disabled=$('json').disabled=$('save').disabled=true
   try{
-    const blob=await encode(current)
+    const blob=await encode(exportState())
     download(blob,split?'frame-'+current.k+'.png':'spritesheet.png')
   }catch{fail(Error('导出失败'))}
   finally{$('controls').disabled=$('json').disabled=$('save').disabled=false}
@@ -181,7 +182,12 @@ function coordinates(){
   const total=grid.boxes.length
   const count=split && $('count').value?value('count',1,total):total
   const names=Array.from({length:count},(_,i)=>sources[i]?.sourceName || 'frame-'+(i+1)+'.png')
-  return frameMap(grid,split && out.sourceName || 'spritesheet.png',names)
+  const map=frameMap(grid,split && out.sourceName || 'spritesheet.png',names)
+  if(split && $('trim').checked){
+    const bounds=trimBounds()
+    map.frames.forEach((frame,i)=>frame.trim=bounds[i])
+  }
+  return map
 }
 $('count').oninput=()=>$('mapError').textContent=''
 $('json').onclick=()=>{
@@ -190,4 +196,20 @@ $('json').onclick=()=>{
     download(new Blob([data],{type:'application/json'}),'spritesheet.json')
     $('mapError').textContent=''
   }catch(err){$('mapError').textContent=err.message}
+}
+
+function trimBounds(){
+  const {out,grid:{x,y,boxes}}=current
+  const bytes=out.raw||ctx(out).getImageData(0,0,out.width,out.height).data
+  const pad=out.raw?1:0
+  const stride=out.width*4+pad
+  return boxes.map(([a,b])=>alphaBounds(bytes,stride,b*stride+pad+a*4,x,y))
+}
+
+function exportState(){
+  if(!split||!$('trim').checked)return current
+  const i=current.k-1
+  const trim=trimBounds()[i]
+  const [a,b]=current.grid.boxes[i]
+  return {...current,k:1,grid:{x:trim.width,y:trim.height,boxes:[[a+trim.x,b+trim.y]]}}
 }
