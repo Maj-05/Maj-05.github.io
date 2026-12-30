@@ -103,6 +103,14 @@ if (i < 0) {
     source.textContent = '下载 v0.1.0 源码 ZIP ↗'
     link.before(source)
   }
+  if (p.slug === 'prompt-blueprint') {
+    document.querySelector('#detail-desc').textContent += ' 解压后运行 node serve.js，打开 http://127.0.0.1:8173/。本地静态服务器仅监听回环地址，提供四个公开静态文件。用 {{project}} 标记变量，同名变量只需填写一次。仅做单次纯文本替换，不解析表达式或执行输入，不连接 AI，无需账号，不自动上传或保存。TXT 和默认 JSON 只导出模板，勾选包含变量值后，JSON 会写入明文值。Windows 和 Ubuntu 上的 Node.js 22、24 均通过四组逻辑测试。断网 Chromium 在 320、390 和 1440 像素宽度下用合成数据验证了剪贴板和导出。未验证直接打开本地文件。'
+    const source = link.cloneNode(false)
+    source.id = 'prompt-blueprint-source'
+    source.href = p.url + '/archive/refs/tags/v0.1.0.zip'
+    source.textContent = '下载 v0.1.0 源码 ZIP ↗'
+    link.before(source)
+  }
   if (p.slug === 'moss-image') {
     const commit = '73e17c8a578770372ebd4c8750bbef3fc48755be'
     document.querySelector('#detail-desc').textContent += ' 官方 Base 管线支持文生图及每条提示生成多张图。FastAPI 的 /generate 是本方案拟议的接口，图生图、多 LoRA 叠加和批量参数矩阵尚未验证。建议默认仅监听本机，用环境变量 MOSS_API_KEY 注入密钥。远程调用会经网络传输提示词、可选输入图和生成结果，未经授权不得公开。JSON、Python 和 Bash 示例已通过静态检查，实际显存需求与推理性能尚未实测。'
