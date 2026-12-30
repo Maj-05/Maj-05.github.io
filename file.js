@@ -73,6 +73,20 @@ if (i < 0) {
       previous.before(prior)
     }
   }
+  if (p.slug === 'json-lens' || p.slug === 'sprite-sheet-lab') {
+    const json = p.slug === 'json-lens'
+    document.querySelector('#detail-desc').textContent +=
+      ' 下载并解压源码，在项目目录启动本地静态服务器，用浏览器打开 index.html。'
+      + (json
+        ? ' 对象按键比较，数组按位置比较。解析器提供错误位置时，可定位到对应行列。输入不会上传或自动保存，分享报告前请检查敏感值。5 项 Node.js 测试通过。断网环境下用合成数据验证了导入、编辑、错误定位、结构对比、复制和下载。'
+        : ' 静态非交错 8 位 RGBA PNG 可保留透明像素的四通道原值。其他静态 PNG 经 Canvas 转换时可能有色差或舍入。图片只在本地处理，不上传。使用合成 PNG 验证了导入、拼接和切格，并逐字节核对 RGBA 数据。')
+      + ' Windows 和 Ubuntu 上的 Node.js 22、24 四组 CI 均通过。浏览器测试使用 320、390 和 1440 像素宽的 Chromium，未验证 file:// 直接打开或实体触屏设备。'
+    const source = link.cloneNode(false)
+    source.id = p.slug + '-source'
+    source.href = p.url + '/archive/refs/tags/v0.1.0.zip'
+    source.textContent = '下载 v0.1.0 源码 ZIP ↗'
+    link.before(source)
+  }
   if (p.slug === 'moss-image') {
     const commit = '73e17c8a578770372ebd4c8750bbef3fc48755be'
     document.querySelector('#detail-desc').textContent += ' 官方 Base 管线支持文生图及每条提示生成多张图。FastAPI 的 /generate 是本方案拟议的接口，图生图、多 LoRA 叠加和批量参数矩阵尚未验证。建议默认仅监听本机，用环境变量 MOSS_API_KEY 注入密钥。远程调用会经网络传输提示词、可选输入图和生成结果，未经授权不得公开。JSON、Python 和 Bash 示例已通过静态检查，实际显存需求与推理性能尚未实测。'
