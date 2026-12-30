@@ -49,21 +49,19 @@ if (i < 0) {
     const doctor = p.slug === 'plugin-doctor'
     document.querySelector('#detail-desc').textContent += doctor
       ? ' 在工具目录运行 node doctor.mjs "/path/to/plugin"。条件导出支持嵌套对象和数组。单个备选缺失只提示，能确认所有备选都缺失时才报错。静态检查不执行插件，也不模拟 Node.js 的加载过程。Ubuntu 和 Windows 上的 Node.js 22、24 四组 CI 各通过 20 项合成测试，未在真实宿主或 QQ 上实测。'
-      : ' 在源码目录运行 python3 release_audit.py release.zip。输入上限为 128 MiB，最多 10,000 个条目，累计解码上限为 512 MiB。不支持 ZIP64 或加密包。Ubuntu 和 Windows 上的 Python 3.10、3.12 四组 CI 各通过 10 项合成测试。未在 macOS 或实际用户包上验证，检查通过也不能保证包内内容安全。'
-    const version = doctor ? 'v0.2.0' : 'v0.1.0'
+      : ' 例如，运行 python3 release_audit.py --require site/index.html --forbid site/source.psd release.zip，检查首页是否存在、设计源文件是否误入包中。两个选项都按 ZIP 内完整相对路径精确匹配，区分大小写。禁止目录记录不会排除其中的文件。不展开通配符，不扫描嵌套压缩包，也不能保证发现所有敏感信息。检查时不联网、不解压到磁盘、不执行包内文件。输入上限为 128 MiB，最多 10,000 个条目，累计解码上限为 512 MiB。不支持 ZIP64 或加密包。Ubuntu 和 Windows 上的 Python 3.10、3.12 四组 CI 各通过 15 项合成测试。未在 macOS 或实际用户包上验证。'
+    const version = 'v0.2.0'
     const source = link.cloneNode(false)
     source.id = p.slug + '-source'
     source.href = p.url + '/archive/refs/tags/' + version + '.zip'
     source.textContent = '下载 ' + version + ' 源码 ZIP ↗'
     link.before(source)
-    if (doctor) {
-      const previous = link.cloneNode(false)
-      previous.id = 'plugin-doctor-history'
-      previous.className = 'ghost-button'
-      previous.href = p.url + '/archive/refs/tags/v0.1.0.zip'
-      previous.textContent = '历史版 v0.1.0 源码 ZIP ↗'
-      link.after(previous)
-    }
+    const previous = link.cloneNode(false)
+    previous.id = p.slug + '-history'
+    previous.className = 'ghost-button'
+    previous.href = p.url + '/archive/refs/tags/v0.1.0.zip'
+    previous.textContent = '历史版 v0.1.0 源码 ZIP ↗'
+    link.after(previous)
   }
   if (p.slug === 'moss-image') {
     const commit = '73e17c8a578770372ebd4c8750bbef3fc48755be'
