@@ -52,9 +52,9 @@ if (i < 0) {
   if (p.slug === 'plugin-doctor' || p.slug === 'release-audit') {
     const doctor = p.slug === 'plugin-doctor'
     document.querySelector('#detail-desc').textContent += doctor
-      ? ' 在工具目录运行 node doctor.mjs "/path/to/plugin"。根包和 bundle 分别检查 bin 字符串或命令映射（最多 128 个命令），跳过 browser 替换映射。缺失入口提示复核，越界、符号链接或文件目标指向目录时报错。另检查 files 的前 128 项，只核对明确列出的文件和目录，不展开通配符。缺失项可能由构建生成，仅提示复核。工具不执行插件或打包命令，也不推断 npm 最终会分发哪些文件。支持 JSON 报告。条件导出支持嵌套对象和数组。单个备选缺失只提示，能确认所有备选都缺失时才报错。静态检查不模拟 Node.js 的加载过程。Ubuntu 和 Windows 上的 Node.js 22、24 四组 CI 各通过 34 项合成测试，未在真实宿主或 QQ 上实测。'
+      ? ' 在工具目录运行 node doctor.mjs "/path/to/plugin"。根包和 bundle 分别检查 imports 中明确以 ./ 开头的文件路径，不跟随外部依赖或别名，不展开通配符。imports 和 exports 各限 128 个节点、12 层深度。另检查 bin 字符串或命令映射（最多 128 个命令），跳过 browser 替换映射。缺失入口提示复核，越界、符号链接或文件目标指向目录时报错。另检查 files 的前 128 项，只核对明确列出的文件和目录，不展开通配符。缺失项可能由构建生成，仅提示复核。工具不执行插件或打包命令，也不推断 npm 最终会分发哪些文件。支持 JSON 报告。条件导出支持嵌套对象和数组。单个备选缺失只提示，能确认所有备选都缺失时才报错。静态检查不模拟 Node.js 的加载过程。Ubuntu 和 Windows 上的 Node.js 22、24 四组 CI 各通过 40 项合成测试，未在真实宿主或 QQ 上实测。'
       : ' 运行 python3 release_audit.py --compare old.zip new.zip，分别校验两个包。都通过后列出新增、删除及未压缩大小或 CRC-32 发生变化的同名条目。任一包校验失败时退出码为 1，加 --json 时 diff 为 null。变动路径可能包含敏感信息，分享日志前请检查。大小和 CRC 相同不能证明内容一致或安全。单包检查示例为 python3 release_audit.py --require-tree site/ --forbid-tree site/src/ demo.zip，要求 site/ 下至少有一个后代条目，且 site/src/ 下没有后代条目。目录参数须以 / 结尾，目录自身不计，显式空子目录也算后代。--require 和 --forbid 仍按完整相对路径精确匹配。所有匹配均区分大小写。不展开通配符，不扫描嵌套压缩包，也不能保证发现所有敏感信息。检查时不联网、不解压到磁盘、不执行包内文件。单包输入上限为 128 MiB，最多 10,000 个条目，累计解码上限为 512 MiB。不支持 ZIP64 或加密包。Ubuntu 和 Windows 上的 Python 3.10、3.12 四组 CI 均通过合成测试。未在 macOS 或实际用户包上验证。'
-    const version = 'v0.4.0'
+    const version = doctor ? 'v0.5.0' : 'v0.4.0'
     const source = link.cloneNode(false)
     source.id = p.slug + '-source'
     source.href = p.url + '/archive/refs/tags/' + version + '.zip'
@@ -66,7 +66,9 @@ if (i < 0) {
     previous.href = p.url + '/archive/refs/tags/v0.1.0.zip'
     previous.textContent = '历史版 v0.1.0 源码 ZIP ↗'
     link.after(previous)
-    for (const tag of ['v0.3.0', 'v0.2.0']) {
+    const history = ['v0.3.0', 'v0.2.0']
+    if (doctor) history.unshift('v0.4.0')
+    for (const tag of history) {
       const prior = previous.cloneNode(false)
       prior.id = p.slug + '-history-' + tag.slice(1).replaceAll('.', '')
       prior.href = p.url + '/archive/refs/tags/' + tag + '.zip'
