@@ -63,6 +63,36 @@ const Blueprint = (() => {
     check(bytes(text) <= 262144, '导出超出 256 KiB')
     return text
   }
-  return {parse,render,read,save}
+  const limit = 262144
+  function collection(items) {
+    check(Array.isArray(items) && items.length <= 32, '集合最多 32 个模板')
+    const names = new Set()
+    const templates = items.map(item => {
+      check(item && typeof item === 'object' && Object.keys(item).length === 2 &&
+        Object.hasOwn(item,'name') && Object.hasOwn(item,'template') &&
+        typeof item.name === 'string', '每条只能包含 name 与 template')
+      const name = item.name.trim().normalize()
+      check(name && name.length <= 64 && !/[\x00-\x1f\x7f]/.test(name) &&
+        !(name in Object.prototype) && name !== 'prototype', '名称须为 1–64 字符，不能含控制字符或使用保留名')
+      check(!names.has(name), '集合中已有同名模板')
+      names.add(name)
+      const {template,errors} = parse(item.template)
+      check(!errors.length, '模板语法错误 · ' + name)
+      return {name,template}
+    })
+    check(bytes(JSON.stringify({templates})) <= limit, '集合超过 256 KiB')
+    return templates
+  }
+  function readCollection(text) {
+    check(bytes(text) <= limit, '集合超过 256 KiB')
+    const data = JSON.parse(text)
+    check(data && Object.hasOwn(data,'templates') && Object.keys(data).length === 1,
+      '请选择含 templates 的集合 JSON')
+    return collection(data.templates)
+  }
+  function saveCollection(items) {
+    return JSON.stringify({templates:collection(items)})
+  }
+  return {parse,render,read,save,collection,readCollection,saveCollection,limit}
 })()
 if (typeof module !== 'undefined') module.exports = Blueprint

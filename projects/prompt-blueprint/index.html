@@ -14,6 +14,18 @@
 <select id="sample" aria-label="载入示例"><option value="">载入示例</option><option>发布说明</option><option>测试问题</option><option>接口文档</option><option>空白模板</option></select>
 <input type="file" id="file" hidden accept=".txt,.json">
 <button id="load">导入模板</button></div></div>
+<details>
+<summary>本页模板集 <span id="total">0 / 32</span></summary>
+<p>只保存名称和模板原文，刷新即清空。编辑器是独立草稿，打开条目会替换草稿并清空变量值。</p>
+<div class="library">
+<input id="title" autocomplete="off" placeholder="输入模板名称" aria-label="模板名称">
+<button id="add">保存为新条目</button>
+<select id="list" aria-label="已保存的模板"></select>
+<div class="tools"><button id="open">打开</button><button id="rename">重命名</button><button id="remove">删除</button></div>
+</div>
+<hr>
+<div class="tools"><input id="bundle" type="file" hidden accept=".json"><button id="importAll">导入集合</button><button id="exportAll">导出集合</button><small>JSON · 最多 256 KiB · 不含变量值</small></div>
+</details>
 <div class="grid">
 <section><h2><em>01</em><label for="source">编辑模板</label><small id="size"></small></h2>
 <textarea id="source" spellcheck="false" aria-describedby="hint"></textarea>
