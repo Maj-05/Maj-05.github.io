@@ -199,10 +199,10 @@ if (i < 0) {
   if (p.slug === 'pocket-tools' || p.slug === 'memewiki') {
     const pocket = p.slug === 'pocket-tools'
     const commit = pocket
-      ? '357dbaa30403ba537f0b67e4fe3d76c97459b085'
+      ? '2f4ad3e9a3c3e043ba19196b166c0f5f68e47047'
       : 'f6da3a7346b936c4fe22fa3755e4aeb8e14029e6'
     document.querySelector('#detail-desc').textContent += pocket
-      ? ' forget_dir 只接受明确的绝对目录路径，区分大小写，拒绝根目录、相对路径和含 .. 的路径。原目录已不存在时仍可使用。其他目录的索引和词频不变，重启后移除结果保留，保存失败时回滚。此操作不保证物理擦除，也不会清理旧备份。重新索引父目录后，文件可能再次出现。Search 重启时恢复指定索引，按目录和扩展名刷新时会清除旧词和已删除文件的记录，重复刷新不会累加词频。含相对路径的旧索引只能查询，请另选索引文件重建。Convert 保留匹配的开头和连续空行，转义表格中的反斜杠、竖线、尖括号和 &，将换行转换为 <br>。Binaria 按块比较文件，complete=false 表示只比较了部分内容，前缀相同也不会返回 identical=true。三个工具均通过 Windows 和 Ubuntu 的 MCP stdio 测试。在 Windows Server 2025 上，三个工具均用 MinGW GCC 15.2 编译成功并完成 MCP 初始化。在含中文、空格和单引号的目录中也成功生成了配置。公开模板 bundle/ 不能直接安装。构建后在项目根目录运行 node .\\generate-bundle.cjs . ，再在 DSH 的「插件 → 添加插件」中选择 bundle.local/。尚未验证真实 DSH 宿主加载、在中文路径下编译源码，以及使用 WinGet 安装的 GCC 16.2 构建。'
+      ? ' compare_files 的可选参数 offset 默认为 0，原有调用方式和返回字段保留。startOffset 和 endOffsetExclusive 表示实际比较范围（不含终点），scannedBytes 是扫描字节数，firstDiffOffset 无差异时为 -1。长度不同或窗口内存在差异时，comparison=different。等长文件仅局部匹配时，comparison=unknown。complete=false 表示未覆盖两个完整文件。只有完整比较且相同时才返回 identical=true。检测到大小或修改时间变化会报错，但无法保证发现所有并发改写。Pocket Search 的 forget_dir 可移除指定目录及子目录的索引，不读取或删除源文件。它只接受明确的绝对目录路径，区分大小写，拒绝根目录、相对路径和含 .. 的路径。原目录已不存在时仍可使用。其他目录的索引和词频不变，重启后移除结果保留，保存失败时回滚。此操作不保证物理擦除，也不会清理旧备份。重新索引父目录后，文件可能再次出现。Search 重启时恢复指定索引，按目录和扩展名刷新时会清除旧词和已删除文件的记录，重复刷新不会累加词频。含相对路径的旧索引只能查询，请另选索引文件重建。Convert 保留匹配的开头和连续空行，转义表格中的反斜杠、竖线、尖括号和 &，将换行转换为 <br>。三个工具均通过 Windows 和 Ubuntu 的 MCP stdio 合成测试。在 Windows Server 2025 上，三个工具均用 MinGW GCC 15.2 编译成功并完成 MCP 初始化。在含中文、空格和单引号的目录中也成功生成了配置。公开模板 bundle/ 不能直接安装。构建后在项目根目录运行 node .\\generate-bundle.cjs . ，再在 DSH 的「插件 → 添加插件」中选择 bundle.local/。尚未验证真实 DSH 宿主加载、在中文路径下编译源码，以及使用 WinGet 安装的 GCC 16.2 构建。'
       : ' 查询优先级不变，同分时按标题排序。并发查询共享一次词库初始化，连续加载失败只警告一次。截断回复时会保留完整的 Unicode 码点。仍可用「#梗百科统计」查看词库信息，插件禁用时不响应。使用模拟 SQLite 词库和合成消息，在 Node.js 22.24.0 和 24.22.3 下各通过 11 项测试，未接入真实 QQ 或云崽宿主。'
     const source = link.cloneNode(false)
     source.id = p.slug + '-source'
@@ -215,7 +215,11 @@ if (i < 0) {
       previous.className = 'ghost-button'
       previous.href = p.url + '/archive/38f477fb299ea4900854c8d7baa85c3a4eecd774.zip'
       previous.textContent = '历史源码 ZIP（38f477f）↗'
-      link.after(previous)
+      const recent = previous.cloneNode(false)
+      recent.id = 'pocket-tools-history-357dbaa'
+      recent.href = p.url + '/archive/357dbaa30403ba537f0b67e4fe3d76c97459b085.zip'
+      recent.textContent = '历史源码 ZIP（357dbaa）↗'
+      link.after(recent, previous)
     }
   }
   if (p.slug === 'search-character') {
