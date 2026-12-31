@@ -13,6 +13,7 @@ button:focus-visible,.mark{outline:3px solid white;outline-offset:-4px}
 button:disabled{opacity:.55;cursor:default}
 [aria-current=true],#next:enabled{background:#ffd380;color:#092239;font-weight:bold}
 section{padding:3%;background:#081f34;border:1px solid #356281;border-radius:20px;box-shadow:0 20px 60px #020e1d66}
+#best{color:#aad0de;font-size:14px;text-align:right;margin-top:3px}
 #sea{display:grid;gap:4px;margin-top:14px}
 #sea button{aspect-ratio:1;min-width:0;overflow:hidden;background:linear-gradient(145deg,#194b68,#10314e);color:#82bcce}
 #sea button.lit{background:radial-gradient(#825d36,#28475a);color:#ffd67e}

@@ -127,9 +127,9 @@ if (i < 0) {
   if (p.slug === 'prompt-blueprint') {
     document.querySelector('#detail-desc').textContent += ' 解压后运行 node serve.js，打开 http://127.0.0.1:8173/。本地静态服务器仅监听回环地址，提供四个公开静态文件。用 {{project}} 标记变量，同名变量只需填写一次。仅做单次纯文本替换，不解析表达式或执行输入，不连接 AI，无需账号，不自动上传或保存。变量说明仅作提示，不参与替换或导出。保存条目时会在本页内存中保留一份说明副本，不保存变量值。选择条目可预览原文和所需变量，不套用草稿中的值。导入含非法变量的模板不会覆盖草稿或集合。本页模板集最多保存 32 条，导入文件和紧凑导出各限 256 KiB。刷新或关闭页面会清空集合。集合 JSON 只含名称和模板原文，不含变量值。打开条目会清空变量值。导入集合会替换整个集合，保留当前草稿。单模板 TXT 和默认 JSON 只导出模板，勾选包含变量值后，单模板 JSON 会写入明文值。断网 Chromium 在 320、390 和 1440 像素宽度下用合成数据验证了剪贴板和导出。未验证直接打开本地文件。'
   }
-  // https://github.com/Maj-05/lantern-route/tree/1392dced0938aa68f2c30bab54ba36ebf256f999 (v0.2.0, MIT)
+  // https://github.com/Maj-05/lantern-route/tree/f1aa095747b8e273ada00859ddb15e886b6214bf (v0.3.0, MIT)
   if (p.slug === 'lantern-route') {
-    document.querySelector('#detail-desc').textContent += ' 点击或轻触航道，顺时针旋转 90°。键盘用 Tab 进入航图，方向键移动，空格或回车旋转。每次旋转计一步，提示不计步。撤销会扣回步数，已解锁的关卡仍可进入。重开、切关或刷新会清空操作记录。兼容旧存档，浏览器只保存通关数，不保存未完成的布局。用浏览器返回即可回到档案。'
+    document.querySelector('#detail-desc').textContent += ' 点击或轻触航道，顺时针旋转 90°。键盘用 Tab 进入航图，方向键移动，空格或回车旋转。每次旋转计一步，提示不计步。撤销会扣回步数，已解锁的关卡仍可进入。重开、切关或刷新会清空操作记录。首次通关记下步数，之后只有用更少步数通关才会刷新纪录。旧存档保留进度，未知成绩显示为「—」。确认清除进度时也会清除个人最佳。记录仅保存在本机浏览器，不保存未完成的布局，无需账号，也没有联网排行。用浏览器返回即可回到档案。'
     const play = document.createElement('a')
     play.className = link.className
     play.href = 'projects/lantern-route/'
@@ -137,15 +137,19 @@ if (i < 0) {
     link.before(play)
     const source = link.cloneNode(false)
     source.id = 'lantern-route-source'
-    source.href = p.url + '/archive/refs/tags/v0.2.0.zip'
-    source.textContent = '下载 v0.2.0 源码 ZIP ↗'
+    source.href = p.url + '/archive/refs/tags/v0.3.0.zip'
+    source.textContent = '下载 v0.3.0 源码 ZIP ↗'
     link.before(source)
     const previous = link.cloneNode(false)
     previous.id = 'lantern-route-history'
     previous.className = 'ghost-button'
     previous.href = p.url + '/archive/refs/tags/v0.1.0.zip'
     previous.textContent = '历史版 v0.1.0 源码 ZIP ↗'
-    link.after(previous)
+    const recent = previous.cloneNode(false)
+    recent.id = 'lantern-route-history-020'
+    recent.href = p.url + '/archive/refs/tags/v0.2.0.zip'
+    recent.textContent = '历史版 v0.2.0 源码 ZIP ↗'
+    link.after(recent, previous)
   }
   if (p.slug === 'motion-ledger') {
     document.querySelector('#detail-desc').textContent += ' 解压后在项目目录运行 python3 -m http.server 8000 --bind 127.0.0.1 启动本地静态服务器，打开 http://127.0.0.1:8000/。单文件可独立预检。按骨骼和轨道联合筛选时，柱图只统计筛选范围内的关键帧，摘要仍覆盖当前动画。有效声明时长分为十段，零时长只用一段。缺失或无效时参考最大正时间，没有正时间则用一秒。负时间、超时和非有限时间单独计数，不进入柱图。非数字字段可能是元数据，仅提示数量。导入基线和候选后，按名称区分大小写，对比全部动画的结构、轨道时间、声明时长和静态状态。对比报告不含文件路径或帧值，动画和骨骼名称仍可能敏感，分享前请检查。只比较结构与时间，不比较帧值或插值。仅支持部分 Bedrock 风格 JSON，不执行表达式，无法判断实际动作效果或模型穿模。Windows 和 Ubuntu 上的 Node.js 22、24 四组逻辑测试均通过。断网 Chromium 在 320、390 和 1440 像素宽度下用合成数据验证了导入、动画切换、筛选、时间轴、异常提示、复制和下载。未验证真实模型、直接打开本地文件或实体手机。'
