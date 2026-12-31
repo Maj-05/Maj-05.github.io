@@ -214,12 +214,17 @@ if (i < 0) {
     }
   }
   if (p.slug === 'dsh-insights') {
-    document.querySelector('#detail-desc').textContent += ' 筛选和搜索可叠加，页面显示匹配数量，无结果时可重置。切换会话或查看来源会清空筛选。工具结果含 error 或 fail 时会被标为错误，不区分大小写，可能误判。可检索从会话中提取的决策、待办和问题。原始事件日志仍是唯一数据来源。刷新页面或请求 /api/data 时会重新读取快照，文件恢复后即可获取新数据。快照损坏时保留最近一次有效数据。脚本标签等特殊文本按原文显示。查看器仅监听本机回环地址，只接受对首页（/ 或 /index.html）和 /api/data 的 GET、HEAD 请求，不再提供通用静态文件读取。数据格式不变。已修复 Windows 文件路径解析问题。「查看来源」只高亮命中的一条事件，缺少序号时可按文本定位。Windows 和 Ubuntu CI 均通过 22 项 Node.js 测试和 bundle 校验。已在 Chromium 中验证时间线筛选、重置及切换会话后重新溯源。测试使用合成数据，未验证真实 DSH 宿主或 Windows 浏览器。'
+    document.querySelector('#detail-desc').textContent += ' 筛选和搜索可叠加，页面显示匹配数量，无结果时可重置。切换会话或查看来源会清空筛选。查看器区分回合错误与疑似工具错误。工具结果缺少可靠的状态字段，因此先忽略 no error、0 failures 等明确否定短语，再检查同条文本中是否仍有 error 或 fail（不区分大小写）。文本推断可能误判，请核对原文。此筛选不改变核心统计、API 或事件日志。可检索从会话中提取的决策、待办和问题。原始事件日志仍是唯一数据来源。刷新页面或请求 /api/data 时会重新读取快照，文件恢复后即可获取新数据。快照损坏时保留最近一次有效数据。脚本标签等特殊文本按原文显示。查看器仅监听本机回环地址，只接受对首页（/ 或 /index.html）和 /api/data 的 GET、HEAD 请求，不再提供通用静态文件读取。数据格式不变。已修复 Windows 文件路径解析问题。「查看来源」只高亮命中的一条事件，缺少序号时可按文本定位。Windows 和 Ubuntu CI 均通过 22 项 Node.js 测试和 bundle 校验。已在 Chromium 中验证时间线筛选、重置及切换会话后重新溯源。测试使用合成数据，未验证真实 DSH 宿主或 Windows 浏览器。'
     const source = link.cloneNode(false)
     source.id = 'dsh-insights-source'
-    source.href = p.url + '/archive/b430b177483295b26ac25a90f62ad0b21cbcdaae.zip'
-    source.textContent = '下载源码 ZIP（b430b17）↗'
+    source.href = p.url + '/archive/5f77bcf6179584cf776967b62a8732bc7ac1cd9a.zip'
+    source.textContent = '下载源码 ZIP（5f77bcf）↗'
     link.before(source)
+    const recent = link.cloneNode(false)
+    recent.id = 'dsh-insights-history-b430b17'
+    recent.className = 'ghost-button'
+    recent.href = p.url + '/archive/b430b177483295b26ac25a90f62ad0b21cbcdaae.zip'
+    recent.textContent = '历史源码 ZIP（b430b17）↗'
     const prior = link.cloneNode(false)
     prior.id = 'dsh-insights-history-225227d'
     prior.className = 'ghost-button'
@@ -230,7 +235,7 @@ if (i < 0) {
     previous.className = 'ghost-button'
     previous.href = p.url + '/archive/782880d59801c1eb9ac565e515bb08d8c039a3cc.zip'
     previous.textContent = '历史源码 ZIP（782880d）↗'
-    link.after(prior, previous)
+    link.after(recent, prior, previous)
   }
   if (p.slug === 'workflow-studio') {
     document.querySelector('#detail-desc').textContent += ' 删除节点及关联连线算一步，同一输入框连续编辑合并为一步。输入框保留原生快捷键。撤销后再编辑会清空重做记录。历史只在内存中保留，刷新、重新挂载面板或成功导入后清空，取消或导入失败则保留。旧草稿可继续编辑。DAG 合流节点等待所有前置节点完成后执行一次，组内 Agent 保留 schema。跨条件合流、组内 Agent 有多个前置节点或 Return 后还有连线时，编辑器会指出冲突节点，修正后即可复制脚本。草稿自动保存在本地，重开时保留空画布，导入覆盖前需确认。导入时会检查重复节点 ID、无效连线和循环依赖。若本地草稿损坏，编辑器会暂停自动保存，保留原数据。可导入有效的 JSON 备份恢复。本版通过 16 项 Node 测试、离线 Chromium 编辑与预览测试及 Windows 和 Ubuntu CI。测试使用模拟宿主，未验证真实 DSH，也未运行真实 Agent 或 Shell 命令。安装时请解压 GitHub 自动生成的源码 ZIP，在 DSH 的「插件 → 添加插件」中选择 bundle/ 目录并重启。'
