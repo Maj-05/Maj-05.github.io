@@ -168,19 +168,24 @@ if (i < 0) {
     }
   }
   if (p.slug === 'workshop') {
-    const commit = '841f5a46c60ae9de6fb79ed902120363242f2c58'
-    document.querySelector('#detail-desc').textContent += ' 检查范围包括工具生成的路径。发现冲突时，工具会在创建输出目录和复制文件前停止。源文件与生成文件的路径及大小写完全相同时，仍优先保留生成版。源目录与输出目录重叠或输出目录非空时拒绝写入。工具先在临时目录构建归档，预览图下载、格式检查或文件复制失败时会清理临时目录。只有指定 --push 才会上传，范围仅限本次清单中的文件。使用合成数据运行 CLI，Node.js 18 和 24 在 Windows 上各通过 16 项测试，在 Ubuntu 上各通过 20 项。未验证真实 Steam 访问、实际上传、目录并发修改或 Windows 桌面环境，检查范围不涵盖所有文件系统。'
+    const commit = '2802e57d3cf000fe31e72af6483c1bfd03f93619'
+    document.querySelector('#detail-desc').textContent += ' 运行 node cli.mjs plan-source <源目录>，只查看目录项和文件类型，列出相对路径、过滤原因和计数。不读取源文件内容或凭据，不写文件，不联网。清单可能包含敏感文件名，名称检查无法保证文件内没有秘密。预览沿用归档时的路径检查，包括大小写和 Unicode NFC 重名、文件与目录冲突、常见 Windows 保留名及已知生成路径。预览不检查输出目录，也无法预知实际工坊预览图的文件名。发现冲突时，工具会在创建输出目录和复制文件前停止。源文件与生成文件的路径及大小写完全相同时，仍优先保留生成版。源目录与输出目录重叠或输出目录非空时拒绝写入。工具先在临时目录构建归档，预览图下载、格式检查或文件复制失败时会清理临时目录。只有指定 --push 才会上传，范围仅限本次清单中的文件。Windows 和 Ubuntu 上的 Node.js 18、24 四组 CLI 合成测试均通过。未验证真实 Steam 访问、实际上传、目录并发修改或 Windows 桌面环境，检查范围不涵盖所有文件系统。'
     const source = link.cloneNode(false)
     source.id = 'workshop-source'
     source.href = p.url + '/archive/' + commit + '.zip'
     source.textContent = '下载源码 ZIP（' + commit.slice(0, 7) + '）↗'
     link.before(source)
+    const recent = link.cloneNode(false)
+    recent.id = 'workshop-history-841f5a4'
+    recent.className = 'ghost-button'
+    recent.href = p.url + '/archive/841f5a46c60ae9de6fb79ed902120363242f2c58.zip'
+    recent.textContent = '历史源码 ZIP（841f5a4）↗'
     const previous = link.cloneNode(false)
     previous.id = 'workshop-history'
     previous.className = 'ghost-button'
     previous.href = p.url + '/archive/d0cb3d1ff57c9da0920d4c2604af47cb13502935.zip'
     previous.textContent = '历史源码 ZIP（d0cb3d1）↗'
-    link.after(previous)
+    link.after(recent, previous)
   }
   if (p.slug === 'hunt') {
     const commit = '5f60d87760e287ee5856ac344a1e9d6b2fa400a8'
