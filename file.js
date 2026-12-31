@@ -15,7 +15,7 @@ if (i < 0) {
   else { link.href = '#'; link.style.display = 'none' }
   if (p.slug === 'pocket-reader' || p.slug === 'update-radar') {
     const reader = p.slug === 'pocket-reader'
-    const version = reader ? 'v0.1.6' : 'v0.2.3'
+    const version = reader ? 'v0.1.6' : 'v0.2.4'
     document.querySelector('#detail-desc').textContent += reader
       ? ' 在阅读页输入中文、英文或特殊字符，按回车或点「搜索」。英文不区分大小写，符号按字面匹配。按书中顺序最多列出 30 个匹配章节，每章显示首处命中的纯文本摘录。查询不联网、不持久化，关闭搜索、切书或删除当前书籍后清空。'
         + ' JSON 备份可迁移字号、行距、宽度、主题和分页开关。导入时优先保留本机已有的阅读偏好并提示。若本机没有已保存的偏好，备份中的偏好会随书架一起恢复，导入成功后立即生效。旧备份仍可导入，其他设置不导出。偏好不合法时拒绝整份备份。'
@@ -23,7 +23,7 @@ if (i < 0) {
         + ' 重开旧书时只重建支持的标题、段落、换行和本地图片，不加载外部封面或正文图片，也不改写原章节。'
         + ' Service Worker 按注册路径预缓存含书内搜索模块在内的 15 项应用外壳资源，跳过书源、OPDS 和带查询参数的请求。新版保留旧共享缓存，但不再读取。已在 Chromium 中实测同一站点下两个路径的升级和离线重载，书架、图片、书签和进度保持不变。同源部署仍共用 IndexedDB 书架。'
         + ' JSON 备份包含进度、书签、书源规则和新导入的 EPUB 图片。导入前会校验整份备份，书籍、书签、规则和需要恢复的偏好在同一事务中写入，失败时全部回滚。同 ID 时保留本机记录并跳过冲突书籍的备份书签。图片随书保存可能增大备份体积。旧图片链接若已失效，需重新导入原 EPUB，原进度和书签仍在旧记录中。'
-      : ' 按订阅地址和常见层级的 xml:base 补全文章链接。沿用原有去重 ID、首轮基线和存储格式，无需迁移。JSON 和 SQLite 各通过 56 项合成检查，两种存储中的 5 条历史样本均未重发。Node.js 20、22、24、26 四组 CI 均通过，未连接真实 QQ 或订阅源。'
+      : ' 按订阅和源地址分别保存 ETag 与 Last-Modified。建立首轮基线或宿主接受推送并记录历史后才更新标记。宿主抛错或明确返回 false 时保留旧标记，稍后重试。重定向时不转发条件请求头。旧订阅无需迁移。Node.js 20、22、24、26 四组 CI 均通过。Node.js 24 下 JSON 和 SQLite 各通过 58 项合成检查。仅使用模拟宿主，未验证真实订阅源或 QQ 送达。'
     for (const [id, path, title] of [
       ['release', '/releases/tag/' + version, '查看 ' + version + ' 发布说明 ↗'],
       ['source', '/archive/refs/tags/' + version + '.zip', '下载 ' + version + ' 源码 ZIP ↗'],
@@ -34,7 +34,7 @@ if (i < 0) {
       action.textContent = title
       link.before(action)
     }
-    const historyVersions = reader ? ['v0.1.5', 'v0.1.4', 'v0.1.3'] : ['v0.2.2']
+    const historyVersions = reader ? ['v0.1.5', 'v0.1.4', 'v0.1.3'] : ['v0.2.3', 'v0.2.2']
     for (const historyVersion of historyVersions) {
       for (const [path, label] of [
         ['/releases/tag/' + historyVersion, '发布说明'],
