@@ -234,18 +234,24 @@ if (i < 0) {
     }
   }
   if (p.slug === 'search-character') {
-    document.querySelector('#detail-desc').textContent += ' 纯特征角色识别可直接使用 character 模式与 Safebooru，不需要 Google、API Key 或上传图片。不确定的瞳色等可传 uncertainTags，仅作提示，不参与查询、覆盖率或冲突；角、翼、尾、发型等固定特征仍用于核对，证据不足时保留候选。调用 search_character_lens 时，不传图片会提供手动网页操作指引。传入图片后，服务器会启动无头 Edge 或 Chrome，上传图片并读取 Google Lens 网页结果，该路径属于网页操作，并非官方 API。查图源时会尽量返回来源链接，无法确认时仅列为线索，不保证完全匹配或作者身份。SauceNAO 图搜也会上传图片，请勿提交敏感图片。另可自行配置密钥使用 Google Vision 或 Gemini API。'
+    document.querySelector('#detail-desc').textContent += ' 纯特征角色识别可直接使用 character 模式与 Safebooru，不需要 Google、API Key 或上传图片。不确定的瞳色等可传 uncertainTags，仅作提示，不参与查询、覆盖率或冲突；查询按证据逐步放宽，普通查询样本与候选覆盖充分时提前停止低频检索，只读取样本标签元数据，不下载样本图片。可用 stats: true 或 --stats 查看实际请求次数、缓存命中和耗时，deep 保留更广核对；角、翼、尾、发型等固定特征仍用于核对，证据不足时保留候选。调用 search_character_lens 时，不传图片会提供手动网页操作指引。传入图片后，服务器会启动无头 Edge 或 Chrome，上传图片并读取 Google Lens 网页结果，该路径属于网页操作，并非官方 API。查图源时会尽量返回来源链接，无法确认时仅列为线索，不保证完全匹配或作者身份。SauceNAO 图搜也会上传图片，请勿提交敏感图片。另可自行配置密钥使用 Google Vision 或 Gemini API。'
       + ' 服务器端已用无头 Edge 验证 Lens 上传与结果读取。当前源码包版本仍为 0.1.0，本次更新未发布新 Release。'
     const source = link.cloneNode(false)
     source.id = 'search-character-source'
-    source.href = p.url + '/archive/74d2312268f7578ac1f213c5a37418be8b0284e3.zip'
-    source.textContent = '下载源码 ZIP（74d2312）↗'
+    source.href = p.url + '/archive/0db61941047661c96f592ef6e767a1aa932ba9db.zip'
+    source.textContent = '下载源码 ZIP（0db6194）↗'
     link.before(source)
+    const prior = link.cloneNode(false)
+    prior.id = 'search-character-history-74d2312'
+    prior.className = 'ghost-button'
+    prior.href = p.url + '/archive/74d2312268f7578ac1f213c5a37418be8b0284e3.zip'
+    prior.textContent = '上一版源码 ZIP（74d2312）↗'
+    link.before(prior)
     const previous = link.cloneNode(false)
     previous.id = 'search-character-history-3f50cc3'
     previous.className = 'ghost-button'
     previous.href = p.url + '/archive/3f50cc3aaac9de328a3506f99ebfbffae9fffd0c.zip'
-    previous.textContent = '上一版源码 ZIP（3f50cc3）↗'
+    previous.textContent = '历史源码 ZIP（3f50cc3）↗'
     link.before(previous)
   }
   if (p.slug === 'dsh-insights') {
