@@ -234,13 +234,19 @@ if (i < 0) {
     }
   }
   if (p.slug === 'search-character') {
-    document.querySelector('#detail-desc').textContent += ' 角色核对会参考角、翼、尾、发色和瞳色等固定特征，证据不足时保留候选。调用 search_character_lens 时，不传图片会提供手动网页操作指引。传入图片后，服务器会启动无头 Edge 或 Chrome，上传图片并读取 Google Lens 网页结果，该路径属于网页操作，并非官方 API。查图源时会尽量返回来源链接，无法确认时仅列为线索，不保证完全匹配或作者身份。SauceNAO 图搜也会上传图片，请勿提交敏感图片。另可自行配置密钥使用 Google Vision 或 Gemini API。'
+    document.querySelector('#detail-desc').textContent += ' 纯特征角色识别可直接使用 character 模式与 Safebooru，不需要 Google、API Key 或上传图片。不确定的瞳色等可传 uncertainTags，仅作提示，不参与查询、覆盖率或冲突；角、翼、尾、发型等固定特征仍用于核对，证据不足时保留候选。调用 search_character_lens 时，不传图片会提供手动网页操作指引。传入图片后，服务器会启动无头 Edge 或 Chrome，上传图片并读取 Google Lens 网页结果，该路径属于网页操作，并非官方 API。查图源时会尽量返回来源链接，无法确认时仅列为线索，不保证完全匹配或作者身份。SauceNAO 图搜也会上传图片，请勿提交敏感图片。另可自行配置密钥使用 Google Vision 或 Gemini API。'
       + ' 服务器端已用无头 Edge 验证 Lens 上传与结果读取。当前源码包版本仍为 0.1.0，本次更新未发布新 Release。'
     const source = link.cloneNode(false)
     source.id = 'search-character-source'
-    source.href = p.url + '/archive/3f50cc3aaac9de328a3506f99ebfbffae9fffd0c.zip'
-    source.textContent = '下载源码 ZIP（3f50cc3）↗'
+    source.href = p.url + '/archive/74d2312268f7578ac1f213c5a37418be8b0284e3.zip'
+    source.textContent = '下载源码 ZIP（74d2312）↗'
     link.before(source)
+    const previous = link.cloneNode(false)
+    previous.id = 'search-character-history-3f50cc3'
+    previous.className = 'ghost-button'
+    previous.href = p.url + '/archive/3f50cc3aaac9de328a3506f99ebfbffae9fffd0c.zip'
+    previous.textContent = '上一版源码 ZIP（3f50cc3）↗'
+    link.before(previous)
   }
   if (p.slug === 'dsh-insights') {
     document.querySelector('#detail-desc').textContent += ' 筛选和搜索可叠加，页面显示匹配数量，无结果时可重置。切换会话或查看来源会清空筛选。查看器区分回合错误与疑似工具错误。工具结果缺少可靠的状态字段，因此先忽略 no error、0 failures 等明确否定短语，再检查同条文本中是否仍有 error 或 fail（不区分大小写）。文本推断可能误判，请核对原文。此筛选不改变核心统计、API 或事件日志。可检索从会话中提取的决策、待办和问题。原始事件日志仍是唯一数据来源。刷新页面或请求 /api/data 时会重新读取快照，文件恢复后即可获取新数据。快照损坏时保留最近一次有效数据。脚本标签等特殊文本按原文显示。查看器仅监听本机回环地址，只接受对首页（/ 或 /index.html）和 /api/data 的 GET、HEAD 请求，不再提供通用静态文件读取。数据格式不变。已修复 Windows 文件路径解析问题。「查看来源」只高亮命中的一条事件，缺少序号时可按文本定位。Windows 和 Ubuntu CI 均通过 22 项 Node.js 测试和 bundle 校验。已在 Chromium 中验证时间线筛选、重置及切换会话后重新溯源。测试使用合成数据，未验证真实 DSH 宿主或 Windows 浏览器。'
