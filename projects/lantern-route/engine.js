@@ -60,4 +60,12 @@ function chart(index){
   return {name,n,start,end,stars,cells,trace,turn,hint,fixed,undo,get moves(){return history.length}}
 }
 const progress=s=>/^[0-6]$/.test(s)&&typeof s==='string'?Number(s):0
-if(typeof module!=='undefined') module.exports={chart,progress,charts}
+function readBest(value){
+  if(typeof value!=='string'||!/^[1-9]\d*$/.test(value))return null
+  const n=Number(value)
+  return Number.isSafeInteger(n)?n:null
+}
+function personalBest(previous,game){
+  return game.trace().won ? Math.min(previous??Infinity,game.moves) : previous
+}
+if(typeof module!=='undefined') module.exports={chart,progress,charts,readBest,personalBest}

@@ -1,11 +1,16 @@
 const $=s=>document.querySelector(s)
 const key='lantern-route.v1'
+const bestKey=i=>key+'.best.'+(i+1)
+const best=charts.map(()=>null)
 let done=0, level, game, tiles, marked
 function storage(action){
   try{action(localStorage)}
   catch{$('#save').textContent='存储不可用，进度仅在本页更新'}
 }
-storage(s=>done=progress(s.getItem(key)))
+storage(s=>{
+  done=progress(s.getItem(key))
+  for(let i=0;i<done;i++)best[i]=readBest(s.getItem(bestKey(i)))
+})
 const tower='<path fill="#fff3ce" d="M31 81L41 35H59L69 81Z"/><path fill="#ef7855" d="M38 49H62L65 62H35ZM30 30L50 14L70 30Z"/><path stroke="#ffca58" stroke-width="9" d="M41 35H59"/>'
 const port='<g stroke="currentColor" stroke-width="6" fill="none"><circle cx="50" cy="26" r="8"/><path d="M50 34V78M32 45H68M20 56Q50 102 80 56M20 69V56H33M67 56H80V69"/></g>'
 const reef='<path fill="#345570" d="M10 62L38 22L62 62M45 68L67 36L90 68"/><path fill="none" stroke="#59869a" stroke-width="3" d="M12 72q10 6 20 0t20 0t20 0t20 0"/>'
@@ -43,6 +48,18 @@ function draw(){
     done=level+1
     storage(s=>s.setItem(key,String(done)))
   }
+  if(won){
+    const record=personalBest(best[level],game)
+    if(record!==best[level]){
+      best[level]=record
+      storage(s=>{
+        const saved=readBest(s.getItem(bestKey(level)))
+        best[level]=Math.min(record,saved??Infinity)
+        if(best[level]!==saved)s.setItem(bestKey(level),String(best[level]))
+      })
+    }
+  }
+  $('#best').textContent='本关最佳 '+(best[level]===null?'—':best[level]+' 步')
   $('#score').textContent='已通航 '+done+' / 6'
   $('nav').replaceChildren(...charts.map(([name],i)=>{
     const b=document.createElement('button')
@@ -84,9 +101,13 @@ $('#undo').onclick=()=>{
 $('#again').onclick=()=>load(level)
 $('#next').onclick=()=>{load((level+1)%6);tiles[game.start].focus()}
 $('#reset').onclick=()=>{
-  if(!confirm('清除本机全部通关进度并回到第一关？'))return
+  if(!confirm('清除本机全部通关进度和最佳步数并回到第一关？'))return
   done=0
-  storage(s=>s.removeItem(key))
+  best.fill(null)
+  storage(s=>{
+    s.removeItem(key)
+    charts.forEach((_,i)=>s.removeItem(bestKey(i)))
+  })
   load(0)
 }
 load(Math.min(done,5))
